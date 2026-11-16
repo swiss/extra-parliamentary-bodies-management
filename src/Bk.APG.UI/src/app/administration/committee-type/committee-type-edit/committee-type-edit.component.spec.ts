@@ -1,13 +1,13 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {WritableSignal, signal, NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ControlEvent, FormGroup} from '@angular/forms';
 import {ActivatedRoute, Router, ActivatedRouteSnapshot} from '@angular/router';
 import {CommitteeTypeUpdate} from '@api/CommitteeTypeUpdate';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
-import {MockPipe, MockComponents, MockModule} from 'ng-mocks';
+import {MockPipe, MockComponents} from 'ng-mocks';
 import {Subject, of, throwError} from 'rxjs';
 import {CommitteeTypeFormComponent} from '../committee-type-form/committee-type-form.component';
 import {CommitteeTypeService} from '../committee-type.service';
@@ -47,13 +47,13 @@ describe('CommitteeTypeEditComponent', () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), CommitteeTypeEditComponent, MockComponents(CommitteeTypeFormComponent), MockModule(TranslateModule)],
+            imports: [MockPipe(TranslatePipe), CommitteeTypeEditComponent, MockComponents(CommitteeTypeFormComponent)],
             providers: [
                 {provide: CommitteeTypeService, useValue: committeeTypeServiceMock},
                 {provide: Router, useValue: routerMock},
                 {provide: ActivatedRoute, useValue: activatedRouteMock},
                 {provide: ObNotificationService, useValue: notificationServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],

@@ -1,4 +1,4 @@
-import {Component, computed, effect, Injector, OnInit, signal} from '@angular/core';
+import {Component, computed, effect, Injector, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatAnchor, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
@@ -17,6 +17,7 @@ import {InformationService} from './information.service';
     selector: 'apg-root',
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe, MatTooltip, MatIcon, ObMasterLayoutModule, MatAnchor, MatIconButton, GeneralElectionToggleComponent],
 })
 export class AppComponent implements OnInit {
@@ -131,7 +132,6 @@ export class AppComponent implements OnInit {
         this.authService.isAuthenticated$.subscribe(value => this.isAuthenticated.set(value));
         this.authService.userName$.subscribe(value => this.userName.set(value));
         config.homePageRoute = '';
-        config.locale.locales = ['de', 'fr', 'it'];
         httpApiInterceptorConfig.api.spinner = true;
         httpApiInterceptorConfig.api.url = '/api/';
         httpApiInterceptorConfig.timeout = 180000;

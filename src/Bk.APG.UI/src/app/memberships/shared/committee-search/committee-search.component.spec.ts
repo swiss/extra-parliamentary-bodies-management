@@ -4,7 +4,7 @@ import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/mate
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {CommitteeList} from '@api/CommitteeList';
-import {TranslatePipe, TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
@@ -34,7 +34,6 @@ describe('CommitteeSearchComponent', () => {
                 MockComponents(MatFormField),
                 MockDirectives(MatInput, MatLabel),
                 MockModule(MatAutocompleteModule),
-                TranslateModule,
                 CommitteeSearchComponent,
             ],
             providers: [

@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {Router} from '@angular/router';
 import {CommitteeCreate} from '@api/CommitteeCreate';
@@ -12,6 +12,7 @@ import {CommitteeDataFormComponent} from '../shared/committee-data-form/committe
     selector: 'apg-committee-create',
     templateUrl: './committee-create.component.html',
     styleUrl: './committee-create.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, CommitteeDataFormComponent, TranslatePipe, HelpTooltipComponent],
 })
 export class CommitteeCreateComponent {

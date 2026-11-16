@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -91,7 +91,7 @@ describe('GeCommitteeJustificationsComponent', () => {
                 {provide: ObNotificationService, useValue: notificationServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
                 {provide: EntityAuditLogService, useValue: entityAuditLogServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
         })

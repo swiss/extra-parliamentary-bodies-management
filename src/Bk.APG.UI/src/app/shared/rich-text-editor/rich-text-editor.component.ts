@@ -17,6 +17,7 @@ import {
     Signal,
     signal,
     viewChild,
+    ChangeDetectionStrategy,
 } from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {ControlContainer, FormGroupDirective, ReactiveFormsModule, StatusChangeEvent} from '@angular/forms';
@@ -40,6 +41,7 @@ import 'froala-editor/js/plugins/table.min.js';
     templateUrl: './rich-text-editor.component.html',
     styleUrls: ['./rich-text-editor.component.scss'],
     imports: [ReactiveFormsModule, FroalaEditorModule, NgClass, HelpTooltipComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     viewProviders: [
         {
             provide: ControlContainer,
@@ -76,7 +78,7 @@ export class RichTextEditorComponent implements OnInit {
         this.language = toSignal(
             this.translateService.onLangChange.pipe(
                 map(event => event.lang),
-                startWith(this.translateService.getCurrentLang()),
+                startWith(this.translateService.getCurrentLang()!),
                 distinctUntilChanged(),
                 takeUntilDestroyed()
             )

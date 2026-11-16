@@ -1,4 +1,4 @@
-import {Component, computed, input} from '@angular/core';
+import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core';
 import {ContactPointDetail} from '@api/ContactPointDetail';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ObAlertModule} from '@oblique/oblique';
@@ -8,6 +8,7 @@ import {ConfigsService} from '../../../../../app/configs.service';
     selector: 'apg-contact-points',
     templateUrl: './contact-points.component.html',
     styleUrl: './contact-points.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe, ObAlertModule],
 })
 export class ContactPointsComponent {

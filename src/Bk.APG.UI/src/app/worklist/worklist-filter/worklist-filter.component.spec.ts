@@ -6,12 +6,12 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import {MatFormField, MatSelectModule} from '@angular/material/select';
 import {Office} from '@api/Office';
-import {LangChangeEvent, TranslateModule, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponents, MockDirective, MockModule, MockService} from 'ng-mocks';
+import {MockComponents, MockDirective, MockModule, MockPipe, MockService} from 'ng-mocks';
 import {of, Subject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {WorklistFilterComponent} from './worklist-filter.component';
@@ -56,7 +56,7 @@ describe('WorklistFilterComponent', () => {
             imports: [
                 WorklistFilterComponent,
                 MockModule(MatDatepickerModule),
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatFormFieldModule),
                 MockModule(MatSelectModule),
                 MockModule(MatButtonModule),

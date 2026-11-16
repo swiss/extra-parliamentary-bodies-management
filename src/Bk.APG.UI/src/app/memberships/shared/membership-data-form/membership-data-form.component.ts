@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-import {Component, computed, DestroyRef, effect, Input, model, OnInit, Signal, signal, ViewChild} from '@angular/core';
+import {Component, computed, DestroyRef, effect, Input, model, OnInit, Signal, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
@@ -47,6 +47,7 @@ import {getFederalDutyJustification, isFederalDutyJustification, isFederalDutyJu
     selector: 'apg-membership-data-form',
     templateUrl: './membership-data-form.component.html',
     styleUrl: './membership-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         PersonSearchComponent,
         CommitteeSearchComponent,

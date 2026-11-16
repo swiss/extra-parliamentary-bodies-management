@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonModule} from '@angular/material/button';
@@ -72,7 +72,7 @@ describe('AppComponent', () => {
                 {provide: GeneralElectionService, useValue: generalElectionServiceMock},
                 {provide: InformationService, useValue: informationServiceMock},
                 {provide: FroalaService, useValue: froalaServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
         }).compileComponents();

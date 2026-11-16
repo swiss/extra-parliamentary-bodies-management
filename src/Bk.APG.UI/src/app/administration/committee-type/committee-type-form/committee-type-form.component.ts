@@ -1,4 +1,4 @@
-import {Component, effect, model} from '@angular/core';
+import {Component, effect, model, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatInput} from '@angular/material/input';
@@ -27,6 +27,7 @@ interface CommitteeTypeForm {
     selector: 'apg-committee-type-form',
     templateUrl: './committee-type-form.component.html',
     styleUrl: './committee-type-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, ObUnsavedChangesDirective, MatFormField, ObErrorMessagesDirective, MatLabel, MatInput, MatError, TranslatePipe],
 })
 export class CommitteeTypeFormComponent {

@@ -5,7 +5,7 @@ import {MatOption} from '@angular/material/core';
 import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
 import {MatFormField, MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelect, MatSelectChange} from '@angular/material/select';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObEUploadEventType, ObFileUploadModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
@@ -98,7 +98,6 @@ describe('AppointmentDecisionDataFormComponent', () => {
                 MockModule(ObFileUploadModule),
                 MockComponents(MatFormField, MatOption, MatSelect, MatDatepicker, MatDatepickerToggle),
                 MockPipe(TranslatePipe),
-                MockModule(TranslateModule),
                 MockDirective(ObUnsavedChangesDirective),
             ],
             providers: [

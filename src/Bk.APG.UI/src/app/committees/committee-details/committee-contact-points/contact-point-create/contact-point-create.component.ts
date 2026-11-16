@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, computed, OnDestroy, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
+import {AfterViewInit, Component, computed, OnDestroy, OnInit, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ContactPointCreate} from '@api/ContactPointCreate';
@@ -15,6 +15,7 @@ import {ContactPointsService} from '../contact-points.service';
     templateUrl: './contact-point-create.component.html',
     styleUrl: './contact-point-create.component.scss',
     providers: [CommitteeDetailsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
 export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDestroy {

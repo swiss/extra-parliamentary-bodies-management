@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormLettersSenderUpdate} from '@api/FormLettersSenderUpdate';
@@ -12,6 +12,7 @@ import {FormLettersSenderDataFormComponent} from '../shared/form-letters-sender-
     selector: 'apg-form-letters-sender-edit',
     templateUrl: './form-letters-sender-edit.component.html',
     styleUrl: './form-letters-sender-edit.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, FormLettersSenderDataFormComponent, TranslatePipe],
 })
 export class FormLettersSenderEditComponent {
