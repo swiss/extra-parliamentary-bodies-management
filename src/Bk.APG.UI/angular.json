@@ -105,12 +105,11 @@
         "test": {
           "builder": "@angular-builders/jest:run",
           "options": {
-            "configPath": "tests/jest.config.js",
+            "config": "tests/jest.config.js",
             "tsConfig": "tsconfig.spec.json",
-            "no-cache": [
-              "true"
-            ],
-            "watch": false
+            "cache": false,
+            "watch": false,
+            "zoneless": false
           },
           "configurations": {
             "production": {
