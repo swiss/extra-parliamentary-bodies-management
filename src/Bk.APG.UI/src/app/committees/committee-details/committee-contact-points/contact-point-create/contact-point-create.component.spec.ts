@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -77,7 +77,7 @@ describe('ContactPointCreateComponent', () => {
                 {provide: ObNotificationService, useValue: notificationServiceMock},
                 {provide: CommitteesService, useValue: committeesServiceMock},
                 {provide: AuthService, useValue: authServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],

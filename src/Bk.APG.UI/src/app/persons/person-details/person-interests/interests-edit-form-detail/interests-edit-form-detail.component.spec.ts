@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
@@ -47,7 +47,7 @@ describe('InterestsEditFormDetailComponent', () => {
                 {provide: PersonInterestsService, useValue: personInterestsServiceMock},
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],

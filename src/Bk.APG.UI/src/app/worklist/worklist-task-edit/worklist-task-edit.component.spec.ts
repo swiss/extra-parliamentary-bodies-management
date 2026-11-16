@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -51,7 +51,7 @@ describe('WorklistTaskEditComponent', () => {
                 {provide: ActivatedRoute, useValue: activatedRouteSpy},
                 {provide: TranslateService, useValue: translateServiceMock},
                 provideNativeDateAdapter(),
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         }).compileComponents();
 

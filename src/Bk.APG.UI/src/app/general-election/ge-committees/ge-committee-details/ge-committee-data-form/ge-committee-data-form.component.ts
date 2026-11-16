@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, computed, effect, EventEmitter, model, Output} from '@angular/core';
+import {Component, computed, effect, EventEmitter, model, Output, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
@@ -23,6 +23,7 @@ import {ConfigsService} from '../../../../configs.service';
     selector: 'apg-ge-committee-data-form',
     templateUrl: './ge-committee-data-form.component.html',
     styleUrl: './ge-committee-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

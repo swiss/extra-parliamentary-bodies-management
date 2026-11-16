@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {Router} from '@angular/router';
 import {PersonCreate} from '@api/PersonCreate';
@@ -11,6 +11,7 @@ import {PersonDataFormComponent} from '../shared/person-data-form/person-data-fo
     selector: 'apg-person-create',
     templateUrl: './person-create.component.html',
     styleUrl: './person-create.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, PersonDataFormComponent, TranslatePipe],
 })
 export class PersonCreateComponent {

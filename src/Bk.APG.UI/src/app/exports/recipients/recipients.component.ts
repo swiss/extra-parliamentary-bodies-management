@@ -1,5 +1,5 @@
 import {CommonModule, NgTemplateOutlet} from '@angular/common';
-import {Component, computed, effect, Inject, signal, DOCUMENT} from '@angular/core';
+import {Component, computed, effect, Inject, signal, DOCUMENT, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton, MatButtonModule} from '@angular/material/button';
@@ -55,6 +55,7 @@ export type ExportType = 'single' | 'multi';
         CommonModule,
     ],
     templateUrl: './recipients.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './recipients.component.scss',
 })
 export class RecipientsComponent {

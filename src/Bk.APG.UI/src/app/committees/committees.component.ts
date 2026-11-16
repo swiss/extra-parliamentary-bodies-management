@@ -1,5 +1,5 @@
 import {NgClass} from '@angular/common';
-import {Component, signal} from '@angular/core';
+import {Component, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MatSort, MatSortHeader, Sort} from '@angular/material/sort';
@@ -43,6 +43,7 @@ export type CommitteesColumns =
     templateUrl: './committees.component.html',
     styleUrl: './committees.component.scss',
     providers: [CommitteesService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         CommitteesFilterComponent,
         MatTable,

@@ -1,5 +1,5 @@
 import {DatePipe, NgClass} from '@angular/common';
-import {Component, computed, signal, WritableSignal} from '@angular/core';
+import {Component, computed, signal, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
@@ -30,6 +30,7 @@ import {PersonDetailsService} from '../person-details.service';
     selector: 'apg-person-memberships',
     templateUrl: './person-memberships.component.html',
     styleUrl: './person-memberships.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatButton,
         ObButtonDirective,

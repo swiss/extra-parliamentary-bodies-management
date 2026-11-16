@@ -1,4 +1,4 @@
-import {Component, OnDestroy} from '@angular/core';
+import {Component, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
@@ -15,6 +15,7 @@ import {PersonOverviewMembershipsComponent} from './person-overview-memberships/
     selector: 'apg-person-details-overview',
     templateUrl: './person-overview.component.html',
     styleUrl: './person-overview.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         PersonOverviewBasicDataComponent,
         PersonOverviewAddressComponent,

@@ -1,4 +1,4 @@
-import {Component, Inject, signal, effect, DOCUMENT, inject} from '@angular/core';
+import {Component, Inject, signal, effect, DOCUMENT, inject, ChangeDetectionStrategy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -20,6 +20,7 @@ import {DataAnalysisService} from './data-analysis.service';
     selector: 'apg-data-analysis',
     templateUrl: './data-analysis.component.html',
     styleUrl: './data-analysis.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatCard,
         MatCardContent,

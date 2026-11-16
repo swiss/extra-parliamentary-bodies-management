@@ -1,5 +1,5 @@
 import {registerLocaleData} from '@angular/common';
-import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import localeDECH from '@angular/common/locales/de-CH';
 import localeFRCH from '@angular/common/locales/fr-CH';
 import localeITCH from '@angular/common/locales/it-CH';
@@ -39,6 +39,7 @@ bootstrapApplication(AppComponent, {
                 contact: [{email: 'BK_DevOPS@bit.admin.ch'}],
             },
             translate: {
+                locales: {locales: ['de', 'fr', 'it']},
                 additionalFiles: [
                     {prefix: './assets/i18n/oblique-', suffix: `.json?v=${new Date().toISOString()}`},
                     {prefix: './assets/i18n/', suffix: `.json?v=${new Date().toISOString()}`},
@@ -78,7 +79,7 @@ bootstrapApplication(AppComponent, {
         {provide: WINDOW, useValue: window},
         {provide: DOCUMENT, useValue: document},
         {provide: MatPaginatorIntl, useClass: ObPaginatorFixService},
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideAnimations(),
         provideRouter(routes),
     ],

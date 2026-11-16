@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
@@ -15,6 +15,7 @@ import {PersonInterestsService} from '../person-interests.service';
     selector: 'apg-interests-edit-form',
     templateUrl: './interests-edit-form.component.html',
     styleUrl: './interests-edit-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [InterestsEditFormDetailComponent, ReactiveFormsModule, MatButton, ObButtonDirective, MatTooltip, MatIcon, TranslatePipe],
 })
 export class InterestsEditFormComponent implements OnChanges {

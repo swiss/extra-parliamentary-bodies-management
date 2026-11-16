@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {MatTabGroup, MatTab} from '@angular/material/tabs';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FormLettersSenderComponent} from '../form-letters-sender/form-letters-sender.component';
@@ -8,6 +8,7 @@ import {RecipientsComponent} from '../recipients/recipients.component';
     selector: 'apg-form-letters',
     imports: [TranslatePipe, MatTabGroup, MatTab, RecipientsComponent, FormLettersSenderComponent],
     templateUrl: './form-letters.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './form-letters.component.scss',
 })
 export class FormLettersComponent {}

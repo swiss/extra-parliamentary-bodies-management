@@ -2,9 +2,9 @@ import {NO_ERRORS_SCHEMA, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
-import {LangChangeEvent, TranslateModule, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObAlertModule} from '@oblique/oblique';
-import {MockComponents, MockModule} from 'ng-mocks';
+import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
 import {ConfigsService} from '../../../configs.service';
 import {CommitteesService} from '../../committees.service';
@@ -64,7 +64,7 @@ describe('CommitteeOverviewComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(ObAlertModule),
                 MockComponents(ContactPointsComponent, CommitteeJustificationsOverviewComponent, CommitteeOverviewBasicDataComponent),
                 CommitteeOverviewComponent,

@@ -2,8 +2,8 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {ActivatedRoute, RouterModule} from '@angular/router';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockModule} from 'ng-mocks';
+import {TranslatePipe} from '@ngx-translate/core';
+import {MockModule, MockPipe} from 'ng-mocks';
 import {of} from 'rxjs';
 import {AuthService} from '../auth/auth.service';
 import {LogoutComponent} from './logout.component';
@@ -24,7 +24,7 @@ describe('LogoutComponent', () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [MockModule(RouterModule), MockModule(MatButtonModule), MockModule(MatIconModule), MockModule(TranslateModule), LogoutComponent],
+            imports: [MockModule(RouterModule), MockModule(MatButtonModule), MockModule(MatIconModule), MockPipe(TranslatePipe), LogoutComponent],
             providers: [
                 {provide: ActivatedRoute, useValue: activatedRouteStub},
                 {provide: AuthService, useValue: authServiceMock},

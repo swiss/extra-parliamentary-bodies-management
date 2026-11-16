@@ -2,9 +2,9 @@ import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap} from '@angular/router';
 import {PersonDetails} from '@api/PersonDetails';
-import {LangChangeEvent, TranslateModule, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObAlertModule} from '@oblique/oblique';
-import {MockComponents, MockModule} from 'ng-mocks';
+import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
 import {PersonsService} from '../../persons.service';
 import {PersonOverviewBasicDataComponent} from '../../shared/person-overview-basic-data/person-overview-basic-data.component';
@@ -51,7 +51,7 @@ describe('PersonDetailsOverviewComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(ObAlertModule),
                 MockComponents(
                     PersonOverviewAddressComponent,

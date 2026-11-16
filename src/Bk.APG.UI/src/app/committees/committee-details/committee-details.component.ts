@@ -1,4 +1,4 @@
-import {Component, effect, signal} from '@angular/core';
+import {Component, effect, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatTab, MatTabGroup, MatTabLabel} from '@angular/material/tabs';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -20,6 +20,7 @@ import {CommitteeOverviewComponent} from './committee-overview/committee-overvie
     templateUrl: './committee-details.component.html',
     styleUrl: './committee-details.component.scss',
     providers: [CommitteeDetailsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTabGroup,
         MatTab,

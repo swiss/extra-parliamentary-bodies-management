@@ -1,5 +1,5 @@
 import {DatePipe} from '@angular/common';
-import {Component, computed, signal, WritableSignal} from '@angular/core';
+import {Component, computed, signal, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatSort, MatSortHeader, Sort} from '@angular/material/sort';
 import {
@@ -29,6 +29,7 @@ import {GeneralElectionCommitteeDetailsService} from '../ge-committee-details.se
     selector: 'apg-ge-committee-memberships',
     templateUrl: './ge-committee-memberships.component.html',
     styleUrl: './ge-committee-memberships.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTable,
         MatSort,

@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -32,7 +32,7 @@ describe('GeCommitteeDetailsComponent', () => {
                 {provide: Router, useValue: mockRouter},
                 {provide: ActivatedRoute, useValue: mockActivatedRoute},
                 {provide: AuthService, useValue: authServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],

@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {CommitteeTypeUpdate} from '@api/CommitteeTypeUpdate';
@@ -12,6 +12,7 @@ import {CommitteeTypeService} from '../committee-type.service';
     templateUrl: './committee-type-edit.component.html',
     styleUrl: './committee-type-edit.component.scss',
     providers: [],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, CommitteeTypeFormComponent, TranslatePipe],
 })
 export class CommitteeTypeEditComponent {

@@ -1,4 +1,4 @@
-import {HttpParams, provideHttpClient} from '@angular/common/http';
+import {HttpParams, provideHttpClient, withXhr} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
 import {GeneralElectionCommitteeFilterParameters} from '@api/GeneralElectionCommitteeFilterParameters';
@@ -18,7 +18,7 @@ describe('GeneralElectionCommitteesService', () => {
         routerEventsSubject = new Subject();
 
         TestBed.configureTestingModule({
-            providers: [GeneralElectionCommitteesService, provideHttpClient(), provideHttpClientTesting()],
+            providers: [GeneralElectionCommitteesService, provideHttpClient(withXhr()), provideHttpClientTesting()],
         });
 
         httpMock = TestBed.inject(HttpTestingController);

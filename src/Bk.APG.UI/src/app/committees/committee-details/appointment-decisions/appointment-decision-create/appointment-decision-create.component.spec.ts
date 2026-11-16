@@ -3,7 +3,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
@@ -74,7 +74,6 @@ describe('AppointmentDecisionCreateComponent', () => {
                 MockModule(ReactiveFormsModule),
                 MockModule(MatFormFieldModule),
                 MockPipe(TranslatePipe),
-                MockModule(TranslateModule),
                 MockComponents(AppointmentDecisionDataFormComponent, HelpTooltipComponent),
                 AppointmentDecisionCreateComponent,
             ],
