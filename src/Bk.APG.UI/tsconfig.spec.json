@@ -3,7 +3,8 @@
   "compilerOptions": {
     "module": "esnext",
     "types": ["jest", "node"],
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "isolatedModules": true
   },
   "include": ["**/*.spec.ts", "**/*.d.ts"]
 }

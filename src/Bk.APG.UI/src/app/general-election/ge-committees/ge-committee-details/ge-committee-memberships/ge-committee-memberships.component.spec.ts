@@ -3,7 +3,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Router} from '@angular/router';
 import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDetails';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObGlobalEventsService} from '@oblique/oblique';
+import {ObGlobalEventsService, WINDOW} from '@oblique/oblique';
 import {MembersQuotasComponent} from '@shared/members-quotas/members-quotas.component';
 import {MockPipe, MockService} from 'ng-mocks';
 import {of} from 'rxjs';
@@ -55,6 +55,7 @@ describe('GeneralElectionCommitteeMembershipsComponent', () => {
                 {provide: GeneralElectionCommitteeDetailsService, useValue: geCommitteeDetailsServiceMock},
                 {provide: GeneralElectionCommitteeCandidateListService, useValue: candidateListServiceMock},
                 {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
+                {provide: WINDOW, useValue: window},
             ],
         }).compileComponents();
 

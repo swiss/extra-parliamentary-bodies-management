@@ -7,7 +7,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {MembershipList} from '@api/MembershipList';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObGlobalEventsService} from '@oblique/oblique';
+import {ObGlobalEventsService, WINDOW} from '@oblique/oblique';
 import {MembersQuotasComponent} from '@shared/members-quotas/members-quotas.component';
 import {MockPipe, MockService} from 'ng-mocks';
 import {of} from 'rxjs';
@@ -60,6 +60,7 @@ describe('CommitteeMembersComponent', () => {
                 {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
                 {provide: GeneralElectionService, useValue: mockGeneralElectionService},
                 {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
+                {provide: WINDOW, useValue: window},
             ],
         }).compileComponents();
 
