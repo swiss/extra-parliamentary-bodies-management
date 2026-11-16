@@ -1,5 +1,5 @@
 import {DatePipe, NgClass} from '@angular/common';
-import {AfterViewInit, Component, computed, DestroyRef, OnDestroy, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, computed, DestroyRef, OnDestroy, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
@@ -55,6 +55,7 @@ export type ContactPointsColumns =
     selector: 'apg-contact-point-list',
     templateUrl: './contact-point-list.component.html',
     styleUrl: './contact-point-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatButton,
         ObButtonDirective,

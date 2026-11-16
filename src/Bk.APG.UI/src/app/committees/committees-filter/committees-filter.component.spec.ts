@@ -7,12 +7,12 @@ import {MatInputModule} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
 import {Router} from '@angular/router';
 import {Office} from '@api/Office';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponents, MockDirective, MockModule} from 'ng-mocks';
+import {MockComponents, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
@@ -52,7 +52,7 @@ describe('CommitteesFilterComponent', () => {
             imports: [
                 CommitteesFilterComponent,
                 ReactiveFormsModule,
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatFormFieldModule),
                 MockModule(MatInputModule),
                 MockModule(MatSelectModule),

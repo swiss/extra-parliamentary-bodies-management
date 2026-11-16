@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, viewChild} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormGroup, PristineChangeEvent, ReactiveFormsModule, UntypedFormArray} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -17,6 +17,7 @@ import {PersonInterestsService} from './person-interests.service';
     selector: 'apg-person-interests',
     templateUrl: './person-interests.component.html',
     styleUrl: './person-interests.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

@@ -6,11 +6,11 @@ import {MatIcon} from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
 import {Router} from '@angular/router';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponent, MockDirective, MockModule} from 'ng-mocks';
+import {MockComponent, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
@@ -47,7 +47,7 @@ describe('PersonFilterComponent', () => {
             imports: [
                 PersonsFilterComponent,
                 ReactiveFormsModule,
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatFormFieldModule),
                 MockModule(MatInputModule),
                 MockModule(MatSelectModule),

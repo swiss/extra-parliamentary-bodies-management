@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatIconModule} from '@angular/material/icon';
 import {PageEvent} from '@angular/material/paginator';
@@ -68,7 +68,7 @@ describe('WorklistComponent', () => {
                 {provide: WorklistService, useValue: worklistServiceMock},
                 {provide: Router, useValue: routerMock},
                 {provide: TranslateService, useValue: translateServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         })
             .overrideTemplate(WorklistComponent, '')

@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, Inject, OnInit, signal} from '@angular/core';
+import {Component, Inject, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle} from '@angular/material/dialog';
@@ -34,6 +34,7 @@ import {GeneralElectionCommitteeDataService} from '../ge-committee-data.service'
         MatInput,
     ],
     templateUrl: './ready-for-proposal-forward-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './ready-for-proposal-forward-dialog.component.scss',
 })
 export class ReadyForProposalForwardDialogComponent implements OnInit {

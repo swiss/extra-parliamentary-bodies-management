@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -16,6 +16,7 @@ import {ContactPointsService} from '../contact-points.service';
     templateUrl: './contact-point-edit.component.html',
     styleUrl: './contact-point-edit.component.scss',
     providers: [CommitteeDetailsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
 export class ContactPointEditComponent implements OnInit {

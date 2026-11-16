@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, signal, viewChild, ViewContainerRef} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, ViewContainerRef, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -20,6 +20,7 @@ import {ReadyForProposalForwardDialogComponent} from './ready-for-proposal-forwa
     selector: 'apg-ge-committee-data',
     imports: [MatButton, ObButtonDirective, TranslatePipe, GeneralElectionCommitteeDataFormComponent, MatChip, ObAlertModule],
     templateUrl: './ge-committee-data.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './ge-committee-data.component.scss',
 })
 export class GeneralElectionCommitteeDataComponent implements OnInit {

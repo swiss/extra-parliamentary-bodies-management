@@ -4,12 +4,12 @@ import {AbstractControl, ControlEvent, FormBuilder, FormGroup, PristineChangeEve
 import {MatButtonModule} from '@angular/material/button';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap, Router} from '@angular/router';
 import {InterestUpdate} from '@api/InterestUpdate';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObButtonModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule} from 'ng-mocks';
+import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
 import {PersonsService} from '../../persons.service';
 import {PersonDetailsService} from '../person-details.service';
@@ -82,7 +82,7 @@ describe('PersonInterestsComponent', () => {
         await TestBed.configureTestingModule({
             imports: [
                 ReactiveFormsModule,
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatButtonModule),
                 MockModule(ObButtonModule),
                 MockComponents(InterestsEditFormComponent, HelpTooltipComponent),

@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AppointmentDecisionUpdate} from '@api/AppointmentDecisionUpdate';
@@ -14,6 +14,7 @@ import {AppointmentDecisionDataFormComponent} from '../shared/appointment-decisi
     selector: 'apg-appointment-decision-edit',
     imports: [MatButton, ObButtonDirective, AppointmentDecisionDataFormComponent, TranslatePipe],
     templateUrl: './appointment-decision-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './appointment-decision-edit.component.scss',
 })
 export class AppointmentDecisionEditComponent {

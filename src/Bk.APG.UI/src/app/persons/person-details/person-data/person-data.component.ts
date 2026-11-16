@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -19,6 +19,7 @@ import {PersonDetailsService} from '../person-details.service';
     selector: 'apg-person-data',
     templateUrl: './person-data.component.html',
     styleUrl: './person-data.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, PersonDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class PersonDataComponent implements OnInit {

@@ -1,5 +1,5 @@
 import {NgClass} from '@angular/common';
-import {AfterViewInit, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, Output, signal} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, Output, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ReactiveFormsModule, UntypedFormGroup} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -22,6 +22,7 @@ import {PersonInterestsService} from '../person-interests.service';
     selector: 'apg-interests-edit-form-detail',
     templateUrl: './interests-edit-form-detail.component.html',
     styleUrl: './interests-edit-form-detail.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         MatFormField,

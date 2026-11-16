@@ -1,4 +1,4 @@
-import {Component, computed, effect, Input, model, signal} from '@angular/core';
+import {Component, computed, effect, Input, model, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -52,6 +52,7 @@ interface ContactPointForm {
     selector: 'apg-contact-point-form',
     templateUrl: './contact-point-form.component.html',
     styleUrl: './contact-point-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

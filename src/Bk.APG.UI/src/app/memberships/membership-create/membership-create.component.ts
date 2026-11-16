@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -17,6 +17,7 @@ import {MembershipDataFormComponent} from '../shared/membership-data-form/member
     selector: 'apg-membership-create',
     templateUrl: './membership-create.component.html',
     styleUrl: './membership-create.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, MembershipDataFormComponent, TranslatePipe],
 })
 export class MembershipCreateComponent {

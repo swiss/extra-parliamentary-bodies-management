@@ -13,7 +13,7 @@ import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValid
 import {MembershipCreate} from '@api/MembershipCreate';
 import {MembershipUpdate} from '@api/MembershipUpdate';
 import {PersonDetails} from '@api/PersonDetails';
-import {TranslateModule, TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
@@ -140,7 +140,6 @@ describe('MembershipDataFormComponent', () => {
                 MockModule(MatFormFieldModule),
                 MockModule(MatDatepickerModule),
                 MockModule(MatTooltipModule),
-                MockModule(TranslateModule),
                 MockComponents(
                     MatFormField,
                     MatOption,

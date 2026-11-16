@@ -1,5 +1,5 @@
 import {NgClass, DatePipe} from '@angular/common';
-import {Component, input} from '@angular/core';
+import {Component, input, ChangeDetectionStrategy} from '@angular/core';
 import {
     MatTable,
     MatColumnDef,
@@ -20,6 +20,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-person-overview-memberships',
     templateUrl: './person-overview-memberships.component.html',
     styleUrl: './person-overview-memberships.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTable,
         MatColumnDef,

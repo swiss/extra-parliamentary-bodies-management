@@ -1,4 +1,4 @@
-import {Component, Inject} from '@angular/core';
+import {Component, Inject, ChangeDetectionStrategy} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import {ObButtonDirective} from '@oblique/oblique';
     selector: 'apg-confirm-dialog',
     imports: [TranslatePipe, MatDialogModule, MatButtonModule, ObButtonDirective],
     templateUrl: './confirm-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './confirm-dialog.component.scss',
 })
 export class ConfirmDialogComponent {

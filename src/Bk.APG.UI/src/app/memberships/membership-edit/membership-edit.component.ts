@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
@@ -20,6 +20,7 @@ import {MembershipDataFormComponent} from '../shared/membership-data-form/member
     selector: 'apg-membership-edit',
     templateUrl: './membership-edit.component.html',
     styleUrl: './membership-edit.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, MembershipDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class MembershipEditComponent {

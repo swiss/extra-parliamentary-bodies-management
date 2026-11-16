@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {AfterViewInit, Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AppointmentDecisionCreate} from '@api/AppointmentDecisionCreate';
@@ -15,6 +15,7 @@ import {AppointmentDecisionDataFormComponent} from '../shared/appointment-decisi
     selector: 'apg-appointment-decision-create',
     templateUrl: './appointment-decision-create.component.html',
     styleUrl: './appointment-decision-create.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, HelpTooltipComponent, AppointmentDecisionDataFormComponent, TranslatePipe],
 })
 export class AppointmentDecisionCreateComponent implements AfterViewInit {

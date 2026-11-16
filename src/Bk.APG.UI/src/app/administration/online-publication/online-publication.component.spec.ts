@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonToggleGroup, MatButtonToggle, MatButtonToggleChange} from '@angular/material/button-toggle';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
@@ -61,7 +61,7 @@ describe('OnlinePublicationComponent', () => {
                 {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
                 {provide: ObSpinnerService, useValue: mockSpinnerService},
                 {provide: MatDialog, useValue: mockDialog},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         }).compileComponents();
 

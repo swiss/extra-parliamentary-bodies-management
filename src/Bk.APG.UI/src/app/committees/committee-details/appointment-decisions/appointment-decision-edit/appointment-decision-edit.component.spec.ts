@@ -4,7 +4,7 @@ import {ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {AppointmentDecisionUpdate} from '@api/AppointmentDecisionUpdate';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MockComponent, MockModule, MockPipe} from 'ng-mocks';
@@ -97,7 +97,6 @@ describe('AppointmentDecisionEditComponent', () => {
                 MockModule(ReactiveFormsModule),
                 MockModule(MatFormFieldModule),
                 MockPipe(TranslatePipe),
-                MockModule(TranslateModule),
                 MockComponent(AppointmentDecisionDataFormComponent),
             ],
             providers: [

@@ -9,13 +9,13 @@ import {MatSelectModule} from '@angular/material/select';
 import {Router} from '@angular/router';
 import {EiamAssignment} from '@api/EiamAssignment';
 import {Office} from '@api/Office';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {EiamAssignmentService} from '@shared/services/eiam-assignment.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponent, MockComponents, MockDirective, MockModule} from 'ng-mocks';
+import {MockComponent, MockComponents, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionCommitteesFilterComponent} from './ge-committees-filter.component';
@@ -58,7 +58,7 @@ describe('GeCommitteesFilterComponent', () => {
             imports: [
                 GeneralElectionCommitteesFilterComponent,
                 ReactiveFormsModule,
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatFormFieldModule),
                 MockModule(MatInputModule),
                 MockModule(MatSelectModule),

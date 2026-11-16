@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {
     MatTableDataSource,
     MatTable,
@@ -22,6 +22,7 @@ export type InterestColumns = 'text' | 'legalForm' | 'committee' | 'function';
     selector: 'apg-person-overview-interests',
     templateUrl: './person-overview-interests.component.html',
     styleUrl: './person-overview-interests.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTable,
         MatColumnDef,

@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, Input, computed, effect, model} from '@angular/core';
+import {Component, Input, computed, effect, model, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule, UntypedFormArray} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
@@ -32,6 +32,7 @@ import {AppointmentDecisionService} from '../../appointment-decision.service';
     selector: 'apg-appointment-decision-data-form',
     templateUrl: './appointment-decision-data-form.component.html',
     styleUrl: './appointment-decision-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

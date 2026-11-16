@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Sort} from '@angular/material/sort';
@@ -33,7 +33,7 @@ describe('CommitteesComponent', () => {
                 {provide: CommitteesService, useValue: MockService(CommitteesService)},
                 {provide: ActivatedRoute, useValue: routeMock},
                 {provide: Router, useValue: routerMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
             schemas: [NO_ERRORS_SCHEMA],
         })

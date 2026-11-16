@@ -1,5 +1,5 @@
 import {NgClass} from '@angular/common';
-import {Component, computed, input} from '@angular/core';
+import {Component, computed, input, ChangeDetectionStrategy} from '@angular/core';
 import {AddressDetails} from '@api/AddressDetails';
 import {TranslatePipe} from '@ngx-translate/core';
 
@@ -7,6 +7,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-person-overview-address',
     templateUrl: './person-overview-address.component.html',
     styleUrl: './person-overview-address.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgClass, TranslatePipe],
 })
 export class PersonOverviewAddressComponent {

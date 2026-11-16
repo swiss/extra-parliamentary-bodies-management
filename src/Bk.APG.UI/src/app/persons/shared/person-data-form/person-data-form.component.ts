@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
 import {DatePipe, NgClass} from '@angular/common';
-import {Component, computed, effect, ElementRef, Input, model, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, effect, ElementRef, Input, model, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -39,6 +39,7 @@ type AddressControlId = 'officeAddress' | 'privateAddress';
     selector: 'apg-person-data-form',
     templateUrl: './person-data-form.component.html',
     styleUrl: './person-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

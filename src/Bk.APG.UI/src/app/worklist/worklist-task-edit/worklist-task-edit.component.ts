@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, OnInit, signal} from '@angular/core';
+import {Component, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
@@ -42,6 +42,7 @@ import {WorklistService} from '../worklist.service';
         WorklistTaskForwardComponent,
     ],
     templateUrl: './worklist-task-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './worklist-task-edit.component.scss',
 })
 export class WorklistTaskEditComponent implements OnInit {

@@ -1,5 +1,5 @@
 import {DatePipe, NgClass} from '@angular/common';
-import {AfterViewInit, Component, computed, OnDestroy, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, computed, OnDestroy, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
@@ -45,6 +45,7 @@ export type AppointmentDecisionColumns =
     selector: 'apg-appointment-decision-list',
     templateUrl: './appointment-decision-list.component.html',
     styleUrl: './appointment-decision-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatButton,
         ObButtonDirective,

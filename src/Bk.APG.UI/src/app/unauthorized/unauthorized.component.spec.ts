@@ -1,6 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockModule} from 'ng-mocks';
+import {TranslatePipe} from '@ngx-translate/core';
+import {MockPipe} from 'ng-mocks';
 import {UnauthorizedComponent} from './unauthorized.component';
 
 describe('UnauthorizedComponent', () => {
@@ -9,7 +9,7 @@ describe('UnauthorizedComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [MockModule(TranslateModule), UnauthorizedComponent],
+            imports: [MockPipe(TranslatePipe), UnauthorizedComponent],
         }).compileComponents();
 
         fixture = TestBed.createComponent(UnauthorizedComponent);

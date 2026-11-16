@@ -1,5 +1,5 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {TranslateModule} from '@ngx-translate/core';
+import {provideTranslateService} from '@ngx-translate/core';
 import {MembersTooltipContentComponent} from './members-tooltip-content.component';
 
 describe('MembersTooltipContentComponent', () => {
@@ -8,7 +8,8 @@ describe('MembersTooltipContentComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [MembersTooltipContentComponent, TranslateModule.forRoot()],
+            imports: [MembersTooltipContentComponent],
+            providers: [provideTranslateService()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(MembersTooltipContentComponent);

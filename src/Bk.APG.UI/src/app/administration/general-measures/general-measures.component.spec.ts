@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
@@ -116,7 +116,7 @@ describe('GeneralMeasuresComponent', () => {
                 {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
                 {provide: MatDialog, useValue: mockDialog},
                 {provide: TranslateService, useValue: mockTranslateService},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         })
             .overrideTemplateUsingTestingModule(GeneralMeasuresComponent, '')

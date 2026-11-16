@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDetails';
@@ -13,6 +13,7 @@ import {MembershipCandidateDataFormComponent} from '../shared/membership-candida
     selector: 'apg-membership-candidate-edit',
     templateUrl: './membership-candidate-edit.component.html',
     styleUrl: './membership-candidate-edit.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, MembershipCandidateDataFormComponent, TranslatePipe],
 })
 export class MembershipCandidateEditComponent {

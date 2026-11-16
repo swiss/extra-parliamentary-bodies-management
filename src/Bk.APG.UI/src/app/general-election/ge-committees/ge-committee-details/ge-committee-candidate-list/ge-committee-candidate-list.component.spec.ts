@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
@@ -154,7 +154,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                 {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
                 {provide: WINDOW, useValue: window},
                 {provide: DOCUMENT, useValue: document},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         })
             .overrideTemplate(GeneralElectionCommitteeCandidateListComponent, '')

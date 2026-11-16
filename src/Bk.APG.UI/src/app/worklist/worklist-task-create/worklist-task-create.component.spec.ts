@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder} from '@angular/forms';
@@ -112,7 +112,7 @@ describe('WorklistTaskCreateComponent', () => {
                 {provide: GeneralElectionCommitteesService, useValue: mockGeneralElectionCommitteesService},
                 {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
                 {provide: MatDialog, useValue: mockDialog},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         }).compileComponents();
 

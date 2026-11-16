@@ -1,5 +1,5 @@
 import {CommonModule, NgTemplateOutlet} from '@angular/common';
-import {Component, computed, effect, Inject, signal, DOCUMENT} from '@angular/core';
+import {Component, computed, effect, Inject, signal, DOCUMENT, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton, MatButtonModule} from '@angular/material/button';
@@ -51,6 +51,7 @@ import {RequestsAndReportsService} from './requests-and-reports.service';
         CommonModule,
     ],
     templateUrl: './requests-and-reports.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './requests-and-reports.component.scss',
 })
 export class RequestsAndReportsComponent {
