@@ -32,14 +32,7 @@ import {CommitteeDetailsService} from '../../committee-details.service';
 import {AppointmentDecisionService} from '../appointment-decision.service';
 
 export type AppointmentDecisionColumns =
-    | 'appointmentDecisionDate'
-    | 'appointmentDecisionType'
-    | 'appointmentDecisionLinkType'
-    | 'text'
-    | 'link'
-    | 'fileName'
-    | 'modified'
-    | 'actions';
+    'appointmentDecisionDate' | 'appointmentDecisionType' | 'appointmentDecisionLinkType' | 'text' | 'link' | 'fileName' | 'modified' | 'actions';
 
 @Component({
     selector: 'apg-appointment-decision-list',
