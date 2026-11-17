@@ -3,13 +3,13 @@ import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} f
 import localeDECH from '@angular/common/locales/de-CH';
 import localeFRCH from '@angular/common/locales/fr-CH';
 import localeITCH from '@angular/common/locales/it-CH';
-import {inject, LOCALE_ID, provideAppInitializer, provideZoneChangeDetection} from '@angular/core';
+import {inject, LOCALE_ID, provideAppInitializer, provideEnvironmentInitializer, provideZoneChangeDetection} from '@angular/core';
 import {DateAdapter, MAT_DATE_FORMATS} from '@angular/material/core';
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideAnimations} from '@angular/platform-browser/animations';
 import {provideRouter} from '@angular/router';
-import {OB_BANNER, ObHttpApiInterceptor, provideObliqueConfiguration} from '@oblique/oblique';
+import {OB_BANNER, ObHttpApiInterceptor, ObHttpApiInterceptorConfig, provideObliqueConfiguration} from '@oblique/oblique';
 import {APG_DATE_FORMATS, ApgDateAdapter} from '@shared/DateAdapter';
 import {DOCUMENT, LOCAL_STORAGE, SESSION_STORAGE, WINDOW} from '@shared/injection.tokens';
 import {ObPaginatorFixService} from '@shared/ob-paginator-fix.service';
@@ -45,6 +45,14 @@ bootstrapApplication(AppComponent, {
                     {prefix: './assets/i18n/', suffix: `.json?v=${new Date().toISOString()}`},
                 ],
             },
+        }),
+        // runs before the app initializers, so that their requests already use the API configuration
+        provideEnvironmentInitializer(() => {
+            const httpApiInterceptorConfig = inject(ObHttpApiInterceptorConfig);
+            httpApiInterceptorConfig.api.url = '/api/';
+            // SMELL: Oblique 16 workaround, the spinner channel only exists once the master layout is rendered,
+            // AppComponent enables the spinner then
+            httpApiInterceptorConfig.api.spinner = false;
         }),
         provideAppInitializer(() => {
             const configsService = inject(ConfigsService);

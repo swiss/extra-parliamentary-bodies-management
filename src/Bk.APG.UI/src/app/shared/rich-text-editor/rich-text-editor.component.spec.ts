@@ -1,8 +1,9 @@
-import {Component, signal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, signal, ChangeDetectionStrategy, WritableSignal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
+import {FroalaService} from '@shared/froala.service';
 import {FroalaEditorModule} from 'angular-froala-wysiwyg';
 import {MockModule} from 'ng-mocks';
 import {BehaviorSubject, Observable} from 'rxjs';
@@ -47,8 +48,10 @@ describe('RichTextEditorComponent', () => {
 
     let langChangeSub: BehaviorSubject<LangChangeEvent>;
     let translateServiceMock: {onLangChange: Observable<LangChangeEvent>; getCurrentLang: () => string};
+    let froalaServiceMock: {pluginsReady: WritableSignal<boolean>};
 
     beforeEach(async () => {
+        froalaServiceMock = {pluginsReady: signal(true)};
         langChangeSub = new BehaviorSubject<LangChangeEvent>({lang: 'fr', translations: {}});
         translateServiceMock = {
             onLangChange: langChangeSub.asObservable(),
@@ -61,6 +64,7 @@ describe('RichTextEditorComponent', () => {
                 {provide: TranslateService, useValue: translateServiceMock},
                 {provide: ConfigsService, useValue: configsServiceMock},
                 {provide: AuthService, useValue: authServiceMock},
+                {provide: FroalaService, useValue: froalaServiceMock},
             ],
         }).compileComponents();
 
@@ -92,6 +96,16 @@ describe('RichTextEditorComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('should render the editor only after the Froala plugins are initialized', () => {
+        froalaServiceMock.pluginsReady.set(false);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.annotations-container')).toBeNull();
+
+        froalaServiceMock.pluginsReady.set(true);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.annotations-container')).not.toBeNull();
     });
 
     it('should initialize with input values', () => {

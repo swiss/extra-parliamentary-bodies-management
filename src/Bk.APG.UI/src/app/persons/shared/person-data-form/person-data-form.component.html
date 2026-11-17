@@ -4,7 +4,7 @@
             <mat-card appearance="outlined">
                 <mat-card-content>{{ 'person.create.validate.warning' | translate }}</mat-card-content>
                 <ul>
-                    @for (similarPerson of similarPersons; track similarPerson) {
+                    @for (similarPerson of similarPersons; track similarPerson.id) {
                         <li>
                             <a href="persons/{{ similarPerson.id }}" target="_blank">
                                 {{ similarPerson.surname }} {{ similarPerson.givenName }} ({{ similarPerson.birthYear }}{{ getPersonsCity(similarPerson) }})
@@ -151,7 +151,7 @@
                         (blur)="onOccupationInputBlur(occupationInput)"
                     />
                     <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event); occupationInput.value = ''">
-                        @for (occupation of filteredOccupationDb(); track occupation) {
+                        @for (occupation of filteredOccupationDb(); track occupation.id) {
                             <mat-option [value]="occupation">
                                 @if (isFemalePerson) {
                                     {{ occupation.textFemale }}

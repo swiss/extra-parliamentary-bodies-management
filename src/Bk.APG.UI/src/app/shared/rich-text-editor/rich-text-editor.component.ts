@@ -22,7 +22,7 @@ import {
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {ControlContainer, FormGroupDirective, ReactiveFormsModule, StatusChangeEvent} from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
-import {FroalaPlugin} from '@shared/froala.service';
+import {FroalaPlugin, FroalaService} from '@shared/froala.service';
 import {FroalaEditorDirective, FroalaEditorModule} from 'angular-froala-wysiwyg';
 import {debounceTime, distinctUntilChanged, filter, map, startWith} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
@@ -65,6 +65,9 @@ export class RichTextEditorComponent implements OnInit {
     language: Signal<string | undefined>;
     options: Signal<object>;
 
+    readonly pluginsReady = computed(() => !this.plugins().length || this.froalaService.pluginsReady());
+
+    private readonly froalaService = inject(FroalaService);
     private readonly injector = inject(Injector);
     private readonly elementRef = inject(ElementRef<HTMLElement>);
     private readonly configsService = inject(ConfigsService);

@@ -1,4 +1,4 @@
-import {Component, computed, effect, Injector, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
+import {afterNextRender, Component, computed, effect, Injector, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatAnchor, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
@@ -28,90 +28,94 @@ export class AppComponent implements OnInit {
     readonly currentYear = signal<number>(new Date().getFullYear());
 
     readonly roles = toSignal(this.authService.roles$, {initialValue: []});
-    readonly navigation = computed<ObINavigationLink[]>(() => {
-        const navigationLinks: ObINavigationLink[] = [
-            {
-                id: 'worklist',
-                url: 'worklist',
-                label: 'navigation.worklist',
-                isExternal: false,
-            },
-            {
-                id: 'persons',
-                url: 'persons',
-                label: 'navigation.persons',
-                isExternal: false,
-            },
-            {
-                id: 'committees',
-                url: this.generalElectionService.isGeneralElectionEnabled() ? 'general-election/committees' : 'committees',
-                label: 'navigation.committees',
-                isExternal: false,
-            },
-            {
-                id: 'exports',
-                url: this.generalElectionService.isGeneralElectionEnabled() ? 'general-election/exports' : 'exports',
-                label: 'navigation.exports',
-                isExternal: false,
-                children: [
-                    {
-                        id: 'data-analysis',
-                        url: 'data-analysis',
-                        label: 'navigation.exports.dataAnalysis',
-                        isExternal: false,
-                    },
-                    {
-                        id: 'requestsAndReports',
-                        url: 'requestsAndReports',
-                        label: 'navigation.exports.requestsAndReports',
-                        isExternal: false,
-                    },
-                    {
-                        id: 'data',
-                        url: 'data',
-                        label: 'navigation.exports.data',
-                        isExternal: false,
-                    },
-                ],
-            },
-        ];
+    readonly navigation = computed<ObINavigationLink[]>(
+        () => {
+            const navigationLinks: ObINavigationLink[] = [
+                {
+                    id: 'worklist',
+                    url: 'worklist',
+                    label: 'navigation.worklist',
+                    isExternal: false,
+                },
+                {
+                    id: 'persons',
+                    url: 'persons',
+                    label: 'navigation.persons',
+                    isExternal: false,
+                },
+                {
+                    id: 'committees',
+                    url: this.generalElectionService.isGeneralElectionEnabled() ? 'general-election/committees' : 'committees',
+                    label: 'navigation.committees',
+                    isExternal: false,
+                },
+                {
+                    id: 'exports',
+                    url: this.generalElectionService.isGeneralElectionEnabled() ? 'general-election/exports' : 'exports',
+                    label: 'navigation.exports',
+                    isExternal: false,
+                    children: [
+                        {
+                            id: 'data-analysis',
+                            url: 'data-analysis',
+                            label: 'navigation.exports.dataAnalysis',
+                            isExternal: false,
+                        },
+                        {
+                            id: 'requestsAndReports',
+                            url: 'requestsAndReports',
+                            label: 'navigation.exports.requestsAndReports',
+                            isExternal: false,
+                        },
+                        {
+                            id: 'data',
+                            url: 'data',
+                            label: 'navigation.exports.data',
+                            isExternal: false,
+                        },
+                    ],
+                },
+            ];
 
-        const exports = navigationLinks.find(link => link.id === 'exports');
-        if (this.generalElectionService.isGeneralElectionEnabled() && (this.roles().includes(Role.Department) || this.roles().includes(Role.Admin))) {
-            exports!.children!.push({
-                id: 'formLetters',
-                url: 'formLetters',
-                label: 'navigation.exports.formLetters',
-                isExternal: false,
-            });
-        }
-
-        if (this.roles().includes(Role.Admin) || this.roles().includes(Role.Department)) {
-            const children = [];
-
-            if (this.roles().includes(Role.Admin)) {
-                children.push({url: 'committeeTypes', label: 'navigation.administration.committeeTypes'});
+            const exports = navigationLinks.find(link => link.id === 'exports');
+            if (this.generalElectionService.isGeneralElectionEnabled() && (this.roles().includes(Role.Department) || this.roles().includes(Role.Admin))) {
+                exports!.children!.push({
+                    id: 'formLetters',
+                    url: 'formLetters',
+                    label: 'navigation.exports.formLetters',
+                    isExternal: false,
+                });
             }
 
             if (this.roles().includes(Role.Admin) || this.roles().includes(Role.Department)) {
-                children.push({url: 'generalMeasures', label: 'navigation.administration.generalMeasures'});
+                const children = [];
+
+                if (this.roles().includes(Role.Admin)) {
+                    children.push({url: 'committeeTypes', label: 'navigation.administration.committeeTypes'});
+                }
+
+                if (this.roles().includes(Role.Admin) || this.roles().includes(Role.Department)) {
+                    children.push({url: 'generalMeasures', label: 'navigation.administration.generalMeasures'});
+                }
+
+                if (this.roles().includes(Role.Admin)) {
+                    children.push({url: 'onlinePublication', label: 'navigation.administration.onlinePublication'});
+                }
+
+                navigationLinks.push({
+                    id: 'administration',
+                    url: 'administration',
+                    label: 'navigation.administration',
+                    isExternal: false,
+                    children,
+                });
             }
 
-            if (this.roles().includes(Role.Admin)) {
-                children.push({url: 'onlinePublication', label: 'navigation.administration.onlinePublication'});
-            }
-
-            navigationLinks.push({
-                id: 'administration',
-                url: 'administration',
-                label: 'navigation.administration',
-                isExternal: false,
-                children,
-            });
-        }
-
-        return navigationLinks;
-    });
+            return navigationLinks;
+        },
+        // Oblique re-creates the whole navigation for every new links array (NG0956), so only emit one when the links change.
+        {equal: (previous, current) => JSON.stringify(previous) === JSON.stringify(current)}
+    );
     private readonly languageChange = toSignal(this.translateService.onLangChange, {
         initialValue: {lang: this.translateService.getCurrentLang()} as LangChangeEvent,
     });
@@ -132,9 +136,10 @@ export class AppComponent implements OnInit {
         this.authService.isAuthenticated$.subscribe(value => this.isAuthenticated.set(value));
         this.authService.userName$.subscribe(value => this.userName.set(value));
         config.homePageRoute = '';
-        httpApiInterceptorConfig.api.spinner = true;
-        httpApiInterceptorConfig.api.url = '/api/';
         httpApiInterceptorConfig.timeout = 180000;
+        // SMELL: Oblique 16 workaround, the master layout's spinner registers its channel only on the first render,
+        // so the spinner is disabled in main.ts until then
+        afterNextRender(() => (httpApiInterceptorConfig.api.spinner = true));
         config.header.isSmall = true;
         config.header.isSticky = true;
         config.footer.isSticky = true;

@@ -120,7 +120,7 @@
             <mat-card-content>
                 <strong>{{ 'person.create.validate.warning' | translate }}</strong>
                 <ul>
-                    @for (duplicate of personDuplicates(); track duplicate) {
+                    @for (duplicate of personDuplicates(); track duplicate.membershipCandidateToCheck.id) {
                         <li>
                             {{ 'generalElection.committee.candidateList.duplicate.recorded' | translate }} {{ duplicate.membershipCandidateToCheck.surname }}
                             {{ duplicate.membershipCandidateToCheck.givenName }} ({{ duplicate.membershipCandidateToCheck.birthYear }},
