@@ -5,7 +5,7 @@
             <apg-help-tooltip [texts]="helpTooltipTexts()!" />
         }
     </div>
-    @if (!isUpdating()) {
+    @if (!isUpdating() && pluginsReady()) {
         <div [formControlName]="controlName()" [froalaEditor]="options()"></div>
         @if (plugins().includes('lance')) {
             <div class="annotations-container"></div>
