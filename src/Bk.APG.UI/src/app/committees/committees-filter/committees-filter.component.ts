@@ -19,7 +19,7 @@ import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component'
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
 import {committeeSearchStorageKey} from '@shared/storage-keys';
-import {debounce, pairwise, startWith, timer} from 'rxjs';
+import {debounce, map, pairwise, startWith, timer} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
 
@@ -46,7 +46,7 @@ import {Role} from '../../auth/Role';
 })
 export class CommitteesFilterComponent {
     readonly filter = output<CommitteeFilterParameters>();
-    canCreate = false;
+    readonly canCreate: Signal<boolean>;
     readonly form: FormGroup<CommitteeFilterForm>;
     formFilter?: CommitteeFilterParameters;
 
@@ -82,10 +82,8 @@ export class CommitteesFilterComponent {
         this.subscribeToFilterChanges();
         this.setInitialFilterValuesToEmit();
 
-        this.authService.roles$.subscribe(roles => {
-            if (roles.includes(Role.Admin) || roles.includes(Role.Department)) {
-                this.canCreate = true;
-            }
+        this.canCreate = toSignal(this.authService.roles$.pipe(map(roles => roles.includes(Role.Admin) || roles.includes(Role.Department))), {
+            initialValue: false,
         });
     }
 

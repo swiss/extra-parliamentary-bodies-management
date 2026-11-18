@@ -1,4 +1,5 @@
-import {AfterViewInit, Component, computed, OnDestroy, OnInit, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
+import {AfterViewInit, Component, computed, OnDestroy, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
+import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ContactPointCreate} from '@api/ContactPointCreate';
@@ -19,12 +20,13 @@ import {ContactPointsService} from '../contact-points.service';
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
 export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDestroy {
-    contactPointToCreate!: WritableSignal<ContactPointCreate>;
+    readonly contactPointToCreate = signal<ContactPointCreate | undefined>(undefined);
     formComponent = viewChild.required(ContactPointFormComponent);
     form = computed(() => this.formComponent().contactPointForm);
+    readonly isFormDirty = signal(false);
 
     committeeId = '';
-    committeeName = '';
+    readonly committeeName = signal('');
     private readonly destroy$ = new Subject<void>();
 
     constructor(
@@ -38,14 +40,20 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
         this.committeeId = this.route.snapshot.params.id;
         this.contactPointsService
             .getContactPointForCreate(this.committeeId)
-            .subscribe(contactPointToCreate => (this.contactPointToCreate = signal(contactPointToCreate)));
+            .subscribe(contactPointToCreate => this.contactPointToCreate.set(contactPointToCreate));
 
-        this.committeesService.getCommitteeDetails(this.committeeId).subscribe(committee => (this.committeeName = committee.description));
+        this.committeesService.getCommitteeDetails(this.committeeId).subscribe(committee => this.committeeName.set(committee.description));
     }
 
     ngOnInit() {
         const form = this.form();
         const company = form.controls.companyName;
+
+        form.events.pipe(takeUntil(this.destroy$)).subscribe(event => {
+            if (event instanceof PristineChangeEvent) {
+                this.isFormDirty.set(!event.pristine);
+            }
+        });
 
         company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
             if (company.dirty) {
@@ -72,9 +80,9 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
             return;
         }
 
-        this.contactPointToCreate().committeeId = this.committeeId;
+        this.contactPointToCreate()!.committeeId = this.committeeId;
 
-        this.contactPointsService.createContactPoint(this.contactPointToCreate()).subscribe({
+        this.contactPointsService.createContactPoint(this.contactPointToCreate()!).subscribe({
             next: async () => {
                 this.form().reset(this.contactPointToCreate());
                 this.contactPointsService.reload$.next();

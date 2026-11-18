@@ -3,7 +3,7 @@ import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} f
 import localeDECH from '@angular/common/locales/de-CH';
 import localeFRCH from '@angular/common/locales/fr-CH';
 import localeITCH from '@angular/common/locales/it-CH';
-import {inject, LOCALE_ID, provideAppInitializer, provideEnvironmentInitializer, provideZoneChangeDetection} from '@angular/core';
+import {inject, LOCALE_ID, provideAppInitializer, provideBrowserGlobalErrorListeners, provideEnvironmentInitializer} from '@angular/core';
 import {DateAdapter, MAT_DATE_FORMATS} from '@angular/material/core';
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {bootstrapApplication} from '@angular/platform-browser';
@@ -29,7 +29,7 @@ registerLocaleData(localeITCH);
 
 bootstrapApplication(AppComponent, {
     providers: [
-        provideZoneChangeDetection(),
+        provideBrowserGlobalErrorListeners(),
         provideObliqueConfiguration({
             accessibilityStatement: {
                 createdOn: new Date('2025-11-20'),

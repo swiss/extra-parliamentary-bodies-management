@@ -159,7 +159,7 @@ describe('PersonInterestsComponent', () => {
     it('should initialize form, interestsForm, and personId', () => {
         expect(component.form).toBeTruthy();
         expect(component.form.controls.interests).toBeTruthy();
-        expect(component.personId).toBe('123');
+        expect(component.personId()).toBe('123');
     });
 
     it('reset should call reset on interestsEditFormComponent and mark interestsForm as pristine and untouched', () => {
@@ -178,7 +178,7 @@ describe('PersonInterestsComponent', () => {
     });
 
     it('should call saveInterestForPerson and handle success', async () => {
-        const editFormComponentMock = {interests: []};
+        const editFormComponentMock = {interests: signal<InterestUpdate[]>([])};
         // @ts-ignore
         component.interestsEditFormComponent = () => editFormComponentMock;
 
@@ -196,7 +196,7 @@ describe('PersonInterestsComponent', () => {
 
         expect(navigateSpy).toHaveBeenCalledWith([]);
         expect(notificationServiceMock.success).toHaveBeenCalledWith('interests.save.success');
-        expect(editFormComponentMock.interests).toEqual(currentInterests);
+        expect(editFormComponentMock.interests()).toEqual(currentInterests);
     });
 
     describe('ngOnInit', () => {

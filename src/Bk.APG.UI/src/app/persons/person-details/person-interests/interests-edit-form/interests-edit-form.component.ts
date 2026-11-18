@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
+import {Component, Input, OnChanges, signal, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
@@ -23,7 +23,7 @@ export class InterestsEditFormComponent implements OnChanges {
     @Input() personId!: string;
     @Input() reload = false;
 
-    interests: InterestUpdate[] = [];
+    readonly interests = signal<InterestUpdate[]>([]);
 
     constructor(
         private readonly formBuilder: UntypedFormBuilder,
@@ -33,14 +33,14 @@ export class InterestsEditFormComponent implements OnChanges {
     ngOnChanges(changes: SimpleChanges) {
         if (changes.personId || changes.reload) {
             void firstValueFrom(this.personInterestsService.getInterestsByPersonId(this.personId)).then(interestUpdates => {
-                this.interests = interestUpdates;
+                this.interests.set(interestUpdates);
                 this.setupForm(interestUpdates);
             });
         }
     }
 
     reset() {
-        this.setupForm(this.interests);
+        this.setupForm(this.interests());
     }
 
     addInterest() {

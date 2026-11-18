@@ -130,6 +130,8 @@ export class MembershipDataFormComponent implements OnInit {
     });
 
     membershipForm = this.createForm();
+    /** Emits on every form event, so templates reading the form state (valid, dirty) re-render after asynchronous form changes. */
+    readonly formEvent = toSignal(this.membershipForm.events);
 
     formBeginDate!: Signal<Date>;
     formEndDate!: Signal<Date | undefined>;
@@ -668,8 +670,7 @@ export class MembershipDataFormComponent implements OnInit {
                         this.isValidating = true;
                         return this.committeesService.validateMembership(this.committeeId!, this.validationRequest);
                     }
-                    this.validationResults().hasErrors = !this.isUpdateMode;
-                    return of(this.validationResults());
+                    return of({...this.validationResults(), hasErrors: !this.isUpdateMode});
                 }),
                 takeUntilDestroyed(this.destroyRef)
             )

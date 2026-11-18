@@ -135,7 +135,7 @@ export class AppComponent implements OnInit {
         this.manualHref = configsService.frontendConfig.manualUrl;
         this.authService.isAuthenticated$.subscribe(value => this.isAuthenticated.set(value));
         this.authService.userName$.subscribe(value => this.userName.set(value));
-        config.homePageRoute = '';
+        config.homePageRoute = '/';
         httpApiInterceptorConfig.timeout = 180000;
         // SMELL: Oblique 16 workaround, the master layout's spinner registers its channel only on the first render,
         // so the spinner is disabled in main.ts until then
@@ -162,7 +162,7 @@ export class AppComponent implements OnInit {
     }
 
     applicationVersion(): string | undefined {
-        return this.infoService.applicationVersion;
+        return this.infoService.applicationVersion();
     }
 
     // Oblique scroll to top fix for tables and tabs

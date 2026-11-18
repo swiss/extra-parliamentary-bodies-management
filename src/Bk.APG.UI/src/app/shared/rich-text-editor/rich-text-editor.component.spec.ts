@@ -132,6 +132,7 @@ describe('RichTextEditorComponent', () => {
             attribution: false,
             charCounterCount: false,
             events: {
+                initialized: expect.any(Function),
                 'flite:init': expect.any(Function),
                 'lance::init': expect.any(Function),
             },
@@ -190,6 +191,26 @@ describe('RichTextEditorComponent', () => {
                 heightMax: 800,
             })
         );
+    });
+
+    it('should recreate the editor when Froala initialized without its editing area', () => {
+        const recreateEditor = jest.spyOn(component as any, 'recreateEditor');
+        (component as any).elementRef.nativeElement.querySelectorAll('.fr-element').forEach((element: Element) => element.remove());
+
+        (component.options() as any).events.initialized();
+
+        expect(recreateEditor).toHaveBeenCalled();
+    });
+
+    it('should keep the editor when Froala initialized with its editing area', () => {
+        const recreateEditor = jest.spyOn(component as any, 'recreateEditor');
+        const editingArea = document.createElement('div');
+        editingArea.className = 'fr-element';
+        (component as any).elementRef.nativeElement.appendChild(editingArea);
+
+        (component.options() as any).events.initialized();
+
+        expect(recreateEditor).not.toHaveBeenCalled();
     });
 
     it('should track updating state', () => {

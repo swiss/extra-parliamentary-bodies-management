@@ -1,5 +1,5 @@
 import {signal} from '@angular/core';
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -81,9 +81,11 @@ describe('GeCommitteesFilterComponent', () => {
         component = fixture.componentInstance;
 
         fixture.detectChanges();
+        jest.useFakeTimers();
     });
 
     afterEach(() => {
+        jest.useRealTimers();
         jest.clearAllMocks();
     });
 
@@ -91,11 +93,11 @@ describe('GeCommitteesFilterComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should filter', fakeAsync(() => {
+    it('should filter', () => {
         jest.spyOn(component.filter, 'emit');
 
         component.form.controls.departments.setValue(['foo']);
-        tick();
+        jest.advanceTimersByTime(0);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
         expect(component.filter.emit).toHaveBeenCalledWith({
@@ -122,7 +124,7 @@ describe('GeCommitteesFilterComponent', () => {
             vacancies: null,
             statusProposal: null,
         });
-    }));
+    });
 
     it('should setup filter form', () => {
         const filterForm = component.form;
@@ -136,24 +138,24 @@ describe('GeCommitteesFilterComponent', () => {
         expect(searchStorageServiceMock.getParams).toHaveBeenCalledTimes(1);
     });
 
-    it('should apply filter after reset', fakeAsync(() => {
+    it('should apply filter after reset', () => {
         jest.spyOn(component.filter, 'emit');
 
         component.reset();
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
         expect(searchStorageServiceMock.removeParams).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('should refresh filter for field freeText', fakeAsync(() => {
+    it('should refresh filter for field freeText', () => {
         jest.spyOn(component.filter, 'emit');
         component.form.controls.freeText.setValue('freeText');
 
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
-    }));
+    });
 
     describe('selecting departments', () => {
         beforeEach(() => {

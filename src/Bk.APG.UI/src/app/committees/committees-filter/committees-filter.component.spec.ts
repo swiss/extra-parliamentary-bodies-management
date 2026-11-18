@@ -1,5 +1,5 @@
 import {signal} from '@angular/core';
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -70,6 +70,8 @@ describe('CommitteesFilterComponent', () => {
             ],
         }).compileComponents();
 
+        jest.useFakeTimers();
+
         fixture = TestBed.createComponent(CommitteesFilterComponent);
         component = fixture.componentInstance;
 
@@ -78,6 +80,7 @@ describe('CommitteesFilterComponent', () => {
 
     afterEach(() => {
         jest.clearAllMocks();
+        jest.useRealTimers();
     });
 
     it('should create', () => {
@@ -85,14 +88,14 @@ describe('CommitteesFilterComponent', () => {
     });
 
     it('should set canCreate', () => {
-        expect(component.canCreate).toBe(true);
+        expect(component.canCreate()).toBe(true);
     });
 
-    it('should filter', fakeAsync(() => {
+    it('should filter', () => {
         jest.spyOn(component.filter, 'emit');
 
         component.form.controls.levels.setValue(['foo']);
-        tick();
+        jest.advanceTimersByTime(0);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
         expect(component.filter.emit).toHaveBeenCalledWith({
@@ -119,7 +122,7 @@ describe('CommitteesFilterComponent', () => {
             isMarketOrientated: null,
             hasSupervisionDuty: null,
         });
-    }));
+    });
 
     it('should setup filter form', () => {
         const filterForm = component.form;
@@ -135,16 +138,16 @@ describe('CommitteesFilterComponent', () => {
         expect(searchStorageServiceMock.getParams).toHaveBeenCalledTimes(1);
     });
 
-    it('should apply filter after reset', fakeAsync(() => {
+    it('should apply filter after reset', () => {
         jest.spyOn(component.filter, 'emit');
 
         component.reset();
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
         expect(component.form.controls.isActive).toBeTruthy();
         expect(searchStorageServiceMock.removeParams).toHaveBeenCalledTimes(1);
-    }));
+    });
 
     it('should navigate to create committee', () => {
         component.create();
@@ -152,23 +155,23 @@ describe('CommitteesFilterComponent', () => {
         expect(routerMock.navigate).toHaveBeenCalledWith(['committees/create']);
     });
 
-    it('should refresh filter for field freeText', fakeAsync(() => {
+    it('should refresh filter for field freeText', () => {
         jest.spyOn(component.filter, 'emit');
         component.form.controls.freeText.setValue('freeText');
 
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('should refresh filter for checkboxes', fakeAsync(() => {
+    it('should refresh filter for checkboxes', () => {
         jest.spyOn(component.filter, 'emit');
 
         component.form.controls.isActive.setValue([true]);
-        tick();
+        jest.advanceTimersByTime(0);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
-    }));
+    });
 
     describe('selecting departments', () => {
         beforeEach(() => {
