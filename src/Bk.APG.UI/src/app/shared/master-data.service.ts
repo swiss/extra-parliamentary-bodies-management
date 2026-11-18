@@ -31,6 +31,7 @@ import {WorklistTaskState} from '@api/WorklistTaskState';
 import {WorklistTaskType} from '@api/WorklistTaskType';
 import {TranslateService} from '@ngx-translate/core';
 import {distinctUntilChanged, Observable, startWith, switchMap} from 'rxjs';
+import {withoutSpinner} from '../interceptor/no-spinner.interceptor';
 
 @Injectable({
     providedIn: 'root',
@@ -111,13 +112,13 @@ export class MasterDataService {
     public getOfficeByName(officeName: string): Observable<Office[]> {
         const params = new HttpParams().set('officeName', officeName);
 
-        return this.http.get<Office[]>('/api/master-data/offices/search', {params});
+        return this.http.get<Office[]>('/api/master-data/offices/search', {params, context: withoutSpinner()});
     }
 
     public getOccupationsByName(occupation: string): Observable<Occupation[]> {
         const params = new HttpParams().set('occupation', occupation);
 
-        return this.http.get<Occupation[]>('/api/master-data/occupations/search', {params});
+        return this.http.get<Occupation[]>('/api/master-data/occupations/search', {params, context: withoutSpinner()});
     }
 
     private readonly getMasterData = () => this.http.get<any>('/api/master-data');

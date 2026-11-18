@@ -20,14 +20,7 @@ import {PersonCreate} from '@api/PersonCreate';
 import {PersonDetails} from '@api/PersonDetails';
 import {PersonUpdate} from '@api/PersonUpdate';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {
-    ObAlertComponent,
-    ObErrorMessagesDirective,
-    ObHttpApiInterceptorEvents,
-    ObInputClearDirective,
-    ObNotificationService,
-    ObUnsavedChangesDirective,
-} from '@oblique/oblique';
+import {ObAlertComponent, ObErrorMessagesDirective, ObInputClearDirective, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {AddressService} from '@shared/address.service';
 import {ErrorService} from '@shared/error-service.service';
 import {conditionalValidator} from '@shared/form-validators/conditional.validator';
@@ -192,8 +185,7 @@ export class PersonDataFormComponent implements OnInit {
         protected readonly errorService: ErrorService,
         protected readonly authService: AuthService,
         protected readonly configsService: ConfigsService,
-        private readonly translateService: TranslateService,
-        private readonly httpApiInterceptorEvents: ObHttpApiInterceptorEvents
+        private readonly translateService: TranslateService
     ) {
         this.authService.isDepartmentUser$.pipe(takeUntilDestroyed()).subscribe(isDepartment => {
             this.isDepartment = isDepartment;
@@ -383,8 +375,6 @@ export class PersonDataFormComponent implements OnInit {
             }
             this.lastSalutationParamsKey = key;
 
-            // This request runs on every keystroke: the spinner would move the focus away from the input and drop keystrokes
-            this.httpApiInterceptorEvents.deactivateSpinnerOnNextAPICalls();
             this.personService
                 .generateSalutation(params.genderId, params.correspondenceLanguageId, params.surname, params.title ?? '')
                 .subscribe(salutationText => {
