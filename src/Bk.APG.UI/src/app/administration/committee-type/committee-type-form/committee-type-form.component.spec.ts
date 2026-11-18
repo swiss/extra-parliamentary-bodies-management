@@ -51,6 +51,14 @@ describe('CommitteeTypeFormComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('should build the modification from the current form values without waiting for the model synchronization', () => {
+        component.committeeTypeModification.set({id: '1', text: 'type', femaleThreshold: 40});
+        component.committeeTypeForm.controls.femaleThreshold.setValue(41);
+
+        expect(component.buildCommitteeTypeModification()).toEqual(expect.objectContaining({id: '1', text: 'type', femaleThreshold: 41}));
+        expect(component.committeeTypeModification()?.femaleThreshold).toBe(40);
+    });
+
     describe('Form Initialization', () => {
         let form: FormGroup;
 

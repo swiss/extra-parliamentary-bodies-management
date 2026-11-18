@@ -78,6 +78,7 @@ describe('CommitteeTypeEditComponent', () => {
 
         fixture.detectChanges();
         await fixture.whenStable();
+        jest.spyOn(component.formComponent(), 'buildCommitteeTypeModification').mockImplementation(() => component.committeeTypeToUpdate()!);
     });
 
     it('should create', () => {
@@ -136,6 +137,16 @@ describe('CommitteeTypeEditComponent', () => {
 
             expect(notificationServiceMock.success).toHaveBeenCalledWith('committeeType.save.success');
             expect(component.unmodifiedCommitteeType).toEqual(committeeTypeBeforeSave);
+        });
+
+        it('should save the current form values, even before they are synchronized to the model', () => {
+            (committeeTypeServiceMock.updateCommitteeType as jest.Mock).mockReturnValue(of({}));
+            const formValues = {id: '1', text: 'text', femaleThreshold: 42} as unknown as CommitteeTypeUpdate;
+            jest.spyOn(component.formComponent(), 'buildCommitteeTypeModification').mockReturnValue(formValues);
+
+            component.save();
+
+            expect(committeeTypeServiceMock.updateCommitteeType).toHaveBeenCalledWith(formValues);
         });
 
         it('should handle updateCommitteeType error', () => {

@@ -92,6 +92,7 @@ describe('ContactPointCreateComponent', () => {
             contactPointForm: new FormGroup({
                 companyName: new FormControl(''),
             }),
+            buildContactPointModification: () => component.contactPointToCreate(),
         } as unknown as ContactPointFormComponent;
 
         component.formComponent = signal(mockFormComponent);
