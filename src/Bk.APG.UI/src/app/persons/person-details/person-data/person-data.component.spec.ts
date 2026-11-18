@@ -8,7 +8,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObAlertModule, ObNotificationService} from '@oblique/oblique';
 import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.component';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
-import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
+import {MockComponents, MockModule, MockPipe, ngMocks} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {AuthService} from '../../../auth/auth.service';
 import {PersonsService} from '../../persons.service';
@@ -83,6 +83,11 @@ describe('PersonDataComponent', () => {
                 afterClosed: () => dialogAfterClosedSubject.asObservable(),
             }),
         };
+        // The mocked form component has no class field initializers, so provide the signals the template reads.
+        ngMocks.defaultMock(PersonDataFormComponent, () => ({
+            formEvent: signal(undefined),
+            hasAddressErrors: signal(false),
+        }));
 
         await TestBed.configureTestingModule({
             imports: [MockPipe(TranslatePipe), MockModule(ObAlertModule), MockComponents(PersonDataFormComponent), PersonDataComponent],
@@ -111,7 +116,7 @@ describe('PersonDataComponent', () => {
             markAsTouched: jest.fn(),
         });
         component.form = form;
-        component.personUpdate = signal({} as unknown as PersonUpdate);
+        component.personUpdate.set({} as unknown as PersonUpdate);
 
         (personsServiceMock.getPersonForUpdate as jest.Mock).mockReturnValue(of({id: '123', surname: 'John Doe', canDelete: false}));
         fixture.detectChanges();
@@ -227,7 +232,7 @@ describe('PersonDataComponent', () => {
         it('should delete person after confirmation and warn about memberships for admin', async () => {
             const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
             const personToDelete = {id: '123', surname: 'John Doe', canDelete: true} as PersonUpdate;
-            component.personUpdate = signal(personToDelete);
+            component.personUpdate.set(personToDelete);
             isAdminSubject.next(true);
 
             component.deletePerson();
@@ -249,7 +254,7 @@ describe('PersonDataComponent', () => {
         });
 
         it('should not delete person when confirmation is dismissed', async () => {
-            component.personUpdate = signal({id: '123', surname: 'John Doe', canDelete: true} as PersonUpdate);
+            component.personUpdate.set({id: '123', surname: 'John Doe', canDelete: true} as PersonUpdate);
 
             component.deletePerson();
             dialogAfterClosedSubject.next(false);

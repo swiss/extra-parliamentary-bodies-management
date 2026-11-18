@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
+import {AfterViewInit, Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AppointmentDecisionCreate} from '@api/AppointmentDecisionCreate';
@@ -19,7 +19,7 @@ import {AppointmentDecisionDataFormComponent} from '../shared/appointment-decisi
     imports: [MatButton, ObButtonDirective, HelpTooltipComponent, AppointmentDecisionDataFormComponent, TranslatePipe],
 })
 export class AppointmentDecisionCreateComponent implements AfterViewInit {
-    appointmentDecisionToCreate!: WritableSignal<AppointmentDecisionCreate>;
+    readonly appointmentDecisionToCreate = signal<AppointmentDecisionCreate | undefined>(undefined);
 
     formComponent = viewChild.required(AppointmentDecisionDataFormComponent);
     form = computed(() => this.formComponent().appointmentDecisionForm);
@@ -49,7 +49,7 @@ export class AppointmentDecisionCreateComponent implements AfterViewInit {
         this.committeeId = this.route.snapshot.params.id;
         this.appointmentDecisionService
             .getAppointmentDecisionForCreate()
-            .subscribe(appointmentDecision => (this.appointmentDecisionToCreate = signal(appointmentDecision)));
+            .subscribe(appointmentDecision => this.appointmentDecisionToCreate.set(appointmentDecision));
     }
 
     ngAfterViewInit() {
@@ -67,7 +67,7 @@ export class AppointmentDecisionCreateComponent implements AfterViewInit {
             this.form().markAsTouched();
             return;
         }
-        this.appointmentDecisionService.createAppointmentDecision({...this.appointmentDecisionToCreate(), committeeId: this.committeeId}).subscribe({
+        this.appointmentDecisionService.createAppointmentDecision({...this.appointmentDecisionToCreate()!, committeeId: this.committeeId}).subscribe({
             next: async () => {
                 this.form().reset();
                 this.committeesService.reload$.next();

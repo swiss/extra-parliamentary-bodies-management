@@ -15,7 +15,7 @@ import {Comparison, rangeValidator} from '@shared/form-validators/range.validato
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
-import {debounceTime} from 'rxjs';
+import {debounceTime, map} from 'rxjs';
 import {AuthService} from '../../../../auth/auth.service';
 import {ConfigsService} from '../../../../configs.service';
 
@@ -74,6 +74,11 @@ export class GeneralElectionCommitteeDataFormComponent {
     protected isManagementCommittee = computed(
         () => this.selectedCommitteeTypeId() === this.configsService.frontendConfig.entityIds.committeeType.managementId
     );
+
+    // The begin date is enabled/disabled inside effects, which run after the template; a signal makes the template pick up the change.
+    protected readonly endDateMin = toSignal(this.committeeForm.controls.beginDate.events.pipe(map(() => this.getEndDateMin())), {
+        initialValue: this.getEndDateMin(),
+    });
 
     private readonly isAdmin = toSignal(this.authService.isAdmin$);
 
@@ -177,6 +182,11 @@ export class GeneralElectionCommitteeDataFormComponent {
             this.committeeForm.controls.minimalMembers.updateValueAndValidity();
             this.committeeForm.controls.maximalMembers.updateValueAndValidity();
         });
+    }
+
+    private getEndDateMin(): Date | undefined {
+        const beginDate = this.committeeForm.controls.beginDate;
+        return beginDate.disabled ? beginDate.value : undefined;
     }
 
     private setEditPermissions() {

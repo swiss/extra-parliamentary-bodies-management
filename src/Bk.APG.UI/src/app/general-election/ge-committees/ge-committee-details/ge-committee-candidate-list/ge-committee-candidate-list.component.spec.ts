@@ -245,6 +245,23 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
     });
 
+    it('should warn once when the selected person is already a candidate', async () => {
+        // Like Oblique's notification, the mock reads and writes a signal; the effect must not track it.
+        const notifications = signal(0);
+        notificationServiceMock.error.mockImplementation(() => notifications.set(notifications() + 1));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        component.dataSource.data = [{...mockMembershipCandidates[0], personId: 'person-1'}];
+
+        component.selectedPerson.set({id: 'person-1'} as PersonDetails);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(notificationServiceMock.error).toHaveBeenCalledTimes(1);
+        expect(notificationServiceMock.error).toHaveBeenCalledWith('generalElection.membershipCandidate.create.duplicatePerson');
+        notificationServiceMock.error.mockReset();
+    });
+
     it('should handle save errors', () => {
         membershipCandidateListServiceMock.partialUpdateMembershipCandidate.mockReturnValue(throwError(() => new Error('Save failed')));
 

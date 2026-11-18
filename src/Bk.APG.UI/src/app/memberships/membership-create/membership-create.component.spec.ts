@@ -9,13 +9,13 @@ import {MatSelect} from '@angular/material/select';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
-import {MembershipCreate} from '@api/MembershipCreate';
+import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValidationResult';
 import {PersonDetails} from '@api/PersonDetails';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
+import {MockComponents, MockDirectives, MockModule, MockPipe, ngMocks} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
 import {CommitteeOverviewBasicDataComponent} from '../../committees/committee-details/committee-overview/committee-overview-basic-data/committee-overview-basic-data.component';
 import {CommitteesService} from '../../committees/committees.service';
@@ -43,6 +43,12 @@ describe('MembershipCreateComponent', () => {
     };
 
     beforeEach(async () => {
+        // The mocked form component has no class field initializers, so provide the signals the template reads.
+        ngMocks.defaultMock(MembershipDataFormComponent, () => ({
+            validationResults: signal({hasErrors: false} as CommitteeMembershipValidationResult),
+            formEvent: signal(undefined),
+        }));
+
         activatedRouteMock = {
             snapshot: {
                 params: {id: '123'},
@@ -129,9 +135,6 @@ describe('MembershipCreateComponent', () => {
         fixture = TestBed.createComponent(MembershipCreateComponent);
         component = fixture.componentInstance;
 
-        component.membershipToCreate = signal({} as unknown as MembershipCreate);
-        component.committeeEntity = signal({} as unknown as CommitteeDetails);
-        component.personEntity = signal({} as unknown as PersonDetails);
         // @ts-ignore
         component.form = signal({
             pristine: true,

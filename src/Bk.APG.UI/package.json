@@ -29,8 +29,7 @@
     "angular-froala-wysiwyg": "^4.7.1",
     "jwt-decode": "^4.0.0",
     "rxjs": "~7.8.2",
-    "tslib": "^2.9.1",
-    "zone.js": "^0.16.3"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@angular-builders/jest": "^22.0.1",

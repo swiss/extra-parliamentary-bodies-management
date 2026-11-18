@@ -3,7 +3,6 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
-import {AppointmentDecisionUpdate} from '@api/AppointmentDecisionUpdate';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
@@ -171,7 +170,7 @@ describe('AppointmentDecisionEditComponent', () => {
     });
 
     it('should return correct value for isOriginalSelected when selected', () => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: 'typeId',
@@ -182,7 +181,7 @@ describe('AppointmentDecisionEditComponent', () => {
     });
 
     it('should return correct value for isOriginalSelected when not selected', () => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: 'typeId',
@@ -196,7 +195,7 @@ describe('AppointmentDecisionEditComponent', () => {
         ['institutionId', true],
         ['decisionFederalCouncilId', false],
     ])('should return correct value for isInstitution', (typeId, expected) => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: typeId,
@@ -211,7 +210,7 @@ describe('AppointmentDecisionEditComponent', () => {
         ['decisionFederalCouncilId', false],
         ['institutionId', false],
     ])('should return correct value for isReport', (typeId, expected) => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: typeId,

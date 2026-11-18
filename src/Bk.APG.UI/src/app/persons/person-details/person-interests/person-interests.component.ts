@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, viewChild, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormGroup, PristineChangeEvent, ReactiveFormsModule, UntypedFormArray} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -30,8 +30,8 @@ import {PersonInterestsService} from './person-interests.service';
     ],
 })
 export class PersonInterestsComponent implements OnInit {
-    public personId!: string;
-    public reload = false;
+    readonly personId = signal<string>('');
+    readonly reload = signal(false);
 
     form = new FormGroup({interests: new UntypedFormArray([])});
 
@@ -50,8 +50,8 @@ export class PersonInterestsComponent implements OnInit {
         private readonly httpApiInterceptorEvents: ObHttpApiInterceptorEvents,
         private readonly entityAuditLogService: EntityAuditLogService
     ) {
-        this.personId = this.route.snapshot.paramMap.get('id')!;
-        this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(paramMap => (this.personId = paramMap.get('id')!));
+        this.personId.set(this.route.snapshot.paramMap.get('id')!);
+        this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(paramMap => this.personId.set(paramMap.get('id')!));
     }
 
     ngOnInit() {
@@ -60,19 +60,19 @@ export class PersonInterestsComponent implements OnInit {
                 this.personDetailsService.isInterestsFormDirty.set(!event.pristine);
 
                 if (event.pristine) {
-                    this.reload = true;
+                    this.reload.set(true);
                 }
             }
         });
     }
 
     saveInterests() {
-        this.reload = false;
+        this.reload.set(false);
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
         const interests = this.form.controls.interests.getRawValue() as InterestUpdate[];
-        this.personInterestsService.saveInterestForPerson(this.personId, interests).subscribe({
+        this.personInterestsService.saveInterestForPerson(this.personId(), interests).subscribe({
             next: async () => {
-                this.interestsEditFormComponent().interests = interests;
+                this.interestsEditFormComponent().interests.set(interests);
                 this.personsService.reload$.next();
                 this.entityAuditLogService.reload$.next();
                 this.form.markAsPristine();

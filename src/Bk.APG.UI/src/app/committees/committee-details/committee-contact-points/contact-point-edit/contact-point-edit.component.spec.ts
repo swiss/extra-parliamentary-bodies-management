@@ -2,7 +2,7 @@ import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA, signal, WritableSignal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ControlEvent, FormGroup} from '@angular/forms';
+import {ControlEvent, FormGroup, PristineChangeEvent} from '@angular/forms';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {ContactPointUpdate} from '@api/ContactPointUpdate';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -44,6 +44,7 @@ describe('ContactPointEditComponent', () => {
             isContactsTabDisabled: signal(false),
             isJustificationsTabDisabled: signal(false),
             isDecisionsTabDisabled: signal(false),
+            isContactsFormDirty: signal(false),
         };
 
         contactPointsServiceMock = {
@@ -104,7 +105,7 @@ describe('ContactPointEditComponent', () => {
         });
         component.form = form;
 
-        component.contactPointToUpdate = signal({} as unknown as ContactPointUpdate);
+        component.contactPointToUpdate.set({} as unknown as ContactPointUpdate);
 
         fixture.detectChanges();
         await fixture.whenStable();
@@ -207,6 +208,15 @@ describe('ContactPointEditComponent', () => {
             component.reset();
 
             expect(component.form().reset).toHaveBeenCalled();
+        });
+
+        it('should mark form as not dirty after reset', () => {
+            eventsSubject.next(new PristineChangeEvent(false, {} as FormGroup));
+            expect(component.isFormDirty()).toBe(true);
+
+            component.reset();
+
+            expect(component.isFormDirty()).toBe(false);
         });
     });
 

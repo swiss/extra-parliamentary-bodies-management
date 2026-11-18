@@ -54,7 +54,8 @@ export class RichTextEditorComponent implements OnInit {
     isUpdating = signal<boolean>(false);
 
     controlName = input.required<string>();
-    controlStatus = computed<StatusChangeEvent | undefined>(() => undefined);
+    // Compare by status: enableOrDisableEditor re-validates the control, which emits a new event with the same status.
+    readonly controlStatus = signal<StatusChangeEvent | undefined>(undefined, {equal: (a, b) => a?.status === b?.status});
 
     title = input.required<string>();
     helpTooltipTexts = input<string[]>();
@@ -127,6 +128,13 @@ export class RichTextEditorComponent implements OnInit {
                 useTextSelection: 'all',
             },
             events: {
+                // SMELL: angular-froala-wysiwyg writes form values into the element's innerHTML until Froala reports initialized.
+                // A value that arrives while Froala is still initializing destroys the editing area, so recreate the editor then.
+                initialized: () => {
+                    if (!(this.elementRef.nativeElement as HTMLElement).querySelector('.fr-element')) {
+                        this.recreateEditor();
+                    }
+                },
                 'flite:init': async (event: any) => {
                     event.flite.addDictionary('it', {});
                     await event.flite.setLanguage(this.translateService.getCurrentLang() || 'de');
@@ -175,13 +183,19 @@ export class RichTextEditorComponent implements OnInit {
     }
 
     private monitorControlStatus() {
-        this.controlStatus = toSignal(
-            this.form.control.get(this.controlName())!.events.pipe(
+        const control = this.form.control.get(this.controlName())!;
+
+        control.events
+            .pipe(
                 filter(event => event instanceof StatusChangeEvent),
                 debounceTime(100),
                 takeUntilDestroyed(this.dr)
             )
-        );
+            .subscribe(event => this.controlStatus.set(event));
+
+        // Froala writes the control from its own DOM events, outside Angular's template listeners.
+        // Mark the ancestors for check so that views depending on the form state (dirty, valid, values) are refreshed.
+        control.events.pipe(takeUntilDestroyed(this.dr)).subscribe(() => this.cdr.markForCheck());
     }
 
     private reloadEditor() {
@@ -189,10 +203,14 @@ export class RichTextEditorComponent implements OnInit {
             this.options();
             this.language();
 
-            this.isUpdating.set(true);
-            this.cdr.detectChanges();
-            this.isUpdating.set(false);
+            this.recreateEditor();
         });
+    }
+
+    private recreateEditor() {
+        this.isUpdating.set(true);
+        this.cdr.detectChanges();
+        this.isUpdating.set(false);
     }
 
     private enableOrDisableEditor() {

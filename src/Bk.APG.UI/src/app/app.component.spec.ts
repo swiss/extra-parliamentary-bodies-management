@@ -1,5 +1,6 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
+import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -48,7 +49,7 @@ describe('AppComponent', () => {
     };
 
     const informationServiceMock = {
-        applicationVersion: '1.0.0',
+        applicationVersion: signal('1.0.0'),
     };
 
     const froalaServiceMock = {

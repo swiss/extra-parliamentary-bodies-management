@@ -1,13 +1,12 @@
-@if (formArray) {
+<!-- Reading interests() re-renders the form array after the interests have been loaded asynchronously. -->
+@if (formArray && interests()) {
     <div class="interest-form">
         @if (formArray.length === 0) {
             <div class="noData">{{ 'person.interests.table.noEntries' | translate }}</div>
         }
         @for (control of formArray.controls; track $index) {
             <div>
-                @if (interests) {
-                    <apg-interests-edit-form-detail [formGroup]="$any(control)" (interestRemoved)="removeInterest($index)" />
-                }
+                <apg-interests-edit-form-detail [formGroup]="$any(control)" (interestRemoved)="removeInterest($index)" />
             </div>
         }
         <div>

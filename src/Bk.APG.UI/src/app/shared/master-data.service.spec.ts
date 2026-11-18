@@ -1,5 +1,5 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {TestBed, waitForAsync} from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 import {TranslateService} from '@ngx-translate/core';
 import {of} from 'rxjs';
 import {MasterDataService} from './master-data.service';
@@ -34,15 +34,17 @@ describe('MasterDataService', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should get masterdata on language change', waitForAsync(() => {
+    it('should get masterdata on language change', () => {
+        expect.assertions(1);
         const httpGetSpy = jest.spyOn(httpClientMock, 'get');
 
         translateServiceMock.onLangChange.subscribe(() => {
             expect(httpGetSpy).toHaveBeenCalledWith('/api/master-data');
         });
-    }));
+    });
 
-    it('should make http call when getOfficeByName is called', waitForAsync(async () => {
+    it('should make http call when getOfficeByName is called', () => {
+        expect.assertions(2);
         const mockResponse = {
             items: [
                 {id: 1, description: 'Office 1'},
@@ -63,5 +65,5 @@ describe('MasterDataService', () => {
                 params: expectedParams,
             })
         );
-    }));
+    });
 });

@@ -1,7 +1,7 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {UntypedFormControl, UntypedFormGroup} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatOption} from '@angular/material/autocomplete';
 import {MatDatepickerModule, MatDatepicker, MatDatepickerToggle} from '@angular/material/datepicker';
@@ -73,18 +73,24 @@ describe('InterestsEditFormDetailComponent', () => {
         });
     });
 
-    describe('ngAfterViewInit', () => {
-        it('should not call getUidOrganizations if input text is shorter than min length', fakeAsync(() => {
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
+    describe('ngOnInit', () => {
+        it('should not call getUidOrganizations if input text is shorter than min length', () => {
+            jest.useFakeTimers();
             personInterestsServiceMock.getUidOrganizations.mockClear();
 
             component.formGroup.controls.text.setValue('ab');
             fixture.detectChanges();
-            tick(500);
+            jest.advanceTimersByTime(500);
 
             expect(personInterestsServiceMock.getUidOrganizations).not.toHaveBeenCalled();
-        }));
+        });
 
-        it('should call getUidOrganizations and set cleanOrganizations if input text meets min length', fakeAsync(() => {
+        it('should call getUidOrganizations and set cleanOrganizations if input text meets min length', () => {
+            jest.useFakeTimers();
             const dummyResponse = [
                 {
                     organizationName: 'Org1',
@@ -99,7 +105,7 @@ describe('InterestsEditFormDetailComponent', () => {
 
             fixture.detectChanges();
             component.formGroup.controls.interestText.setValue('Org');
-            tick(500);
+            jest.advanceTimersByTime(500);
 
             expect(personInterestsServiceMock.getUidOrganizations).toHaveBeenCalledWith('Org');
             expect(component.cleanOrganizations()).toEqual([
@@ -112,7 +118,7 @@ describe('InterestsEditFormDetailComponent', () => {
                     id: '123;Org1;L1',
                 },
             ]);
-        }));
+        });
     });
 
     describe('setOrganization', () => {

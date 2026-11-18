@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -21,9 +21,9 @@ import {MembershipDataFormComponent} from '../shared/membership-data-form/member
     imports: [MatButton, ObButtonDirective, MembershipDataFormComponent, TranslatePipe],
 })
 export class MembershipCreateComponent {
-    membershipToCreate!: WritableSignal<MembershipCreate>;
-    committeeEntity!: WritableSignal<CommitteeDetails>;
-    personEntity!: WritableSignal<PersonDetails>;
+    readonly membershipToCreate = signal<MembershipCreate>({} as MembershipCreate);
+    readonly committeeEntity = signal<CommitteeDetails | undefined>(undefined);
+    readonly personEntity = signal<PersonDetails | undefined>(undefined);
     formComponent = viewChild.required(MembershipDataFormComponent);
     form = computed(() => this.formComponent().membershipForm);
     personSelected = computed(() => this.formComponent().personSelected);
@@ -46,15 +46,13 @@ export class MembershipCreateComponent {
         this.route.parent?.parent?.url.pipe(takeUntilDestroyed()).subscribe(([url]) => {
             if (url.path === 'committees') {
                 this.isForCommittee = true;
-                this.committeesService.getCommitteeDetails(this.route.snapshot.params.id).subscribe(x => (this.committeeEntity = signal(x)));
+                this.committeesService.getCommitteeDetails(this.route.snapshot.params.id).subscribe(x => this.committeeEntity.set(x));
             }
             if (url.path === 'persons') {
                 this.isForPerson = true;
-                this.personsService.getPersonDetails(this.route.snapshot.params.id).subscribe(x => (this.personEntity = signal(x)));
+                this.personsService.getPersonDetails(this.route.snapshot.params.id).subscribe(x => this.personEntity.set(x));
             }
         });
-
-        this.membershipToCreate = signal({} as MembershipCreate);
     }
 
     selectionMissing() {
@@ -65,6 +63,12 @@ export class MembershipCreateComponent {
             return this.personSelected()() === undefined;
         }
         return false;
+    }
+
+    isSaveDisabled(): boolean {
+        // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after a validation response).
+        this.formComponent().formEvent();
+        return this.selectionMissing() || !this.form().valid || this.hasValidationErrors();
     }
 
     save() {
@@ -81,10 +85,10 @@ export class MembershipCreateComponent {
             next: async () => {
                 this.form().reset();
                 if (this.isForCommittee && this.committeeEntity()) {
-                    await this.router.navigate(['committees', this.committeeEntity().id], {replaceUrl: true, queryParams: {tab: 'members'}});
+                    await this.router.navigate(['committees', this.committeeEntity()!.id], {replaceUrl: true, queryParams: {tab: 'members'}});
                 }
                 if (this.isForPerson && this.personEntity()) {
-                    await this.router.navigate(['persons', this.personEntity().id], {replaceUrl: true, queryParams: {tab: 'memberships'}});
+                    await this.router.navigate(['persons', this.personEntity()!.id], {replaceUrl: true, queryParams: {tab: 'memberships'}});
                 }
                 return this.notificationService.success('memberships.save.success');
             },
@@ -102,11 +106,13 @@ export class MembershipCreateComponent {
     }
 
     getHeaderText(): string {
-        if (this.isForCommittee && this.committeeEntity) {
-            return this.committeeEntity()?.description;
+        const committee = this.committeeEntity();
+        if (this.isForCommittee && committee) {
+            return committee.description;
         }
-        if (this.isForPerson && this.personEntity) {
-            return `${this.personEntity()?.givenName} ${this.personEntity()?.surname}`;
+        const person = this.personEntity();
+        if (this.isForPerson && person) {
+            return `${person.givenName} ${person.surname}`;
         }
 
         return '';

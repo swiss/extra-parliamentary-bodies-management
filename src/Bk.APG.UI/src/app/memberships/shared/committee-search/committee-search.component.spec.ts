@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
@@ -48,6 +48,7 @@ describe('CommitteeSearchComponent', () => {
     });
 
     afterEach(() => {
+        jest.useRealTimers();
         jest.clearAllMocks();
     });
 
@@ -71,22 +72,24 @@ describe('CommitteeSearchComponent', () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should call service', fakeAsync(() => {
+    it('should call service', () => {
+        jest.useFakeTimers();
         component.committeeSearchForm.controls.description.setValue('test');
 
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(committeesServiceMock.getCommitteesByDescription).toHaveBeenCalledWith('test');
-    }));
+    });
 
-    it('should handle error at search', fakeAsync(() => {
+    it('should handle error at search', () => {
+        jest.useFakeTimers();
         (committeesServiceMock.getCommitteesByDescription as jest.Mock).mockReturnValue(throwError(() => new Error('Search failed')));
 
         component.committeeSearchForm.controls.description.setValue('test2');
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(notificationServiceMock.error).toHaveBeenCalledWith('memberships.search.committee.error');
-    }));
+    });
 
     it('should set values in control when setCommitteName is called with valid value', () => {
         const newValue = {description: 'committeeTest'} as CommitteeList;

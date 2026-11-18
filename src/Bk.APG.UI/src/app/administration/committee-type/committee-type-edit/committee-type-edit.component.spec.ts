@@ -74,7 +74,7 @@ describe('CommitteeTypeEditComponent', () => {
         });
         component.form = form;
 
-        component.committeeTypeToUpdate = signal({} as unknown as CommitteeTypeUpdate);
+        component.committeeTypeToUpdate.set({} as unknown as CommitteeTypeUpdate);
 
         fixture.detectChanges();
         await fixture.whenStable();
