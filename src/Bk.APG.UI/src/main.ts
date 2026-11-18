@@ -22,6 +22,7 @@ import {InformationService} from './app/information.service';
 import {DateOnlyInterceptor} from './app/interceptor/date-only.interceptor';
 import {ErrorInterceptor} from './app/interceptor/error.interceptor';
 import {LanguageHeaderInterceptor} from './app/interceptor/language-header.interceptor';
+import {NoSpinnerInterceptor} from './app/interceptor/no-spinner.interceptor';
 
 registerLocaleData(localeDECH);
 registerLocaleData(localeFRCH);
@@ -77,6 +78,7 @@ bootstrapApplication(AppComponent, {
         {provide: OB_BANNER, useFactory: (configsService: ConfigsService) => configsService.bannerInfo, deps: [ConfigsService]},
         {provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true},
         {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true},
+        {provide: HTTP_INTERCEPTORS, useClass: NoSpinnerInterceptor, multi: true}, // must be directly before ObHttpApiInterceptor
         {provide: HTTP_INTERCEPTORS, useClass: ObHttpApiInterceptor, multi: true},
         {provide: HTTP_INTERCEPTORS, useClass: LanguageHeaderInterceptor, multi: true},
         {provide: HTTP_INTERCEPTORS, useClass: DateOnlyInterceptor, multi: true},

@@ -2,25 +2,21 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Address} from '@api/Address';
 import {AddressSearchDto} from '@api/AddressSearchDto';
-import {ObHttpApiInterceptorEvents} from '@oblique/oblique';
 import {append} from '@shared/http-params-util';
 import {Observable} from 'rxjs';
+import {withoutSpinner} from '../interceptor/no-spinner.interceptor';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AddressService {
-    constructor(
-        private readonly http: HttpClient,
-        private readonly httpApiInterceptorEvents: ObHttpApiInterceptorEvents
-    ) {}
+    constructor(private readonly http: HttpClient) {}
 
     getAddressSuggestions(addressSearch: AddressSearchDto): Observable<Address[]> {
         let params = new HttpParams();
         params = this.appendParams(params, addressSearch);
 
-        this.httpApiInterceptorEvents.deactivateSpinnerOnNextAPICalls(1);
-        return this.http.get<Address[]>('/api/addresses/search', {params});
+        return this.http.get<Address[]>('/api/addresses/search', {params, context: withoutSpinner()});
     }
 
     private readonly appendParams = (params: HttpParams, searchParams?: AddressSearchDto | null): HttpParams => {
