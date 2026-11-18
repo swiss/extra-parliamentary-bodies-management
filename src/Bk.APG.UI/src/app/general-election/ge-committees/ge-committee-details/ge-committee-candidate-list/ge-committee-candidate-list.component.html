@@ -9,7 +9,7 @@
 
     @if (generalElectionCommittee()?.isReadyForProposalForCurrentRole && !this.isAdmin()) {
         <ob-alert type="warning">{{ 'candidateList.isReadyForProposalHint' | translate }}</ob-alert>
-    } @else if (generalElectionCommittee()?.isCandidateListValidated && !validated && !this.isAdmin() && !this.isDepartment()) {
+    } @else if (generalElectionCommittee()?.isCandidateListValidated && !validated() && !this.isAdmin() && !this.isDepartment()) {
         <ob-alert type="warning">{{ 'candidateList.validatedHint' | translate }}</ob-alert>
     }
 
@@ -597,7 +597,7 @@
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumnsWithPermissions()" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumnsWithPermissions()" mat-row [class.highlighted]="row.id === highlightedCandidateId"></tr>
+    <tr *matRowDef="let row; columns: displayedColumnsWithPermissions()" mat-row [class.highlighted]="row.id === highlightedCandidateId()"></tr>
     @if (isAllowed()) {
         <tr *matFooterRowDef="displayedColumnsWithPermissions()" mat-footer-row></tr>
     }

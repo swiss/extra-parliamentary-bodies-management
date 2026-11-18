@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {Router} from '@angular/router';
 import {PersonCreate} from '@api/PersonCreate';
@@ -15,7 +15,7 @@ import {PersonDataFormComponent} from '../shared/person-data-form/person-data-fo
     imports: [MatButton, ObButtonDirective, PersonDataFormComponent, TranslatePipe],
 })
 export class PersonCreateComponent {
-    personToCreate!: WritableSignal<PersonCreate>;
+    readonly personToCreate = signal<PersonCreate | undefined>(undefined);
     formComponent = viewChild.required(PersonDataFormComponent);
     form = computed(() => this.formComponent().personForm);
 
@@ -24,7 +24,14 @@ export class PersonCreateComponent {
         private readonly personsService: PersonsService,
         private readonly notificationService: ObNotificationService
     ) {
-        this.personsService.getPersonForCreate().subscribe(personCreate => (this.personToCreate = signal(personCreate)));
+        this.personsService.getPersonForCreate().subscribe(personCreate => this.personToCreate.set(personCreate));
+    }
+
+    isSaveDisabled(): boolean {
+        // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after the similar persons search).
+        this.formComponent().formEvent();
+        const form = this.form();
+        return !form.dirty || !form.valid || !form.controls.confirmNewPerson.value || this.formComponent().hasAddressErrors();
     }
 
     save() {

@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -72,6 +72,7 @@ describe('PersonFilterComponent', () => {
     });
 
     afterEach(() => {
+        jest.useRealTimers();
         jest.clearAllMocks();
     });
 
@@ -135,20 +136,21 @@ describe('PersonFilterComponent', () => {
         expect(routerMock.navigate).toHaveBeenCalledWith(['persons/create']);
     });
 
-    it('should refresh filter', fakeAsync(() => {
+    it('should refresh filter', () => {
+        jest.useFakeTimers();
         jest.spyOn(component.filter, 'emit');
         component.form.controls.freeText.setValue('freeText');
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('should refresh filter for checkboxes', fakeAsync(() => {
+    it('should refresh filter for checkboxes', () => {
         jest.spyOn(component.filter, 'emit');
         component.form.controls.hasActiveMembership.setValue([true]);
         component.form.controls.cantons.setValue(['TI']);
         component.form.controls.languages.setValue(['DE']);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(3);
-    }));
+    });
 });

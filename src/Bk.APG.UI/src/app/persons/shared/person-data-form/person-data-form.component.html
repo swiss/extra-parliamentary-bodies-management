@@ -1,10 +1,10 @@
 <form [formGroup]="personForm" id="personDataForm" obUnsavedChanges>
     <fieldset>
-        @if (similarPersons.length > 0) {
+        @if (similarPersons().length > 0) {
             <mat-card appearance="outlined">
                 <mat-card-content>{{ 'person.create.validate.warning' | translate }}</mat-card-content>
                 <ul>
-                    @for (similarPerson of similarPersons; track similarPerson.id) {
+                    @for (similarPerson of similarPersons(); track similarPerson.id) {
                         <li>
                             <a href="persons/{{ similarPerson.id }}" target="_blank">
                                 {{ similarPerson.surname }} {{ similarPerson.givenName }} ({{ similarPerson.birthYear }}{{ getPersonsCity(similarPerson) }})
@@ -125,10 +125,10 @@
             <div class="form-field-with-tooltip">
                 <mat-form-field class="occupation-chip-list">
                     <mat-label>{{ 'person.details.occupation' | translate }}</mat-label>
-                    <mat-chip-grid #chipGrid aria-label="Occupation selection" [disabled]="occupationsDisabled">
-                        @for (occupation of selectedOccupations; track $index) {
+                    <mat-chip-grid #chipGrid aria-label="Occupation selection" [disabled]="occupationsDisabled()">
+                        @for (occupation of selectedOccupations(); track $index) {
                             <mat-chip-row (removed)="remove(occupation)">
-                                @if (isFemalePerson) {
+                                @if (isFemalePerson()) {
                                     {{ occupation.textFemale }}
                                 } @else {
                                     {{ occupation.text }}
@@ -153,7 +153,7 @@
                     <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selected($event); occupationInput.value = ''">
                         @for (occupation of filteredOccupationDb(); track occupation.id) {
                             <mat-option [value]="occupation">
-                                @if (isFemalePerson) {
+                                @if (isFemalePerson()) {
                                     {{ occupation.textFemale }}
                                 } @else {
                                     {{ occupation.text }}

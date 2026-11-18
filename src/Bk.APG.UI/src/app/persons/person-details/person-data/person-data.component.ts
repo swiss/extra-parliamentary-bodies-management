@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, signal, viewChild, WritableSignal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -23,7 +23,7 @@ import {PersonDetailsService} from '../person-details.service';
     imports: [MatButton, ObButtonDirective, PersonDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class PersonDataComponent implements OnInit {
-    personUpdate: WritableSignal<PersonUpdate | undefined> = signal(undefined);
+    readonly personUpdate = signal<PersonUpdate | undefined>(undefined);
     formComponent = viewChild.required(PersonDataFormComponent);
     form = computed(() => this.formComponent().personForm);
     isObserver = false;
@@ -73,10 +73,22 @@ export class PersonDataComponent implements OnInit {
                     takeUntilDestroyed()
                 )
                 .subscribe(personUpdate => {
-                    this.personUpdate = signal(personUpdate);
+                    this.personUpdate.set(personUpdate);
                     this.unmodifiedPerson = personUpdate;
                 });
         }
+    }
+
+    isResetDisabled(): boolean {
+        // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after the person is loaded).
+        this.formComponent().formEvent();
+        return !this.form().dirty;
+    }
+
+    isSaveDisabled(): boolean {
+        // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after the person is loaded).
+        this.formComponent().formEvent();
+        return !this.form().dirty || !this.form().valid || this.formComponent().hasAddressErrors();
     }
 
     ngOnInit() {

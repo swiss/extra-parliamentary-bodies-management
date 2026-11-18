@@ -4,7 +4,7 @@ import {Router} from '@angular/router';
 import {PersonCreate} from '@api/PersonCreate';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
-import {MockComponents, MockPipe} from 'ng-mocks';
+import {MockComponents, MockPipe, ngMocks} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
 import {PersonsService} from '../persons.service';
 import {PersonDataFormComponent} from '../shared/person-data-form/person-data-form.component';
@@ -33,6 +33,11 @@ describe('PersonCreateComponent', () => {
             success: jest.fn(),
             error: jest.fn(),
         };
+        // The mocked form component has no class field initializers, so provide the signals the template reads.
+        ngMocks.defaultMock(PersonDataFormComponent, () => ({
+            formEvent: signal(undefined),
+            hasAddressErrors: signal(false),
+        }));
 
         await TestBed.configureTestingModule({
             imports: [MockPipe(TranslatePipe), MockComponents(PersonDataFormComponent), PersonCreateComponent],
@@ -49,7 +54,7 @@ describe('PersonCreateComponent', () => {
         component.form = () => ({
             pristine: true,
         });
-        component.personToCreate = signal({} as unknown as PersonCreate);
+        component.personToCreate.set({} as unknown as PersonCreate);
 
         (personsServiceMock.getPersonForCreate as jest.Mock).mockReturnValue(of({name: 'John Doe'}));
         fixture.detectChanges();

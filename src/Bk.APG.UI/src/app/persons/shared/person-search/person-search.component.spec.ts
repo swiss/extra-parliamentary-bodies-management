@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
@@ -48,6 +48,7 @@ describe('PersonSearchComponent', () => {
     });
 
     afterEach(() => {
+        jest.useRealTimers();
         jest.clearAllMocks();
     });
 
@@ -73,21 +74,23 @@ describe('PersonSearchComponent', () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should call service', fakeAsync(() => {
+    it('should call service', () => {
+        jest.useFakeTimers();
         component.personSearchForm.controls.name.setValue('test');
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(personsServiceMock.getPersonsByName).toHaveBeenCalledWith('test');
-    }));
+    });
 
-    it('should handle error at search', fakeAsync(() => {
+    it('should handle error at search', () => {
+        jest.useFakeTimers();
         (personsServiceMock.getPersonsByName as jest.Mock).mockReturnValue(throwError(() => new Error('Search failed')));
 
         component.personSearchForm.controls.name.setValue('test2');
-        tick(500);
+        jest.advanceTimersByTime(500);
 
         expect(notificationServiceMock.error).toHaveBeenCalledWith('memberships.search.person.error');
-    }));
+    });
 
     it('should set values in control when setPersonName is called with valid value', () => {
         const newValue = {surname: 'Clark', givenName: 'Jim', birthYear: 1936} as PersonDetails;

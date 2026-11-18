@@ -96,7 +96,7 @@ describe('ContactPointCreateComponent', () => {
 
         component.formComponent = signal(mockFormComponent);
 
-        component.contactPointToCreate = signal({} as unknown as ContactPointCreate);
+        component.contactPointToCreate.set({} as unknown as ContactPointCreate);
 
         fixture.detectChanges();
         await fixture.whenStable();
@@ -118,6 +118,14 @@ describe('ContactPointCreateComponent', () => {
         companyName.setValue('test');
         fixture.detectChanges();
         expect(component.form().touched).toBe(true);
+    });
+
+    it('should track the dirty state of the form', () => {
+        expect(component.isFormDirty()).toBe(false);
+
+        component.form().controls.companyName.markAsDirty();
+
+        expect(component.isFormDirty()).toBe(true);
     });
 
     describe('save', () => {
