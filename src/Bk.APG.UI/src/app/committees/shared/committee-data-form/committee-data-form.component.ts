@@ -199,8 +199,8 @@ export class CommitteeDataFormComponent implements OnInit {
         });
 
         this.committeeForm.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
-            const formValues = this.committeeForm.getRawValue(); // getRawValue because we need the disabled values as well
-            this.committeeModification.update(value => ({...value, ...(formValues as CommitteeUpdate | CommitteeCreate)}));
+            const formValues = this.committeeForm.getRawValue();
+            this.committeeModification.set(this.buildCommitteeModification());
 
             if (
                 !this.isUpdateMode &&
@@ -281,6 +281,12 @@ export class CommitteeDataFormComponent implements OnInit {
         } else {
             this.committeeForm.controls.committeeTypeId.disable();
         }
+    }
+
+    // Save with this instead of the model: the model is only synchronized 300ms after the last form change.
+    // getRawValue because we need the disabled values as well
+    buildCommitteeModification(): CommitteeUpdate | CommitteeCreate {
+        return {...this.committeeModification(), ...(this.committeeForm.getRawValue() as CommitteeUpdate | CommitteeCreate)};
     }
 
     markEndDateAsSaved(): void {

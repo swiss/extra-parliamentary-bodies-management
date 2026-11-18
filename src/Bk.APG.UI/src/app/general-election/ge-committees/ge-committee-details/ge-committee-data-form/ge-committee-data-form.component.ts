@@ -126,10 +126,9 @@ export class GeneralElectionCommitteeDataFormComponent {
             }
         });
 
-        this.committeeForm.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
-            const formValues = this.committeeForm.getRawValue(); // getRawValue because we need the disabled values as well
-            this.committeeModification.update(value => ({...value, ...(formValues as GeneralElectionCommitteeUpdate)}));
-        });
+        this.committeeForm.valueChanges
+            .pipe(debounceTime(300), takeUntilDestroyed())
+            .subscribe(() => this.committeeModification.set(this.buildCommitteeModification()));
 
         effect(() => {
             const committeeTypeId = this.selectedCommitteeTypeId();
@@ -182,6 +181,12 @@ export class GeneralElectionCommitteeDataFormComponent {
             this.committeeForm.controls.minimalMembers.updateValueAndValidity();
             this.committeeForm.controls.maximalMembers.updateValueAndValidity();
         });
+    }
+
+    // Save with this instead of the model: the model is only synchronized 300ms after the last form change.
+    // getRawValue because we need the disabled values as well
+    buildCommitteeModification(): GeneralElectionCommitteeUpdate {
+        return {...this.committeeModification(), ...(this.committeeForm.getRawValue() as GeneralElectionCommitteeUpdate)};
     }
 
     private getEndDateMin(): Date | undefined {

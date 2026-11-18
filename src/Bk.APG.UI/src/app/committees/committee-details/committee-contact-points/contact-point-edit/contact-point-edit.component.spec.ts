@@ -109,6 +109,7 @@ describe('ContactPointEditComponent', () => {
 
         fixture.detectChanges();
         await fixture.whenStable();
+        jest.spyOn(component.formComponent(), 'buildContactPointModification').mockImplementation(() => component.contactPointToUpdate()!);
     });
 
     it('should create', () => {

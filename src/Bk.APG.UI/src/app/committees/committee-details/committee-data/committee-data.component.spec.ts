@@ -197,6 +197,7 @@ describe('CommitteeDataComponent', () => {
             };
 
             formComponentMock = {
+                buildCommitteeModification: jest.fn(() => component.committeeUpdate()),
                 hasEndDateSet: jest.fn(() => false),
                 markEndDateAsSaved: jest.fn(),
             };
