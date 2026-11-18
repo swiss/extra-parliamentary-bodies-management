@@ -1,6 +1,6 @@
 import {Injectable, OnDestroy} from '@angular/core';
 import {ActivatedRouteSnapshot, Router, UrlTree} from '@angular/router';
-import {Observable, Subject, takeUntil} from 'rxjs';
+import {filter, first, Observable, Subject, switchMap, takeUntil} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {AuthService} from './auth.service';
 import {Role} from './Role';
@@ -19,7 +19,11 @@ export class RoleGuard implements OnDestroy {
     canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
         const allowedRoles = route.data?.allowedRoles as Role[] | undefined;
 
-        return this.authService.roles$.pipe(
+        // Route guards run in parallel: wait until the AuthGuard has loaded the user data (e.g. after a token refresh)
+        return this.authService.userInfo$.pipe(
+            filter(userInfo => userInfo.roles !== undefined),
+            first(),
+            switchMap(() => this.authService.roles$.pipe(first())),
             takeUntil(this.unsubscribe),
             map(roles => {
                 const hasAccess = roles.some(r => allowedRoles?.includes(r));
