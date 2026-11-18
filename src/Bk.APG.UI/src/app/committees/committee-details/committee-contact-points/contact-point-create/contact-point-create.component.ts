@@ -80,7 +80,7 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
             return;
         }
 
-        this.contactPointToCreate()!.committeeId = this.committeeId;
+        this.contactPointToCreate.set({...this.formComponent().buildContactPointModification(), committeeId: this.committeeId});
 
         this.contactPointsService.createContactPoint(this.contactPointToCreate()!).subscribe({
             next: async () => {

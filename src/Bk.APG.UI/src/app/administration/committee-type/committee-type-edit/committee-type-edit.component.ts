@@ -46,6 +46,7 @@ export class CommitteeTypeEditComponent {
     }
 
     save() {
+        this.committeeTypeToUpdate.set(this.formComponent().buildCommitteeTypeModification());
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;

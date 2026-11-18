@@ -70,6 +70,7 @@ export class CommitteeDataComponent implements OnInit {
     }
 
     save() {
+        this.committeeUpdate.set(this.formComponent().buildCommitteeModification() as CommitteeUpdate);
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;

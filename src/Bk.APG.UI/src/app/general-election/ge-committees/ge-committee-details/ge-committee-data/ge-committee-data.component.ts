@@ -122,6 +122,7 @@ export class GeneralElectionCommitteeDataComponent implements OnInit {
     }
 
     save() {
+        this.committeeUpdate.set(this.formComponent().buildCommitteeModification());
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;

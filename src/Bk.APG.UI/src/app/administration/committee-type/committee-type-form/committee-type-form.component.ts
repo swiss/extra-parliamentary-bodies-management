@@ -55,12 +55,16 @@ export class CommitteeTypeFormComponent {
             }
         });
 
-        this.committeeTypeForm.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
-            const formValues = this.committeeTypeForm.getRawValue();
-            this.committeeTypeModification.update(value => ({...value, ...(formValues as unknown as CommitteeTypeUpdate)}));
-        });
+        this.committeeTypeForm.valueChanges
+            .pipe(debounceTime(300), takeUntilDestroyed())
+            .subscribe(() => this.committeeTypeModification.set(this.buildCommitteeTypeModification()));
 
         this.subscribeToMinimalValueChanges();
+    }
+
+    // Save with this instead of the model: the model is only synchronized 300ms after the last form change
+    buildCommitteeTypeModification(): CommitteeTypeUpdate {
+        return {...this.committeeTypeModification(), ...(this.committeeTypeForm.getRawValue() as unknown as CommitteeTypeUpdate)};
     }
 
     private createForm(): FormGroup<CommitteeTypeForm> {

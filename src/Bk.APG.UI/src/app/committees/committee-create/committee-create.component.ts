@@ -31,6 +31,7 @@ export class CommitteeCreateComponent {
     }
 
     save() {
+        this.committeeToCreate.set(this.formComponent().buildCommitteeModification());
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;

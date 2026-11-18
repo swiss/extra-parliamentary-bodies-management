@@ -71,6 +71,7 @@ export class ContactPointEditComponent implements OnInit {
     }
 
     save() {
+        this.contactPointToUpdate.set(this.formComponent().buildContactPointModification() as ContactPointUpdate);
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;
