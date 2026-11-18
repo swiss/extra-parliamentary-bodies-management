@@ -4,6 +4,7 @@ import {BehaviorSubject, Observable} from 'rxjs';
 import {AuthService} from './auth.service';
 import {Role} from './Role';
 import {RoleGuard} from './role.guard';
+import {UserInfo} from './UserInfo';
 
 describe('RoleGuard', () => {
     let guard: RoleGuard;
@@ -14,8 +15,10 @@ describe('RoleGuard', () => {
 
     const urlTree = {};
     const rolesSubject = new BehaviorSubject([] as Role[]);
+    const userInfoSubject = new BehaviorSubject<UserInfo>({roles: []});
     const authServiceMock = {
         roles$: rolesSubject.asObservable(),
+        userInfo$: userInfoSubject.asObservable(),
     };
 
     beforeEach(() => {
@@ -32,6 +35,22 @@ describe('RoleGuard', () => {
 
     afterEach(() => {
         jest.clearAllMocks();
+        userInfoSubject.next({roles: []});
+        rolesSubject.next([]);
+    });
+
+    it('waits for the user data before checking the roles', () => {
+        userInfoSubject.next({});
+        const results: (boolean | UrlTree)[] = [];
+
+        guard.canActivate(routeMock).subscribe(result => results.push(result));
+        expect(results).toEqual([]);
+
+        rolesSubject.next([Role.Admin]);
+        userInfoSubject.next({roles: ['admin']});
+
+        expect(results).toEqual([true]);
+        expect(routerMock.createUrlTree).not.toHaveBeenCalled();
     });
 
     it('should be created', () => {
