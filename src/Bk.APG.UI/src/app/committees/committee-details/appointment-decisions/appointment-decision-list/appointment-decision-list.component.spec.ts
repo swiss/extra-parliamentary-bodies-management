@@ -35,19 +35,19 @@ describe('AppointmentDecisionListComponent', () => {
         onLangChangeSubject = new Subject();
         const translateServiceMock = {
             onLangChange: onLangChangeSubject.asObservable(),
-            getCurrentLang: jest.fn(() => 'de'),
-            instant: jest.fn(),
+            getCurrentLang: vi.fn(() => 'de'),
+            instant: vi.fn(),
         };
 
         appointmentDecisionServiceMock = {
-            getAppointmentDecisionList: jest.fn().mockReturnValue(of({id: '123'})),
+            getAppointmentDecisionList: vi.fn().mockReturnValue(of({id: '123'})),
             reload$: reloadSubject,
-            downloadFile: jest.fn().mockReturnValue(of()),
+            downloadFile: vi.fn().mockReturnValue(of()),
         };
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         committeeDetailsServiceMock = {
@@ -63,7 +63,7 @@ describe('AppointmentDecisionListComponent', () => {
         };
 
         routerMock = {
-            navigate: jest.fn().mockReturnValue({then: jest.fn()}),
+            navigate: vi.fn().mockReturnValue({then: vi.fn()}),
         };
 
         await TestBed.configureTestingModule({
@@ -104,7 +104,7 @@ describe('AppointmentDecisionListComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -124,9 +124,9 @@ describe('AppointmentDecisionListComponent', () => {
     });
 
     it('should update committeeId when route param changes', () => {
-        routeMock.snapshot!.paramMap.get = jest.fn().mockReturnValue('456');
+        routeMock.snapshot!.paramMap.get = vi.fn().mockReturnValue('456');
         paramMapSubject.next({
-            get: jest.fn().mockReturnValue('456'),
+            get: vi.fn().mockReturnValue('456'),
         } as unknown as ParamMap);
 
         expect(component.committeeId).toBe('456');

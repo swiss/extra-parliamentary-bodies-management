@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {
     MatCell,
@@ -37,6 +37,7 @@ export type CommitteeTypeColumns =
     selector: 'apg-committee-type-list',
     templateUrl: './committee-type-list.component.html',
     styleUrl: './committee-type-list.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTable,
         MatColumnDef,

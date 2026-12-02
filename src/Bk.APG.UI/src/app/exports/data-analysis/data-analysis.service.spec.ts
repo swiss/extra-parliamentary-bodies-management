@@ -2,16 +2,17 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {ExportType} from '@api/DataAnalysis';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {DataAnalysisService} from './data-analysis.service';
 
 describe('DataAnalysisService', () => {
     let service: DataAnalysisService;
-    let httpClientMock: jest.Mocked<HttpClient>;
+    let httpClientMock: Mocked<HttpClient>;
 
     beforeEach(() => {
         httpClientMock = {
-            get: jest.fn(),
-        } as unknown as jest.Mocked<HttpClient>;
+            get: vi.fn(),
+        } as unknown as Mocked<HttpClient>;
 
         TestBed.configureTestingModule({
             providers: [DataAnalysisService, {provide: HttpClient, useValue: httpClientMock}],

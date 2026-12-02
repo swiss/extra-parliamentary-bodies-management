@@ -1,4 +1,4 @@
-import {Component, computed, input, ViewChild} from '@angular/core';
+import {Component, computed, input, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ObEToggleType, ObPopoverDirective} from '@oblique/oblique';
@@ -7,6 +7,7 @@ import {ObEToggleType, ObPopoverDirective} from '@oblique/oblique';
     selector: 'apg-help-tooltip',
     imports: [MatIconModule, ObPopoverDirective, TranslatePipe],
     templateUrl: './help-tooltip.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './help-tooltip.component.scss',
 })
 export class HelpTooltipComponent {

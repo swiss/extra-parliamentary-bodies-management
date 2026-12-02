@@ -54,16 +54,14 @@
         <div class="ge-tab-hint">{{ 'generalElection.committee.details.decisions.hint' | translate }}</div>
     </mat-tab>
 
-    @if (!generalElectionCommitteeDetailsService.isObserver()) {
-        <mat-tab>
-            <ng-template mat-tab-label>
-                {{ 'common.audit' | translate }}
-            </ng-template>
-            <apg-entity-audit-log
-                [entityId]="generalElectionCommitteeDetailsService.committeeDetails()?.id ?? ''"
-                [entityType]="'generalElectionCommittee'"
-                [relatedEntityIds]="[]"
-            />
-        </mat-tab>
-    }
+    <mat-tab>
+        <ng-template mat-tab-label>
+            {{ 'common.audit' | translate }}
+        </ng-template>
+        <apg-entity-audit-log
+            [entityId]="generalElectionCommitteeDetailsService.committeeDetails()?.id ?? ''"
+            [entityType]="'generalElectionCommittee'"
+            [relatedEntityIds]="[]"
+        />
+    </mat-tab>
 </mat-tab-group>

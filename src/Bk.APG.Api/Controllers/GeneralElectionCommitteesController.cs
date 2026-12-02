@@ -9,7 +9,7 @@ namespace Bk.APG.Api.Controllers;
 
 [ApiController]
 [Route("api/general-election/committees")]
-[Authorize(Policy = APGPolicies.RequireAllowRole)]
+[Authorize(Policy = APGPolicies.RequireAdminDepartmentOfficeOrSecretariatRole)]
 public class GeneralElectionCommitteesController : ControllerBase
 {
     private const string ExcelMimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

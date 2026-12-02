@@ -5,6 +5,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {MockPipes} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
+import {Mocked} from 'vitest';
 import {GeneralElectionCommitteeDetailsService} from '../../ge-committee-details.service';
 import {GeneralElectionCommitteeCandidateListService} from '../ge-committee-candidate-list.service';
 import {CandidateListForwardDialogComponent} from './candidate-list-forward-dialog.component';
@@ -12,9 +13,9 @@ import {CandidateListForwardDialogComponent} from './candidate-list-forward-dial
 describe('CandidateListForwardDialogComponent', () => {
     let component: CandidateListForwardDialogComponent;
     let fixture: ComponentFixture<CandidateListForwardDialogComponent>;
-    let candidateListService: jest.Mocked<GeneralElectionCommitteeCandidateListService>;
-    let detailsService: jest.Mocked<GeneralElectionCommitteeDetailsService>;
-    let notificationService: jest.Mocked<ObNotificationService>;
+    let candidateListService: Mocked<GeneralElectionCommitteeCandidateListService>;
+    let detailsService: Mocked<GeneralElectionCommitteeDetailsService>;
+    let notificationService: Mocked<ObNotificationService>;
 
     const mockDialogData = {
         committeeId: 'committee-123',
@@ -23,19 +24,20 @@ describe('CandidateListForwardDialogComponent', () => {
 
     beforeEach(async () => {
         candidateListService = {
-            getAssignmentsForCandidateListForward: jest.fn(() => of([])),
-            forwardCandidateList: jest.fn(() => of(undefined)),
+            getAssignmentsForCandidateListForward: vi.fn(() => of([])),
+            forwardCandidateList: vi.fn(() => of(undefined)),
         } as any;
         detailsService = {
-            reload$: {next: jest.fn()},
+            reload$: {next: vi.fn()},
         } as any;
 
         notificationService = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         } as any;
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
+            instant: vi.fn((key: string) => key),
             onLangChange: new Subject(),
         };
 
@@ -56,7 +58,7 @@ describe('CandidateListForwardDialogComponent', () => {
         fixture.detectChanges();
     });
 
-    afterEach(() => jest.clearAllMocks());
+    afterEach(() => vi.clearAllMocks());
 
     it('should create', () => {
         expect(component).toBeTruthy();

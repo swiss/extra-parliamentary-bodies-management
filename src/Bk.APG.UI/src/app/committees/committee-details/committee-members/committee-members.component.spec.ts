@@ -7,7 +7,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {MembershipList} from '@api/MembershipList';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObGlobalEventsService} from '@oblique/oblique';
+import {ObGlobalEventsService, WINDOW} from '@oblique/oblique';
 import {MembersQuotasComponent} from '@shared/members-quotas/members-quotas.component';
 import {MockPipe, MockService} from 'ng-mocks';
 import {of} from 'rxjs';
@@ -22,15 +22,15 @@ describe('CommitteeMembersComponent', () => {
     let router: Router;
     let activatedRoute: ActivatedRoute;
 
-    const routerMock = {navigate: jest.fn()};
+    const routerMock = {navigate: vi.fn()};
     const activatedRouteMock = {snapshot: {params: {id: '123'}}};
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'en'),
+        getCurrentLang: vi.fn(() => 'en'),
         onLangChange: of({lang: 'en'}),
-        instant: jest.fn().mockReturnValue('Bis 10%'),
+        instant: vi.fn().mockReturnValue('Bis 10%'),
     };
     const committeesServiceMock = {
-        getCommitteeMembers: jest.fn().mockReturnValue(
+        getCommitteeMembers: vi.fn().mockReturnValue(
             of({
                 committeeQuotas: {},
                 activeMemberships: [
@@ -46,7 +46,7 @@ describe('CommitteeMembersComponent', () => {
     };
 
     const mockGeneralElectionService = {
-        isGeneralElectionVisible: jest.fn(),
+        isGeneralElectionVisible: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -60,6 +60,7 @@ describe('CommitteeMembersComponent', () => {
                 {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
                 {provide: GeneralElectionService, useValue: mockGeneralElectionService},
                 {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
+                {provide: WINDOW, useValue: window},
             ],
         }).compileComponents();
 
@@ -71,7 +72,7 @@ describe('CommitteeMembersComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should set canEdit', () => {

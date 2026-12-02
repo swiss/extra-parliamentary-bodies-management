@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AppointmentDecisionUpdate} from '@api/AppointmentDecisionUpdate';
@@ -14,10 +14,11 @@ import {AppointmentDecisionDataFormComponent} from '../shared/appointment-decisi
     selector: 'apg-appointment-decision-edit',
     imports: [MatButton, ObButtonDirective, AppointmentDecisionDataFormComponent, TranslatePipe],
     templateUrl: './appointment-decision-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './appointment-decision-edit.component.scss',
 })
 export class AppointmentDecisionEditComponent {
-    appointmentDecisionToUpdate!: WritableSignal<AppointmentDecisionUpdate>;
+    readonly appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate | undefined>(undefined);
 
     formComponent = viewChild.required(AppointmentDecisionDataFormComponent);
     form = computed(() => this.formComponent().appointmentDecisionForm);
@@ -50,7 +51,7 @@ export class AppointmentDecisionEditComponent {
         this.committeeId = this.route.parent?.snapshot.params.id;
         this.appointmentDecisionId = this.route.snapshot.params.id;
         this.appointmentDecisionService.getAppointmentDecisionForUpdate(this.appointmentDecisionId).subscribe(appointmentDecision => {
-            this.appointmentDecisionToUpdate = signal(appointmentDecision);
+            this.appointmentDecisionToUpdate.set(appointmentDecision);
             this.unmodifiedAppointmentDecision = appointmentDecision;
         });
     }
@@ -60,7 +61,7 @@ export class AppointmentDecisionEditComponent {
             this.form().markAsTouched();
             return;
         }
-        this.appointmentDecisionService.updateAppointmentDecision(this.appointmentDecisionId, this.appointmentDecisionToUpdate()).subscribe({
+        this.appointmentDecisionService.updateAppointmentDecision(this.appointmentDecisionId, this.appointmentDecisionToUpdate()!).subscribe({
             next: async () => {
                 this.form().reset();
                 this.committeesService.reload$.next();

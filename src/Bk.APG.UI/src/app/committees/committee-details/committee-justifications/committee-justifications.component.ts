@@ -1,4 +1,4 @@
-import {Component, computed, effect, signal} from '@angular/core';
+import {Component, computed, effect, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -19,6 +19,7 @@ import {CommitteeDetailsService} from '../committee-details.service';
     selector: 'apg-committee-justifications',
     templateUrl: './committee-justifications.component.html',
     styleUrl: './committee-justifications.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, MatButton, ObButtonDirective, HelpTooltipComponent, RichTextEditorComponent, TranslatePipe, ObAlertModule],
 })
 export class CommitteeJustificationsComponent {

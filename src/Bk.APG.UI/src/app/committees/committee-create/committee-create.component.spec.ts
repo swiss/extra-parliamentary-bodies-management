@@ -7,6 +7,7 @@ import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/obliqu
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MockComponents, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {CommitteesService} from '../committees.service';
 import {CommitteeDataFormComponent} from '../shared/committee-data-form/committee-data-form.component';
 import {CommitteeCreateComponent} from './committee-create.component';
@@ -23,20 +24,20 @@ describe('CommitteeCreateComponent', () => {
     beforeEach(async () => {
         reloadSubject = new BehaviorSubject<void>(undefined);
         committeesServiceMock = {
-            createCommittee: jest.fn(),
+            createCommittee: vi.fn(),
             reload$: reloadSubject,
-            getCommitteeForCreate: jest.fn().mockReturnValue(of({})),
+            getCommitteeForCreate: vi.fn().mockReturnValue(of({})),
         };
 
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
         interceptorEventsMock = {
-            deactivateNotificationOnNextAPICalls: jest.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -69,8 +70,8 @@ describe('CommitteeCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: false,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
         component.save();
         expect(component.form().markAsTouched).toHaveBeenCalled();
@@ -81,12 +82,12 @@ describe('CommitteeCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
-        (committeesServiceMock.createCommittee as jest.Mock).mockReturnValue(of({id: '1'}));
+        (committeesServiceMock.createCommittee as Mock).mockReturnValue(of({id: '1'}));
 
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
         component.save();
 
         expect(committeesServiceMock.createCommittee).toHaveBeenCalled();
@@ -100,9 +101,9 @@ describe('CommitteeCreateComponent', () => {
         // @ts-ignore
         component.form = () => ({
             valid: true,
-            reset: jest.fn(),
+            reset: vi.fn(),
         });
-        (committeesServiceMock.createCommittee as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+        (committeesServiceMock.createCommittee as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
 
         component.save();
 

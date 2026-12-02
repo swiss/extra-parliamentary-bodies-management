@@ -1,3 +1,5 @@
+import {TestBed} from '@angular/core/testing';
+import {TranslateService} from '@ngx-translate/core';
 import {of} from 'rxjs';
 import {ObPaginatorFixService} from './ob-paginator-fix.service';
 
@@ -5,7 +7,10 @@ describe('ObPaginatorFixService', () => {
     let service: ObPaginatorFixService;
 
     beforeEach(() => {
-        service = new ObPaginatorFixService({stream: jest.fn(() => of({}))} as never);
+        TestBed.configureTestingModule({
+            providers: [ObPaginatorFixService, {provide: TranslateService, useValue: {stream: vi.fn(() => of({}))}}],
+        });
+        service = TestBed.inject(ObPaginatorFixService);
         service['ofLabel'] = 'of';
     });
 

@@ -1,5 +1,5 @@
 import {HttpClient} from '@angular/common/http';
-import {ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatOption} from '@angular/material/autocomplete';
 import {MatCheckbox} from '@angular/material/checkbox';
@@ -30,34 +30,34 @@ describe('PersonDataFormComponent', () => {
     let component: PersonDataFormComponent;
     let fixture: ComponentFixture<PersonDataFormComponent>;
     const masterDataServiceMock = {
-        salutations: jest.fn(),
-        genders: jest.fn(),
-        languages: jest.fn(),
-        cantons: jest.fn(),
-        legislaturePeriods: jest.fn(),
-        councils: jest.fn(),
-        offices: jest.fn(),
-        countries: jest.fn(),
-        getOccupationsByName: jest.fn(),
+        salutations: vi.fn(),
+        genders: vi.fn(),
+        languages: vi.fn(),
+        cantons: vi.fn(),
+        legislaturePeriods: vi.fn(),
+        councils: vi.fn(),
+        offices: vi.fn(),
+        countries: vi.fn(),
+        getOccupationsByName: vi.fn(),
     };
 
     const personsServiceMock = {
-        getSimilarPersons: jest.fn(),
-        generateSalutation: jest.fn(),
+        getSimilarPersons: vi.fn(),
+        generateSalutation: vi.fn(),
         reload$: new Subject(),
     };
 
     const addressServiceMock = {
-        getAddressSuggestions: jest.fn(),
+        getAddressSuggestions: vi.fn(),
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -138,7 +138,8 @@ describe('PersonDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create the component', () => {
@@ -310,13 +311,13 @@ describe('PersonDataFormComponent', () => {
             // Set to male
             genderControl.setValue(configsServiceMock.frontendConfig.entityIds.gender.maleId);
             fixture.detectChanges();
-            expect(component.isFemalePerson).toBe(false);
+            expect(component.isFemalePerson()).toBe(false);
             expect(salutationControl.value).toBe(configsServiceMock.frontendConfig.entityIds.salutation.maleId);
 
             // Set to female
             genderControl.setValue(configsServiceMock.frontendConfig.entityIds.gender.femaleId);
             fixture.detectChanges();
-            expect(component.isFemalePerson).toBe(true);
+            expect(component.isFemalePerson()).toBe(true);
             expect(salutationControl.value).toBe(configsServiceMock.frontendConfig.entityIds.salutation.femaleId);
         });
 
@@ -612,7 +613,7 @@ describe('PersonDataFormComponent', () => {
             component.personForm.get('birthYear')?.setValue(1999);
             component.searchSimilarPersons();
             expect(personsServiceMock.getSimilarPersons).toHaveBeenCalledTimes(1);
-            expect(component.similarPersons.length).toEqual(1);
+            expect(component.similarPersons().length).toEqual(1);
             expect(component.personForm.controls.confirmNewPerson.value).toEqual(false);
         });
 
@@ -625,7 +626,7 @@ describe('PersonDataFormComponent', () => {
             component.personForm.get('birthYear')?.setValue(1999);
             component.searchSimilarPersons();
             expect(personsServiceMock.getSimilarPersons).toHaveBeenCalledTimes(1);
-            expect(component.similarPersons.length).toEqual(0);
+            expect(component.similarPersons().length).toEqual(0);
             expect(component.personForm.controls.confirmNewPerson.value).toEqual(true);
         });
 
@@ -640,7 +641,7 @@ describe('PersonDataFormComponent', () => {
 
             expect(personsServiceMock.getSimilarPersons).toHaveBeenCalledTimes(1);
             expect(notificationServiceMock.error).toHaveBeenCalledWith('person.create.validate.name.error');
-            expect(component.similarPersons.length).toEqual(0);
+            expect(component.similarPersons().length).toEqual(0);
             expect(component.personForm.controls.surname.enabled).toEqual(true);
             expect(component.personForm.controls.givenName.enabled).toEqual(true);
             expect(component.personForm.controls.birthYear.enabled).toEqual(true);
@@ -797,22 +798,21 @@ describe('PersonDataFormComponent', () => {
         expect(component.personForm.controls.privateAddress.controls.cantonId.value).toBe(null);
     });
 
-    it('should update noInterest control based on interests', fakeAsync(() => {
+    it('should update noInterest control based on interests', async () => {
         component.isUpdateMode = true;
 
         component.personModification.update(person => ({...person, hasInterests: true}) as PersonUpdate);
         (personsServiceMock.reload$ as Subject<void>).next();
-        tick();
+        await fixture.whenStable();
         fixture.detectChanges();
         expect(component.personForm.controls.noInterest.disabled).toBe(true);
 
         component.personModification.update(person => ({...person, hasInterests: false}) as PersonUpdate);
         (personsServiceMock.reload$ as Subject<void>).next();
-        tick();
+        await fixture.whenStable();
         fixture.detectChanges();
         expect(component.personForm.controls.noInterest.enabled).toBe(true);
-        discardPeriodicTasks();
-    }));
+    });
 
     it('should update legislaturePeriodIds validation when federalAssembly changes', () => {
         const federalAssemblyControl = component.personForm.controls.federalAssembly;
@@ -843,88 +843,96 @@ describe('PersonDataFormComponent', () => {
     });
 
     describe('subscribeToAddressChanges', () => {
-        it('should update filteredZipsAndCitiesOffice when valid street value is set', fakeAsync(() => {
+        it('should update filteredZipsAndCitiesOffice when valid street value is set', () => {
+            vi.useFakeTimers();
             const suggestions = [
                 {zip: '5000', city: 'CityA', street: '', canton: {id: 'AG'}},
                 {zip: '4000', city: 'CityB', street: '', canton: {id: 'AG'}},
             ];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.street.setValue('Test');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([
                 {zip: '4000', city: 'CityB', street: '', canton: {id: 'AG'}, id: ';4000;CityB;AG'},
                 {zip: '5000', city: 'CityA', street: '', canton: {id: 'AG'}, id: ';5000;CityA;AG'},
             ]);
-        }));
+        });
 
-        it('should update filteredZipsAndCitiesOffice when valid city value is set', fakeAsync(() => {
+        it('should update filteredZipsAndCitiesOffice when valid city value is set', () => {
+            vi.useFakeTimers();
             const suggestions = [{zip: '3000', city: 'TestCity', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.city.setValue('TestCity');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([{zip: '3000', city: 'TestCity', street: '', canton: {id: 'AG'}, id: ';3000;TestCity;AG'}]);
-        }));
+        });
 
-        it('should update filteredZipsAndCitiesOffice when valid zip value is set', fakeAsync(() => {
+        it('should update filteredZipsAndCitiesOffice when valid zip value is set', () => {
+            vi.useFakeTimers();
             const suggestions = [{zip: '6000', city: 'CityC', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.zip.setValue('6000');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([{zip: '6000', city: 'CityC', street: '', canton: {id: 'AG'}, id: ';6000;CityC;AG'}]);
-        }));
+        });
 
-        it('should not update filteredZipsAndCitiesOffice when street value is invalid', fakeAsync(() => {
+        it('should not update filteredZipsAndCitiesOffice when street value is invalid', () => {
+            vi.useFakeTimers();
             const suggestions = [{zip: '6000', city: 'CityC', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.street.setValue('Tes');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([]);
-        }));
+        });
 
-        it('should update filteredZipsAndCitiesPrivate when valid street value is set', fakeAsync(() => {
+        it('should update filteredZipsAndCitiesPrivate when valid street value is set', () => {
+            vi.useFakeTimers();
             const suggestions = [
                 {zip: '7000', city: 'CityD', street: '', canton: {id: 'AG'}},
                 {zip: '6500', city: 'CityE', street: '', canton: {id: 'AG'}},
             ];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.street.setValue('Test');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([
                 {zip: '6500', city: 'CityE', street: '', canton: {id: 'AG'}, id: ';6500;CityE;AG'},
                 {zip: '7000', city: 'CityD', street: '', canton: {id: 'AG'}, id: ';7000;CityD;AG'},
             ]);
-        }));
+        });
 
-        it('should update filteredZipsAndCitiesPrivate when valid city value is set', fakeAsync(() => {
+        it('should update filteredZipsAndCitiesPrivate when valid city value is set', () => {
+            vi.useFakeTimers();
             const suggestions = [{zip: '8000', city: 'TestCityPrivate', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.city.setValue('TestCityPrivate');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([
                 {zip: '8000', city: 'TestCityPrivate', street: '', canton: {id: 'AG'}, id: ';8000;TestCityPrivate;AG'},
             ]);
-        }));
+        });
 
-        it('should update filteredZipsAndCitiesPrivate when valid zip value is set', fakeAsync(() => {
+        it('should update filteredZipsAndCitiesPrivate when valid zip value is set', () => {
+            vi.useFakeTimers();
             const suggestions = [{zip: '9000', city: 'CityF', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.zip.setValue('9000');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([{zip: '9000', city: 'CityF', street: '', canton: {id: 'AG'}, id: ';9000;CityF;AG'}]);
-        }));
+        });
 
-        it('should not update filteredZipsAndCitiesPrivate when zip value is invalid', fakeAsync(() => {
+        it('should not update filteredZipsAndCitiesPrivate when zip value is invalid', () => {
+            vi.useFakeTimers();
             const suggestions = [{zip: '9000', city: 'CityF', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.zip.setValue('9');
-            tick(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([]);
-        }));
+        });
     });
 
     describe('Salutation Generation Effect', () => {
         beforeEach(() => {
-            personsServiceMock.generateSalutation = jest.fn().mockReturnValue(of('Sehr geehrte Frau Dr. Müller'));
+            personsServiceMock.generateSalutation = vi.fn().mockReturnValue(of('Sehr geehrte Frau Dr. Müller'));
         });
 
         it('should update salutationText when surname changes', () => {
@@ -943,7 +951,7 @@ describe('PersonDataFormComponent', () => {
             expect(component.personForm.controls.salutationText.value).toBe('Sehr geehrter Herr Meier');
         });
 
-        it('should update salutationText when title changes', fakeAsync(() => {
+        it('should update salutationText when title changes', () => {
             component.personForm.controls.genderId.setValue('femaleId');
             component.personForm.controls.correspondenceLanguageId.setValue('de');
             component.personForm.controls.surname.setValue('Weber');
@@ -959,7 +967,7 @@ describe('PersonDataFormComponent', () => {
 
             expect(personsServiceMock.generateSalutation).toHaveBeenCalledWith('femaleId', 'de', 'Weber', 'Prof.');
             expect(component.personForm.controls.salutationText.value).toBe('Sehr geehrte Frau Prof. Weber');
-        }));
+        });
 
         it('should update salutationText when genderId changes', () => {
             component.personForm.controls.genderId.setValue('maleId');
@@ -1046,7 +1054,7 @@ describe('PersonDataFormComponent', () => {
                 uri: '/occupations/occ-1',
             };
 
-            component.selectedOccupations = [oldOccupation];
+            component.selectedOccupations.set([oldOccupation]);
             masterDataServiceMock.getOccupationsByName.mockImplementation((query: string) => {
                 if (query === 'Engineer' || query === 'Engineer (f)') {
                     return of([translatedOccupation]);
@@ -1056,7 +1064,7 @@ describe('PersonDataFormComponent', () => {
 
             onLangChangeSubject.next({lang: 'de'});
 
-            expect(component.selectedOccupations).toEqual([translatedOccupation]);
+            expect(component.selectedOccupations()).toEqual([translatedOccupation]);
         });
 
         it('should refresh occupation suggestions on language change when query is present', () => {

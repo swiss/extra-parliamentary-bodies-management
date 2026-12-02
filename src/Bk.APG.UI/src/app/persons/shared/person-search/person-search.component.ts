@@ -1,4 +1,4 @@
-import {Component, signal, model, EventEmitter, Output} from '@angular/core';
+import {Component, signal, model, EventEmitter, Output, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete';
@@ -15,6 +15,7 @@ import {PersonsService} from '../../../persons/persons.service';
     selector: 'apg-person-search',
     templateUrl: './person-search.component.html',
     styleUrl: './person-search.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         MatFormField,

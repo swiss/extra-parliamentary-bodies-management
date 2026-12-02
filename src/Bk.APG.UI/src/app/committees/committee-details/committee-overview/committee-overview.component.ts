@@ -1,5 +1,5 @@
 import {AsyncPipe, NgClass} from '@angular/common';
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {ActivatedRoute} from '@angular/router';
@@ -17,6 +17,7 @@ import {ContactPointsComponent} from './contact-points/contact-points.component'
     selector: 'apg-committee-overview',
     templateUrl: './committee-overview.component.html',
     styleUrl: './committee-overview.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         NgClass,
         MatCard,
@@ -42,7 +43,7 @@ export class CommitteeOverviewComponent {
         protected readonly committeeDetailsService: CommitteeDetailsService
     ) {
         this.currentLanguage$ = this.translateService.onLangChange.pipe(
-            startWith({lang: this.translateService.getCurrentLang()}),
+            startWith({lang: this.translateService.getCurrentLang()!}),
             map(lang => lang.lang),
             distinctUntilChanged(),
             takeUntilDestroyed()

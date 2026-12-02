@@ -123,12 +123,7 @@
 
             <mat-form-field obErrorMessages>
                 <mat-label>{{ 'committee.details.endDate' | translate }}</mat-label>
-                <input
-                    matInput
-                    [min]="committeeForm.controls.beginDate.disabled ? committeeForm.controls.beginDate.value : undefined"
-                    [matDatepicker]="endDate"
-                    [formControl]="committeeForm.controls.endDate"
-                />
+                <input matInput [min]="endDateMin()" [matDatepicker]="endDate" [formControl]="committeeForm.controls.endDate" />
                 <mat-datepicker-toggle matSuffix [for]="endDate" />
                 <mat-datepicker #endDate xPosition="end" />
                 <mat-error>{{
@@ -341,8 +336,7 @@
                         {{ 'committee.helpTooltip.federalInstitution.before' | translate }}
                         <a [href]="'committee.helpTooltip.federalInstitution.url' | translate" target="_blank">{{
                             'committee.helpTooltip.federalInstitution.url' | translate
-                        }}</a
-                        >{{ 'committee.helpTooltip.federalInstitution.after' | translate }}
+                        }}</a>{{ 'committee.helpTooltip.federalInstitution.after' | translate }}
                     </apg-help-tooltip>
                 }
             </div>

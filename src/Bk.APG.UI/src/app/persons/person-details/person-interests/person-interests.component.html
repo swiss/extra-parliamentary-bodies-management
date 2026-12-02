@@ -23,7 +23,7 @@
             <p class="overview-hint">{{ 'interest.hint2' | translate }}</p>
         </div>
 
-        <apg-interests-edit-form [formArray]="form.controls.interests" [personId]="personId" [reload]="reload" />
+        <apg-interests-edit-form [formArray]="form.controls.interests" [personId]="personId()" [reload]="reload()" />
     } @else {
         <div>{{ 'noInterest.info' | translate }}</div>
     }

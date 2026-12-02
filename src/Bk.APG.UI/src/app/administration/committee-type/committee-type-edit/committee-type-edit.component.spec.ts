@@ -1,14 +1,15 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {WritableSignal, signal, NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ControlEvent, FormGroup} from '@angular/forms';
 import {ActivatedRoute, Router, ActivatedRouteSnapshot} from '@angular/router';
 import {CommitteeTypeUpdate} from '@api/CommitteeTypeUpdate';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
-import {MockPipe, MockComponents, MockModule} from 'ng-mocks';
+import {MockPipe, MockComponents} from 'ng-mocks';
 import {Subject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {CommitteeTypeFormComponent} from '../committee-type-form/committee-type-form.component';
 import {CommitteeTypeService} from '../committee-type.service';
 import {CommitteeTypeEditComponent} from './committee-type-edit.component';
@@ -27,13 +28,13 @@ describe('CommitteeTypeEditComponent', () => {
         eventsSubject = new Subject<ControlEvent>();
 
         committeeTypeServiceMock = {
-            getCommitteeTypeForUpdate: jest.fn(),
-            updateCommitteeType: jest.fn(),
+            getCommitteeTypeForUpdate: vi.fn(),
+            updateCommitteeType: vi.fn(),
         };
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         activatedRouteMock = {
@@ -43,23 +44,23 @@ describe('CommitteeTypeEditComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), CommitteeTypeEditComponent, MockComponents(CommitteeTypeFormComponent), MockModule(TranslateModule)],
+            imports: [MockPipe(TranslatePipe), CommitteeTypeEditComponent, MockComponents(CommitteeTypeFormComponent)],
             providers: [
                 {provide: CommitteeTypeService, useValue: committeeTypeServiceMock},
                 {provide: Router, useValue: routerMock},
                 {provide: ActivatedRoute, useValue: activatedRouteMock},
                 {provide: ObNotificationService, useValue: notificationServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
 
-        (committeeTypeServiceMock.getCommitteeTypeForUpdate as jest.Mock).mockReturnValue(of({id: '123', text: 'Gremiumtyp a'}));
+        (committeeTypeServiceMock.getCommitteeTypeForUpdate as Mock).mockReturnValue(of({id: '123', text: 'Gremiumtyp a'}));
 
         fixture = TestBed.createComponent(CommitteeTypeEditComponent);
         component = fixture.componentInstance;
@@ -69,15 +70,16 @@ describe('CommitteeTypeEditComponent', () => {
             pristine: true,
             events: eventsSubject.asObservable(),
             valid: true,
-            reset: jest.fn(),
-            markAsTouched: jest.fn(),
+            reset: vi.fn(),
+            markAsTouched: vi.fn(),
         });
         component.form = form;
 
-        component.committeeTypeToUpdate = signal({} as unknown as CommitteeTypeUpdate);
+        component.committeeTypeToUpdate.set({} as unknown as CommitteeTypeUpdate);
 
         fixture.detectChanges();
         await fixture.whenStable();
+        vi.spyOn(component.formComponent(), 'buildCommitteeTypeModification').mockImplementation(() => component.committeeTypeToUpdate()!);
     });
 
     it('should create', () => {
@@ -95,7 +97,7 @@ describe('CommitteeTypeEditComponent', () => {
         });
 
         it('should call updateCommitteeType and handle success', async () => {
-            (committeeTypeServiceMock.updateCommitteeType as jest.Mock).mockReturnValue(of({}));
+            (committeeTypeServiceMock.updateCommitteeType as Mock).mockReturnValue(of({}));
             const committeeTypeBeforeSave = {
                 id: '1',
                 text: 'text',
@@ -138,8 +140,18 @@ describe('CommitteeTypeEditComponent', () => {
             expect(component.unmodifiedCommitteeType).toEqual(committeeTypeBeforeSave);
         });
 
+        it('should save the current form values, even before they are synchronized to the model', () => {
+            (committeeTypeServiceMock.updateCommitteeType as Mock).mockReturnValue(of({}));
+            const formValues = {id: '1', text: 'text', femaleThreshold: 42} as unknown as CommitteeTypeUpdate;
+            vi.spyOn(component.formComponent(), 'buildCommitteeTypeModification').mockReturnValue(formValues);
+
+            component.save();
+
+            expect(committeeTypeServiceMock.updateCommitteeType).toHaveBeenCalledWith(formValues);
+        });
+
         it('should handle updateCommitteeType error', () => {
-            (committeeTypeServiceMock.updateCommitteeType as jest.Mock).mockReturnValue(throwError(() => new Error('Update failed')));
+            (committeeTypeServiceMock.updateCommitteeType as Mock).mockReturnValue(throwError(() => new Error('Update failed')));
 
             component.save();
 

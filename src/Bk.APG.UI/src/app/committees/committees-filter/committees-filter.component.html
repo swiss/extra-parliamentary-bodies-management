@@ -114,7 +114,7 @@
             mat-button
             obButton="secondary"
             type="button"
-            [disabled]="!canCreate"
+            [disabled]="!canCreate()"
             (click)="create()"
             [matTooltip]="'committee.details.data.create' | translate"
         >

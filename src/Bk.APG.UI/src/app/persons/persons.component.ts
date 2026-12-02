@@ -1,5 +1,5 @@
 import {NgClass} from '@angular/common';
-import {Component, OnDestroy, OnInit, signal} from '@angular/core';
+import {Component, OnDestroy, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MatSort, MatSortHeader, Sort} from '@angular/material/sort';
 import {
@@ -32,6 +32,7 @@ export type PersonsColumns = 'surname' | 'givenName' | 'hasActiveMembership' | '
     templateUrl: './persons.component.html',
     styleUrl: './persons.component.scss',
     providers: [PersonsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         PersonsFilterComponent,
         MatTable,

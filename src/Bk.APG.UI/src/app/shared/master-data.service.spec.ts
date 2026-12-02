@@ -1,20 +1,21 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
-import {TestBed, waitForAsync} from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 import {TranslateService} from '@ngx-translate/core';
-import {of} from 'rxjs';
+import {firstValueFrom, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {MasterDataService} from './master-data.service';
 
 describe('MasterDataService', () => {
     let service: MasterDataService;
 
     const httpClientMock = {
-        get: jest.fn(() => of([])),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of([])),
+    } as unknown as Mocked<HttpClient>;
 
     const translateServiceMock = {
         onLangChange: of({lang: 'en'}),
-        getCurrentLang: jest.fn(() => 'en'),
-    } as unknown as jest.Mocked<TranslateService>;
+        getCurrentLang: vi.fn(() => 'en'),
+    } as unknown as Mocked<TranslateService>;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -27,22 +28,18 @@ describe('MasterDataService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should get masterdata on language change', waitForAsync(() => {
-        const httpGetSpy = jest.spyOn(httpClientMock, 'get');
+    it('should get masterdata on language change', () => {
+        expect(httpClientMock.get).toHaveBeenCalledWith('/api/master-data');
+    });
 
-        translateServiceMock.onLangChange.subscribe(() => {
-            expect(httpGetSpy).toHaveBeenCalledWith('/api/master-data');
-        });
-    }));
-
-    it('should make http call when getOfficeByName is called', waitForAsync(async () => {
+    it('should make http call when getOfficeByName is called', async () => {
         const mockResponse = {
             items: [
                 {id: 1, description: 'Office 1'},
@@ -51,9 +48,7 @@ describe('MasterDataService', () => {
         };
         httpClientMock.get.mockReturnValue(of(mockResponse));
 
-        service.getOfficeByName('myId').subscribe(response => {
-            expect(response).toBeTruthy();
-        });
+        expect(await firstValueFrom(service.getOfficeByName('myId'))).toEqual(mockResponse);
 
         const expectedParams = new HttpParams().set('officeName', 'myId');
 
@@ -63,5 +58,5 @@ describe('MasterDataService', () => {
                 params: expectedParams,
             })
         );
-    }));
+    });
 });

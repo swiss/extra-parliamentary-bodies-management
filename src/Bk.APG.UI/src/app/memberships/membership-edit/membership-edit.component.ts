@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
@@ -20,12 +20,13 @@ import {MembershipDataFormComponent} from '../shared/membership-data-form/member
     selector: 'apg-membership-edit',
     templateUrl: './membership-edit.component.html',
     styleUrl: './membership-edit.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, MembershipDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class MembershipEditComponent {
-    membershipToUpdate!: WritableSignal<MembershipUpdate>;
-    committeeEntity!: WritableSignal<CommitteeDetails>;
-    personEntity!: WritableSignal<PersonDetails>;
+    readonly membershipToUpdate = signal<MembershipUpdate | undefined>(undefined);
+    readonly committeeEntity = signal<CommitteeDetails | undefined>(undefined);
+    readonly personEntity = signal<PersonDetails | undefined>(undefined);
     formComponent = viewChild.required(MembershipDataFormComponent);
     form = computed(() => this.formComponent().membershipForm);
     personSelected = computed(() => this.formComponent().personSelected);
@@ -33,9 +34,18 @@ export class MembershipEditComponent {
 
     isForCommittee = false;
     isForPerson = false;
-    canDelete = false;
+    readonly canDelete = computed(() => this.membershipToUpdate()?.canDelete ?? false);
 
     protected hasValidationErrors = computed(() => this.formComponent().validationResults().hasErrors);
+    // the form state is no signal: recompute on every form event (e.g. after a validation response)
+    protected readonly isResetDisabled = computed(() => {
+        this.formComponent().formEvent();
+        return !this.form().dirty;
+    });
+    protected readonly isSaveDisabled = computed(() => {
+        this.formComponent().formEvent();
+        return !this.form().valid || !this.form().dirty || this.hasValidationErrors();
+    });
 
     private unmodifiedMembership!: MembershipUpdate;
     private readonly deleteClick$ = new Subject<void>();
@@ -53,18 +63,17 @@ export class MembershipEditComponent {
         private readonly dialog: MatDialog
     ) {
         this.membershipsService.getMembershipForUpdate(this.route.snapshot.params.id).subscribe(membership => {
-            this.membershipToUpdate = signal(membership);
-            this.canDelete = this.membershipToUpdate().canDelete;
+            this.membershipToUpdate.set(membership);
             this.unmodifiedMembership = membership;
         });
         this.route.parent?.parent?.url.pipe(takeUntilDestroyed()).subscribe(([url]) => {
             if (url.path === 'committees') {
                 this.isForCommittee = true;
-                this.committeesService.getCommitteeDetails(this.route.parent?.snapshot.params.id).subscribe(x => (this.committeeEntity = signal(x)));
+                this.committeesService.getCommitteeDetails(this.route.parent?.snapshot.params.id).subscribe(x => this.committeeEntity.set(x));
             }
             if (url.path === 'persons') {
                 this.isForPerson = true;
-                this.personsService.getPersonDetails(this.route.parent?.snapshot.params.id).subscribe(x => (this.personEntity = signal(x)));
+                this.personsService.getPersonDetails(this.route.parent?.snapshot.params.id).subscribe(x => this.personEntity.set(x));
             }
         });
 
@@ -83,7 +92,7 @@ export class MembershipEditComponent {
                         .afterClosed()
                 ),
                 filter(result => result === true),
-                switchMap(() => this.membershipsService.deleteMembership(this.membershipToUpdate().id))
+                switchMap(() => this.membershipsService.deleteMembership(this.membershipToUpdate()!.id))
             )
             .subscribe({
                 next: async () => {
@@ -97,7 +106,7 @@ export class MembershipEditComponent {
 
     get needsAttentionInterests() {
         if (this.isForPerson) {
-            return this.personEntity?.().needsAttentionInterests;
+            return this.personEntity()?.needsAttentionInterests;
         }
         if (this.isForCommittee && this.formComponent().person()) {
             return this.formComponent().person()!.needsAttentionInterests;
@@ -129,10 +138,10 @@ export class MembershipEditComponent {
             next: async () => {
                 this.form().reset();
                 if (this.isForCommittee && this.committeeEntity()) {
-                    await this.router.navigate(['committees', this.committeeEntity().id], {replaceUrl: true, queryParams: {tab: 'members'}});
+                    await this.router.navigate(['committees', this.committeeEntity()!.id], {replaceUrl: true, queryParams: {tab: 'members'}});
                 }
                 if (this.isForPerson && this.personEntity()) {
-                    await this.router.navigate(['persons', this.personEntity().id], {replaceUrl: true, queryParams: {tab: 'memberships'}});
+                    await this.router.navigate(['persons', this.personEntity()!.id], {replaceUrl: true, queryParams: {tab: 'memberships'}});
                 }
                 return this.notificationService.success('memberships.save.success');
             },
@@ -159,11 +168,13 @@ export class MembershipEditComponent {
     }
 
     getHeaderText(): string {
-        if (this.isForCommittee && this.committeeEntity) {
-            return this.committeeEntity()?.description;
+        const committee = this.committeeEntity();
+        if (this.isForCommittee && committee) {
+            return committee.description;
         }
-        if (this.isForPerson && this.personEntity) {
-            return `${this.personEntity()?.surname} ${this.personEntity()?.givenName}`;
+        const person = this.personEntity();
+        if (this.isForPerson && person) {
+            return `${person.surname} ${person.givenName}`;
         }
 
         return '';

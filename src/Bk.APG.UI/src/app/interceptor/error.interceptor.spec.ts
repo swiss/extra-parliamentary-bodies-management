@@ -10,7 +10,7 @@ describe('ErrorInterceptor', () => {
 
     beforeEach(() => {
         notificationService = {
-            error: jest.fn(),
+            error: vi.fn(),
         } as unknown as ObNotificationService;
 
         interceptor = new ErrorInterceptor(notificationService);
@@ -20,10 +20,10 @@ describe('ErrorInterceptor', () => {
     it('should pass through successful responses', () => {
         const dummyEvent = {type: 0} as HttpEvent<unknown>;
         const handler: HttpHandler = {
-            handle: jest.fn(() => of(dummyEvent)),
+            handle: vi.fn(() => of(dummyEvent)),
         };
 
-        const nextSpy = jest.fn();
+        const nextSpy = vi.fn();
 
         interceptor.intercept(req, handler).subscribe(nextSpy);
 
@@ -39,12 +39,12 @@ describe('ErrorInterceptor', () => {
         });
 
         const handler: HttpHandler = {
-            handle: jest.fn(() => throwError(() => conflictError)),
+            handle: vi.fn(() => throwError(() => conflictError)),
         };
 
         interceptor.intercept(req, handler).subscribe({
-            next: () => fail('Should not emit next value'),
-            error: () => fail('Should not propagate error'),
+            next: () => expect.fail('Should not emit next value'),
+            error: () => expect.fail('Should not propagate error'),
         });
 
         expect(notificationService.error).toHaveBeenCalledWith('error.conflict');
@@ -58,13 +58,13 @@ describe('ErrorInterceptor', () => {
         });
 
         const handler: HttpHandler = {
-            handle: jest.fn(() => throwError(() => serverError)),
+            handle: vi.fn(() => throwError(() => serverError)),
         };
 
         let capturedError: unknown;
 
         interceptor.intercept(req, handler).subscribe({
-            next: () => fail('Should not emit next value'),
+            next: () => expect.fail('Should not emit next value'),
             error: err => (capturedError = err),
         });
 

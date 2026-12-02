@@ -15,8 +15,8 @@
                 {{ 'common.delete' | translate }}
             </button>
         }
-        <button (click)="reset()" [disabled]="!form().dirty" mat-button obButton="secondary" type="button">{{ 'common.reset' | translate }}</button>
-        <button mat-button obButton="primary" type="button" [disabled]="!form().dirty || !form().valid || formComponent().hasAddressErrors()" (click)="save()">
+        <button (click)="reset()" [disabled]="isResetDisabled()" mat-button obButton="secondary" type="button">{{ 'common.reset' | translate }}</button>
+        <button mat-button obButton="primary" type="button" [disabled]="isSaveDisabled()" (click)="save()">
             {{ 'common.save' | translate }}
         </button>
     </div>

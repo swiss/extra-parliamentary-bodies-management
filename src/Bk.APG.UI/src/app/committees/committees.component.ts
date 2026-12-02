@@ -1,5 +1,5 @@
 import {NgClass} from '@angular/common';
-import {Component, signal} from '@angular/core';
+import {Component, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MatSort, MatSortHeader, Sort} from '@angular/material/sort';
@@ -27,22 +27,14 @@ import {CommitteesFilterComponent} from './committees-filter/committees-filter.c
 import {CommitteesService} from './committees.service';
 
 export type CommitteesColumns =
-    | 'committeeId'
-    | 'description'
-    | 'level'
-    | 'department'
-    | 'office'
-    | 'committeeType'
-    | 'term'
-    | 'isActive'
-    | 'isMarketOrientated'
-    | 'hasSupervisionDuty';
+    'committeeId' | 'description' | 'level' | 'department' | 'office' | 'committeeType' | 'term' | 'isActive' | 'isMarketOrientated' | 'hasSupervisionDuty';
 
 @Component({
     selector: 'apg-committees',
     templateUrl: './committees.component.html',
     styleUrl: './committees.component.scss',
     providers: [CommitteesService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         CommitteesFilterComponent,
         MatTable,

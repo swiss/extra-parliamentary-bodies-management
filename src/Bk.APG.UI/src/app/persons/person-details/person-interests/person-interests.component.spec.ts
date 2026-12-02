@@ -4,12 +4,12 @@ import {AbstractControl, ControlEvent, FormBuilder, FormGroup, PristineChangeEve
 import {MatButtonModule} from '@angular/material/button';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap, Router} from '@angular/router';
 import {InterestUpdate} from '@api/InterestUpdate';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObButtonModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule} from 'ng-mocks';
+import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
 import {PersonsService} from '../../persons.service';
 import {PersonDetailsService} from '../person-details.service';
@@ -29,24 +29,24 @@ describe('PersonInterestsComponent', () => {
     const langChangeSubject = new Subject();
     const translateServiceMock = {
         onLangChange: langChangeSubject.asObservable(),
-        getCurrentLang: jest.fn(() => 'de'),
+        getCurrentLang: vi.fn(() => 'de'),
     };
 
     const masterDataServiceMock = {
-        getInterestCommittees: jest.fn(),
-        getInterestFunctions: jest.fn(),
-        getInterestLegalForms: jest.fn(),
-        getLegalForms: jest.fn().mockReturnValue(of([])),
+        getInterestCommittees: vi.fn(),
+        getInterestFunctions: vi.fn(),
+        getInterestLegalForms: vi.fn(),
+        getLegalForms: vi.fn().mockReturnValue(of([])),
     };
 
     const personInterestsServiceMock = {
-        getInterestsByPersonId: jest.fn(),
-        saveInterestForPerson: jest.fn(),
+        getInterestsByPersonId: vi.fn(),
+        saveInterestForPerson: vi.fn(),
     };
 
     const reloadSubject = new Subject<void>();
     const personsServiceMock = {
-        getPersonDetails: jest.fn(),
+        getPersonDetails: vi.fn(),
         reload$: reloadSubject,
     };
 
@@ -57,8 +57,8 @@ describe('PersonInterestsComponent', () => {
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const reloadEntityAuditLogSubject = new Subject<void>();
@@ -74,7 +74,7 @@ describe('PersonInterestsComponent', () => {
         } as unknown as ActivatedRouteSnapshot,
     };
 
-    const mockRouter = {navigate: jest.fn()} as unknown as Router;
+    const mockRouter = {navigate: vi.fn()} as unknown as Router;
 
     beforeEach(async () => {
         eventsSubject = new Subject<ControlEvent>();
@@ -82,7 +82,7 @@ describe('PersonInterestsComponent', () => {
         await TestBed.configureTestingModule({
             imports: [
                 ReactiveFormsModule,
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatButtonModule),
                 MockModule(ObButtonModule),
                 MockComponents(InterestsEditFormComponent, HelpTooltipComponent),
@@ -149,7 +149,7 @@ describe('PersonInterestsComponent', () => {
     });
 
     afterEach(() => {
-        jest.resetAllMocks();
+        vi.resetAllMocks();
     });
 
     it('should create', () => {
@@ -159,16 +159,16 @@ describe('PersonInterestsComponent', () => {
     it('should initialize form, interestsForm, and personId', () => {
         expect(component.form).toBeTruthy();
         expect(component.form.controls.interests).toBeTruthy();
-        expect(component.personId).toBe('123');
+        expect(component.personId()).toBe('123');
     });
 
     it('reset should call reset on interestsEditFormComponent and mark interestsForm as pristine and untouched', () => {
-        const editFormComponentMock = {reset: jest.fn()};
+        const editFormComponentMock = {reset: vi.fn()};
         // @ts-ignore
         component.interestsEditFormComponent = () => editFormComponentMock;
 
-        const markAsPristineSpy = jest.spyOn(component.form, 'markAsPristine');
-        const markAsUntouchedSpy = jest.spyOn(component.form, 'markAsUntouched');
+        const markAsPristineSpy = vi.spyOn(component.form, 'markAsPristine');
+        const markAsUntouchedSpy = vi.spyOn(component.form, 'markAsUntouched');
 
         component.reset();
 
@@ -178,14 +178,14 @@ describe('PersonInterestsComponent', () => {
     });
 
     it('should call saveInterestForPerson and handle success', async () => {
-        const editFormComponentMock = {interests: []};
+        const editFormComponentMock = {interests: signal<InterestUpdate[]>([])};
         // @ts-ignore
         component.interestsEditFormComponent = () => editFormComponentMock;
 
-        const saveSpy = jest.spyOn(personInterestsServiceMock, 'saveInterestForPerson').mockReturnValue(of(currentInterests));
-        const reloadSpy = jest.spyOn(personsServiceMock.reload$, 'next');
-        const reloadEntityAuditLogSubject = jest.spyOn(entityAuditLogServiceMock.reload$, 'next');
-        const navigateSpy = jest.spyOn(mockRouter, 'navigate').mockResolvedValue(true);
+        const saveSpy = vi.spyOn(personInterestsServiceMock, 'saveInterestForPerson').mockReturnValue(of(currentInterests));
+        const reloadSpy = vi.spyOn(personsServiceMock.reload$, 'next');
+        const reloadEntityAuditLogSubject = vi.spyOn(entityAuditLogServiceMock.reload$, 'next');
+        const navigateSpy = vi.spyOn(mockRouter, 'navigate').mockResolvedValue(true);
 
         component.saveInterests();
 
@@ -196,7 +196,7 @@ describe('PersonInterestsComponent', () => {
 
         expect(navigateSpy).toHaveBeenCalledWith([]);
         expect(notificationServiceMock.success).toHaveBeenCalledWith('interests.save.success');
-        expect(editFormComponentMock.interests).toEqual(currentInterests);
+        expect(editFormComponentMock.interests()).toEqual(currentInterests);
     });
 
     describe('ngOnInit', () => {

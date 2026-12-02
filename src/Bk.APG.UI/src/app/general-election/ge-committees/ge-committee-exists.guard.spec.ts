@@ -2,26 +2,29 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRouteSnapshot, Router, UrlTree} from '@angular/router';
 import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDetails';
-import {of, throwError} from 'rxjs';
+import {firstValueFrom, Observable, of, throwError} from 'rxjs';
+import {Mock, Mocked} from 'vitest';
 import {GeneralElectionCommitteeDetailsService} from './ge-committee-details/ge-committee-details.service';
 import {GeneralElectionCommitteeExistsGuard} from './ge-committee-exists.guard';
 
 describe('GeneralElectionCommitteeExistsGuard', () => {
-    let service: jest.Mocked<GeneralElectionCommitteeDetailsService>;
-    let router: jest.Mocked<Router>;
+    let service: Mocked<GeneralElectionCommitteeDetailsService>;
+    let router: Mocked<Router>;
     let route: ActivatedRouteSnapshot;
+
+    const runGuard = () => TestBed.runInInjectionContext(() => GeneralElectionCommitteeExistsGuard(route));
 
     beforeEach(() => {
         const serviceMock = {
-            generalElectionCommitteeDetails: jest.fn(),
+            generalElectionCommitteeDetails: vi.fn(),
             committeeDetails: {
-                set: jest.fn(),
+                set: vi.fn(),
             },
         };
 
         const routerMock = {
-            navigate: jest.fn(),
-            createUrlTree: jest.fn(),
+            navigate: vi.fn(),
+            createUrlTree: vi.fn(),
         };
 
         TestBed.configureTestingModule({
@@ -31,96 +34,73 @@ describe('GeneralElectionCommitteeExistsGuard', () => {
             ],
         });
 
-        service = TestBed.inject(GeneralElectionCommitteeDetailsService) as jest.Mocked<GeneralElectionCommitteeDetailsService>;
-        router = TestBed.inject(Router) as jest.Mocked<Router>;
+        service = TestBed.inject(GeneralElectionCommitteeDetailsService) as Mocked<GeneralElectionCommitteeDetailsService>;
+        router = TestBed.inject(Router) as Mocked<Router>;
         route = {
             paramMap: {
-                get: jest.fn(),
+                get: vi.fn(),
             },
         } as unknown as ActivatedRouteSnapshot;
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
-    it('should return true when committee exists', done => {
+    it('should return true when committee exists', async () => {
         const mockCommittee = {id: '123'} as GeneralElectionCommitteeDetails;
-        (route.paramMap.get as jest.Mock).mockReturnValue('123');
+        (route.paramMap.get as Mock).mockReturnValue('123');
         service.generalElectionCommitteeDetails.mockReturnValue(of(mockCommittee));
 
-        const result = TestBed.runInInjectionContext(() => GeneralElectionCommitteeExistsGuard(route));
+        const value = await firstValueFrom(runGuard() as Observable<boolean>);
 
-        if (typeof result === 'object' && 'subscribe' in result) {
-            result.subscribe(value => {
-                expect(value).toBe(true);
-                expect(service.generalElectionCommitteeDetails).toHaveBeenCalledWith('123');
-                expect(service.committeeDetails.set).toHaveBeenCalledWith(mockCommittee);
-                expect(router.navigate).not.toHaveBeenCalled();
-                done();
-            });
-        }
+        expect(value).toBe(true);
+        expect(service.generalElectionCommitteeDetails).toHaveBeenCalledWith('123');
+        expect(service.committeeDetails.set).toHaveBeenCalledWith(mockCommittee);
+        expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it('should set committeeDetails in service when committee exists', done => {
+    it('should set committeeDetails in service when committee exists', async () => {
         const mockCommittee = {id: '123', description: 'Test Committee'} as GeneralElectionCommitteeDetails;
-        (route.paramMap.get as jest.Mock).mockReturnValue('123');
+        (route.paramMap.get as Mock).mockReturnValue('123');
         service.generalElectionCommitteeDetails.mockReturnValue(of(mockCommittee));
 
-        const result = TestBed.runInInjectionContext(() => GeneralElectionCommitteeExistsGuard(route));
+        await firstValueFrom(runGuard() as Observable<boolean>);
 
-        if (typeof result === 'object' && 'subscribe' in result) {
-            result.subscribe(() => {
-                expect(service.committeeDetails.set).toHaveBeenCalledWith(mockCommittee);
-                done();
-            });
-        }
+        expect(service.committeeDetails.set).toHaveBeenCalledWith(mockCommittee);
     });
 
-    it('should redirect to committees list when committee does not exist (404)', done => {
+    it('should redirect to committees list when committee does not exist (404)', async () => {
         const error = new HttpErrorResponse({status: 404});
-        (route.paramMap.get as jest.Mock).mockReturnValue('123');
+        (route.paramMap.get as Mock).mockReturnValue('123');
         service.generalElectionCommitteeDetails.mockReturnValue(throwError(() => error));
 
-        const result = TestBed.runInInjectionContext(() => GeneralElectionCommitteeExistsGuard(route));
+        const value = await firstValueFrom(runGuard() as Observable<boolean>);
 
-        if (typeof result === 'object' && 'subscribe' in result) {
-            result.subscribe(value => {
-                expect(value).toBe(false);
-                expect(service.generalElectionCommitteeDetails).toHaveBeenCalledWith('123');
-                expect(service.committeeDetails.set).not.toHaveBeenCalled();
-                expect(router.navigate).toHaveBeenCalledWith(['/general-election/committees']);
-                done();
-            });
-        }
+        expect(value).toBe(false);
+        expect(service.generalElectionCommitteeDetails).toHaveBeenCalledWith('123');
+        expect(service.committeeDetails.set).not.toHaveBeenCalled();
+        expect(router.navigate).toHaveBeenCalledWith(['/general-election/committees']);
     });
 
-    it('should rethrow error when HTTP error is not 404', done => {
+    it('should rethrow error when HTTP error is not 404', async () => {
         const error = new HttpErrorResponse({status: 500});
-        (route.paramMap.get as jest.Mock).mockReturnValue('123');
+        (route.paramMap.get as Mock).mockReturnValue('123');
         service.generalElectionCommitteeDetails.mockReturnValue(throwError(() => error));
 
-        const result = TestBed.runInInjectionContext(() => GeneralElectionCommitteeExistsGuard(route));
+        await expect(firstValueFrom(runGuard() as Observable<boolean>)).rejects.toMatchObject({status: 500});
 
-        if (typeof result === 'object' && 'subscribe' in result) {
-            result.subscribe({
-                error: err => {
-                    expect(err.status).toBe(500);
-                    expect(service.generalElectionCommitteeDetails).toHaveBeenCalledWith('123');
-                    expect(service.committeeDetails.set).not.toHaveBeenCalled();
-                    expect(router.navigate).not.toHaveBeenCalled();
-                    done();
-                },
-            });
-        }
+        expect(service.generalElectionCommitteeDetails).toHaveBeenCalledWith('123');
+        expect(service.committeeDetails.set).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
     });
 
     it('should redirect to committees list when committeeId is missing', () => {
-        (route.paramMap.get as jest.Mock).mockReturnValue(null);
+        (route.paramMap.get as Mock).mockReturnValue(null);
         const mockUrlTree = {} as UrlTree;
         router.createUrlTree.mockReturnValue(mockUrlTree);
 
-        const result = TestBed.runInInjectionContext(() => GeneralElectionCommitteeExistsGuard(route));
+        const result = runGuard();
 
         expect(result).toBe(mockUrlTree);
         expect(router.createUrlTree).toHaveBeenCalledWith(['/general-election/committees']);
