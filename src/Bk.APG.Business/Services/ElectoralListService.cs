@@ -44,13 +44,15 @@ public class ElectoralListService : IElectoralListService
         }
         var (departmentId, officeId, committeeId) = await _eiamAssignmentService.GetPermittedIds();
 
+        var isAdminOrObserver = departmentId.Equals(Guid.Empty) && officeId.Equals(Guid.Empty) && committeeId.Equals(Guid.Empty);
+
         var memberFunction = await _masterDataRepository.GetById<Function>(Function.MemberGuid);
 
         var evaluationDate = filterDto.AnalysisDate1 ?? DateOnly.FromDateTime(DateTime.Today);
 
         var allOtherCommittees = _committeeRepository.GetAll().Where(c => c.BeginDate <= evaluationDate && (c.EndDate >= evaluationDate || c.EndDate is null) && c.TermOfOfficeId != TermOfOffice.Period4YearsInGeneralElectionGuid);
 
-        var generalElectionCommittees = await _generalElectionCommitteeRepository.GetByFilterForReport(departmentId, officeId, committeeId, filterDto);
+        var generalElectionCommittees = await _generalElectionCommitteeRepository.GetByFilterForReport(departmentId, officeId, committeeId, filterDto, isAdminOrObserver);
 
         var generalElectionCommitteesWithMembers = generalElectionCommittees.Select(GeneralElectionMapper.FromGeneralElectionCommitteeToCommittee).ToList();
 
@@ -108,6 +110,8 @@ public class ElectoralListService : IElectoralListService
                             Functions = committee.Memberships
                                 .Where(membership => !membership.IsDeleted && membership.BeginDate <= evaluationDate && membership.EndDate >= evaluationDate && membership.Person != null)
                                 .OrderBy(membership => membership.Function!.Sort)
+                                .ThenBy(membership => membership.Person!.Surname)
+                                .ThenBy(membership => membership.Person!.GivenName)
                                 .GroupBy(membership => membership.Function!.GetText())
                                 .Select(membershipsByFunction => new ElectoralListFunctionDto
                                 {
@@ -134,7 +138,7 @@ public class ElectoralListService : IElectoralListService
                                         FederalDuty = membership.Person!.FederalDuty ? BusinessTexts.Common_Yes : BusinessTexts.Common_No,
                                         Interests = membership.Person!.NoInterest || membership.Person!.Interests.Count == 0
                                             ? BusinessTexts.Common_None
-                                            : string.Join(" ", membership.Person!.Interests.Select(interest => $"[ {interest.Text} | {interest.LegalForm?.GetText() ?? "-"} | {interest.InterestCommittee?.GetText() ?? "-"} | {interest.InterestFunction?.GetText() ?? "-"} ]")
+                                            : string.Join(" ", membership.Person!.Interests.Select(interest => $"[ {interest.Text} | {interest.InterestLegalForm?.GetText() ?? "-"} | {interest.InterestCommittee?.GetText() ?? "-"} | {interest.InterestFunction?.GetText() ?? "-"} ]")
                                                 .Where(x => !string.IsNullOrWhiteSpace(x))),
                                         OtherMemberships = GetOtherMemberships(membership, committee.Id, allMembershipsByPerson, otherGeneralElectionMembershipsByPerson)
                                     })
