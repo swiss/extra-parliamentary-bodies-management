@@ -29,6 +29,7 @@ export class PersonCreateComponent {
 
     isSaveDisabled(): boolean {
         // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after the similar persons search).
+        // A method and no computed(): the form also changes with emitEvent: false (e.g. when an address is chosen), which a computed() would miss.
         this.formComponent().formEvent();
         const form = this.form();
         return !form.dirty || !form.valid || !form.controls.confirmNewPerson.value || this.formComponent().hasAddressErrors();

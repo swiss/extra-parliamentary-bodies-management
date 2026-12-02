@@ -79,6 +79,7 @@ export class PersonDataComponent implements OnInit {
         }
     }
 
+    // Methods and no computed(): the form also changes with emitEvent: false (e.g. the reset after saving), which a computed() would miss.
     isResetDisabled(): boolean {
         // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after the person is loaded).
         this.formComponent().formEvent();

@@ -26,6 +26,7 @@ export class AppComponent implements OnInit {
     readonly isAuthenticated = signal<boolean | undefined>(undefined);
     readonly userName = signal<string>('');
     readonly currentYear = signal<number>(new Date().getFullYear());
+    readonly applicationVersion = this.infoService.applicationVersion;
 
     readonly roles = toSignal(this.authService.roles$, {initialValue: []});
     readonly navigation = computed<ObINavigationLink[]>(
@@ -159,10 +160,6 @@ export class AppComponent implements OnInit {
 
     logout(): void {
         this.authService.logout();
-    }
-
-    applicationVersion(): string | undefined {
-        return this.infoService.applicationVersion();
     }
 
     // Oblique scroll to top fix for tables and tabs

@@ -7,7 +7,6 @@ import {inject, LOCALE_ID, provideAppInitializer, provideBrowserGlobalErrorListe
 import {DateAdapter, MAT_DATE_FORMATS} from '@angular/material/core';
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {bootstrapApplication} from '@angular/platform-browser';
-import {provideAnimations} from '@angular/platform-browser/animations';
 import {provideRouter} from '@angular/router';
 import {OB_BANNER, ObHttpApiInterceptor, ObHttpApiInterceptorConfig, provideObliqueConfiguration} from '@oblique/oblique';
 import {APG_DATE_FORMATS, ApgDateAdapter} from '@shared/DateAdapter';
@@ -90,7 +89,6 @@ bootstrapApplication(AppComponent, {
         {provide: DOCUMENT, useValue: document},
         {provide: MatPaginatorIntl, useClass: ObPaginatorFixService},
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
-        provideAnimations(),
         provideRouter(routes),
     ],
 }).catch(err => console.error(err));

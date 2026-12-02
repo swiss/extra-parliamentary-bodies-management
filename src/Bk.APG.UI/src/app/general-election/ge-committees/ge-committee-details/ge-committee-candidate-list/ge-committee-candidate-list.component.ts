@@ -172,7 +172,6 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
     protected readonly isDepartment = toSignal(this.authService.isDepartmentUser$, {initialValue: false});
     protected readonly isSecretariat = toSignal(this.authService.isSecretariatUser$, {initialValue: false});
     protected readonly isOffice = toSignal(this.authService.isOfficeUser$, {initialValue: false});
-    protected readonly isObserver = toSignal(this.authService.isObserver$, {initialValue: false});
 
     protected readonly isAllowed = computed(() => this.isAdmin() || this.isSecretariat() || this.isDepartment() || this.isOffice());
 

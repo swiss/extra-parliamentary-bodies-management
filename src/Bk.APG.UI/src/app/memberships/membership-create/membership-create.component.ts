@@ -32,6 +32,11 @@ export class MembershipCreateComponent {
     isForPerson = false;
 
     protected hasValidationErrors = computed(() => this.formComponent().validationResults().hasErrors);
+    // the form state is no signal: recompute on every form event (e.g. after a validation response)
+    protected readonly isSaveDisabled = computed(() => {
+        this.formComponent().formEvent();
+        return this.selectionMissing() || !this.form().valid || this.hasValidationErrors();
+    });
 
     constructor(
         private readonly router: Router,
@@ -63,12 +68,6 @@ export class MembershipCreateComponent {
             return this.personSelected()() === undefined;
         }
         return false;
-    }
-
-    isSaveDisabled(): boolean {
-        // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after a validation response).
-        this.formComponent().formEvent();
-        return this.selectionMissing() || !this.form().valid || this.hasValidationErrors();
     }
 
     save() {

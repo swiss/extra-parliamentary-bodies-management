@@ -37,6 +37,15 @@ export class MembershipEditComponent {
     readonly canDelete = computed(() => this.membershipToUpdate()?.canDelete ?? false);
 
     protected hasValidationErrors = computed(() => this.formComponent().validationResults().hasErrors);
+    // the form state is no signal: recompute on every form event (e.g. after a validation response)
+    protected readonly isResetDisabled = computed(() => {
+        this.formComponent().formEvent();
+        return !this.form().dirty;
+    });
+    protected readonly isSaveDisabled = computed(() => {
+        this.formComponent().formEvent();
+        return !this.form().valid || !this.form().dirty || this.hasValidationErrors();
+    });
 
     private unmodifiedMembership!: MembershipUpdate;
     private readonly deleteClick$ = new Subject<void>();
@@ -113,18 +122,6 @@ export class MembershipEditComponent {
             return this.personSelected()() === undefined;
         }
         return false;
-    }
-
-    isResetDisabled(): boolean {
-        // Track form events, so that this view re-renders when the form state changes asynchronously.
-        this.formComponent().formEvent();
-        return !this.form().dirty;
-    }
-
-    isSaveDisabled(): boolean {
-        // Track form events, so that this view re-renders when the form state changes asynchronously (e.g. after a validation response).
-        this.formComponent().formEvent();
-        return !this.form().valid || !this.form().dirty || this.hasValidationErrors();
     }
 
     save() {

@@ -4,7 +4,6 @@ import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {BehaviorSubject} from 'rxjs';
-import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionCommitteeDetailsComponent} from './ge-committee-details.component';
 
 describe('GeCommitteeDetailsComponent', () => {
@@ -13,11 +12,6 @@ describe('GeCommitteeDetailsComponent', () => {
     const mockRouter = {navigate: vi.fn()} as unknown as Router;
     let mockActivatedRoute: Partial<ActivatedRoute>;
     let queryParamsSubject: BehaviorSubject<Params>;
-
-    const isObserverSubject = new BehaviorSubject(false);
-    const authServiceMock = {
-        isObserver$: isObserverSubject.asObservable(),
-    };
 
     beforeEach(async () => {
         queryParamsSubject = new BehaviorSubject<Params>({tab: 'overview'});
@@ -31,7 +25,6 @@ describe('GeCommitteeDetailsComponent', () => {
             providers: [
                 {provide: Router, useValue: mockRouter},
                 {provide: ActivatedRoute, useValue: mockActivatedRoute},
-                {provide: AuthService, useValue: authServiceMock},
                 provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],

@@ -27,7 +27,6 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
     let isSecretariatSubject: Subject<boolean>;
     let isDepartmentSubject: Subject<boolean>;
     let isOfficeSubject: Subject<boolean>;
-    let isObserverSubject: Subject<boolean>;
     let generalElectionCommitteeDetailsServiceMock: {
         committeeDetails: ReturnType<typeof signal<GeneralElectionCommitteeDetails>>;
         reload$: Subject<void>;
@@ -93,7 +92,6 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         isSecretariatUser$: Subject<boolean>;
         isDepartmentUser$: Subject<boolean>;
         isOfficeUser$: Subject<boolean>;
-        isObserver$: Subject<boolean>;
     };
 
     const notificationServiceMock = {
@@ -120,14 +118,12 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         isSecretariatSubject = new Subject<boolean>();
         isDepartmentSubject = new Subject<boolean>();
         isOfficeSubject = new Subject<boolean>();
-        isObserverSubject = new Subject<boolean>();
 
         authServiceMock = {
             isAdmin$: isAdminSubject,
             isSecretariatUser$: isSecretariatSubject,
             isDepartmentUser$: isDepartmentSubject,
             isOfficeUser$: isOfficeSubject,
-            isObserver$: isObserverSubject,
         };
 
         generalElectionCommitteeDetailsServiceMock = {
@@ -289,7 +285,6 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             isAdminSubject.next(false);
             isSecretariatSubject.next(false);
             isDepartmentSubject.next(false);
-            isObserverSubject.next(false);
             isOfficeSubject.next(false);
             fixture.detectChanges();
         });
