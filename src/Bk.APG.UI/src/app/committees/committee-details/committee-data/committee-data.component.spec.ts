@@ -10,6 +10,7 @@ import {ObAlertModule, ObHttpApiInterceptorEvents, ObNotificationService} from '
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionService} from '../../../general-election/general-election.service';
 import {CommitteesService} from '../../committees.service';
@@ -42,8 +43,8 @@ describe('CommitteeDataComponent', () => {
         reloadEntityAuditLogSubject = new BehaviorSubject<void>(undefined);
 
         committeesServiceMock = {
-            getCommitteeForUpdate: jest.fn(() => of()),
-            updateCommittee: jest.fn(),
+            getCommitteeForUpdate: vi.fn(() => of()),
+            updateCommittee: vi.fn(),
             reload$: reloadSubject,
         };
         committeeDetailsServiceMock = {
@@ -56,25 +57,25 @@ describe('CommitteeDataComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
         httpApiInterceptorEventsMock = {
-            deactivateNotificationOnNextAPICalls: jest.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
         };
         entityAuditLogServiceMock = {
             reload$: reloadEntityAuditLogSubject,
         };
 
         matDialogMock = {
-            open: jest.fn(),
+            open: vi.fn(),
         };
 
         translateServiceMock = {
-            instant: jest.fn((key: string) => key),
+            instant: vi.fn((key: string) => key),
         };
 
         authServiceMock = {
@@ -82,7 +83,7 @@ describe('CommitteeDataComponent', () => {
         };
 
         mockGeneralElectionService = {
-            isGeneralElectionVisible: jest.fn(),
+            isGeneralElectionVisible: vi.fn(),
         } as any;
 
         await TestBed.configureTestingModule({
@@ -110,13 +111,13 @@ describe('CommitteeDataComponent', () => {
             pristine: true,
             events: eventsSubject.asObservable(),
             valid: true,
-            reset: jest.fn(),
-            markAsTouched: jest.fn(),
+            reset: vi.fn(),
+            markAsTouched: vi.fn(),
         });
         component.form = form;
         component.committeeUpdate = signal({} as unknown as CommitteeUpdate);
 
-        (committeesServiceMock.getCommitteeForUpdate as jest.Mock).mockReturnValue(of({id: '123', committeeNumber: 1337, isActive: true}));
+        (committeesServiceMock.getCommitteeForUpdate as Mock).mockReturnValue(of({id: '123', committeeNumber: 1337, isActive: true}));
         fixture.detectChanges();
         await fixture.whenStable();
     });
@@ -136,9 +137,9 @@ describe('CommitteeDataComponent', () => {
         });
 
         it('should call updateCommittee and handle success', async () => {
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-            const reloadEntityAuditLogNextSpy = jest.spyOn(reloadEntityAuditLogSubject, 'next');
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+            const reloadEntityAuditLogNextSpy = vi.spyOn(reloadEntityAuditLogSubject, 'next');
             const committeeBeforeSave = {id: '123', committeeNumber: 1337, isActive: true} as CommitteeUpdate;
 
             component.committeeUpdate.set(committeeBeforeSave);
@@ -159,7 +160,7 @@ describe('CommitteeDataComponent', () => {
         });
 
         it('should handle updateCommittee error', () => {
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(throwError(() => new Error('Update failed')));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(throwError(() => new Error('Update failed')));
 
             component.save();
 
@@ -193,13 +194,13 @@ describe('CommitteeDataComponent', () => {
 
         beforeEach(() => {
             dialogRefMock = {
-                afterClosed: jest.fn().mockReturnValue(of(true)),
+                afterClosed: vi.fn().mockReturnValue(of(true)),
             };
 
             formComponentMock = {
-                buildCommitteeModification: jest.fn(() => component.committeeUpdate()),
-                hasEndDateSet: jest.fn(() => false),
-                markEndDateAsSaved: jest.fn(),
+                buildCommitteeModification: vi.fn(() => component.committeeUpdate()),
+                hasEndDateSet: vi.fn(() => false),
+                markEndDateAsSaved: vi.fn(),
             };
 
             // Override the viewChild to return our mock
@@ -208,7 +209,7 @@ describe('CommitteeDataComponent', () => {
                 writable: true,
             });
 
-            (matDialogMock.open as jest.Mock).mockReturnValue(dialogRefMock);
+            (matDialogMock.open as Mock).mockReturnValue(dialogRefMock);
         });
 
         it('should not show dialog when admin user', async () => {
@@ -220,7 +221,7 @@ describe('CommitteeDataComponent', () => {
             component.committeeUpdate.set(committeeUpdate);
             component['unmodifiedCommittee'] = {id: '123'} as CommitteeUpdate;
 
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
 
             component.save();
 
@@ -237,7 +238,7 @@ describe('CommitteeDataComponent', () => {
             component.committeeUpdate.set(committeeUpdate);
             component['unmodifiedCommittee'] = {id: '123', endDate} as CommitteeUpdate;
 
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
 
             component.save();
 
@@ -256,7 +257,7 @@ describe('CommitteeDataComponent', () => {
             component.committeeUpdate.set(committeeUpdate);
             component['unmodifiedCommittee'] = {id: '123'} as CommitteeUpdate;
 
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
 
             component.save();
 
@@ -280,7 +281,7 @@ describe('CommitteeDataComponent', () => {
             component.committeeUpdate.set(committeeUpdate);
             component['unmodifiedCommittee'] = {id: '123'} as CommitteeUpdate;
 
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
 
             component.save();
 
@@ -291,7 +292,7 @@ describe('CommitteeDataComponent', () => {
 
         it('should not call performSave when dialog is cancelled', async () => {
             (authServiceMock.isAdmin$ as BehaviorSubject<boolean>).next(false);
-            (dialogRefMock.afterClosed as jest.Mock).mockReturnValue(of(false));
+            (dialogRefMock.afterClosed as Mock).mockReturnValue(of(false));
 
             const committeeUpdate = {
                 id: '123',
@@ -300,7 +301,7 @@ describe('CommitteeDataComponent', () => {
             component.committeeUpdate.set(committeeUpdate);
             component['unmodifiedCommittee'] = {id: '123'} as CommitteeUpdate;
 
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
 
             component.save();
 
@@ -318,7 +319,7 @@ describe('CommitteeDataComponent', () => {
             component.committeeUpdate.set(committeeUpdate);
             component['unmodifiedCommittee'] = {id: '123'} as CommitteeUpdate;
 
-            (committeesServiceMock.updateCommittee as jest.Mock).mockReturnValue(of({}));
+            (committeesServiceMock.updateCommittee as Mock).mockReturnValue(of({}));
 
             component.save();
 

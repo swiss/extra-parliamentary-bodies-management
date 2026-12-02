@@ -2,19 +2,20 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {TranslateService} from '@ngx-translate/core';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {MasterDataService} from './master-data.service';
 
 describe('MasterDataService', () => {
     let service: MasterDataService;
 
     const httpClientMock = {
-        get: jest.fn(() => of([])),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of([])),
+    } as unknown as Mocked<HttpClient>;
 
     const translateServiceMock = {
         onLangChange: of({lang: 'en'}),
-        getCurrentLang: jest.fn(() => 'en'),
-    } as unknown as jest.Mocked<TranslateService>;
+        getCurrentLang: vi.fn(() => 'en'),
+    } as unknown as Mocked<TranslateService>;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -27,7 +28,7 @@ describe('MasterDataService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
@@ -36,7 +37,7 @@ describe('MasterDataService', () => {
 
     it('should get masterdata on language change', () => {
         expect.assertions(1);
-        const httpGetSpy = jest.spyOn(httpClientMock, 'get');
+        const httpGetSpy = vi.spyOn(httpClientMock, 'get');
 
         translateServiceMock.onLangChange.subscribe(() => {
             expect(httpGetSpy).toHaveBeenCalledWith('/api/master-data');

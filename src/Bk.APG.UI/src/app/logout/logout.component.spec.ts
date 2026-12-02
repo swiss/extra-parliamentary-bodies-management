@@ -13,7 +13,7 @@ describe('LogoutComponent', () => {
     let fixture: ComponentFixture<LogoutComponent>;
 
     const authServiceMock = {
-        login: jest.fn(),
+        login: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -37,7 +37,7 @@ describe('LogoutComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

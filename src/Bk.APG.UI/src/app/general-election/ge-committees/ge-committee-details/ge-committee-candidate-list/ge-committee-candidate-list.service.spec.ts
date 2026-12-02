@@ -2,24 +2,25 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {CandidateListForward} from '@api/CandidateListForward';
 import {MembershipCandidateCreate} from '@api/MembershipCandidateCreate';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {GeneralElectionCommitteeCandidateListService} from './ge-committee-candidate-list.service';
 
 describe('GeneralElectionCommitteeCandidateListService', () => {
     let service: GeneralElectionCommitteeCandidateListService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-        put: jest.fn(() => of()),
-        patch: jest.fn(() => of()),
-        post: jest.fn(() => of()),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+        put: vi.fn(() => of()),
+        patch: vi.fn(() => of()),
+        post: vi.fn(() => of()),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new GeneralElectionCommitteeCandidateListService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

@@ -6,6 +6,7 @@ import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/c
 import {ObAlertModule} from '@oblique/oblique';
 import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
+import {Mock} from 'vitest';
 import {PersonsService} from '../../persons.service';
 import {PersonOverviewBasicDataComponent} from '../../shared/person-overview-basic-data/person-overview-basic-data.component';
 import {PersonDetailsService} from '../person-details.service';
@@ -39,13 +40,13 @@ describe('PersonDetailsOverviewComponent', () => {
 
         onLangChangeSubject = new Subject<LangChangeEvent>();
         const translateServiceMock = {
-            get: jest.fn(),
-            getCurrentLang: jest.fn(() => 'de'),
+            get: vi.fn(),
+            getCurrentLang: vi.fn(() => 'de'),
             onLangChange: onLangChangeSubject.asObservable(),
         };
 
         personsServiceMock = {
-            getPersonDetails: jest.fn().mockReturnValue(of({id: '123', name: 'John Doe'})),
+            getPersonDetails: vi.fn().mockReturnValue(of({id: '123', name: 'John Doe'})),
             reload$: reloadSubject,
         };
 
@@ -76,7 +77,7 @@ describe('PersonDetailsOverviewComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create the component', () => {
@@ -92,7 +93,7 @@ describe('PersonDetailsOverviewComponent', () => {
     });
 
     it('should update personDetails when reload is triggered', () => {
-        (personsServiceMock.getPersonDetails as jest.Mock).mockReturnValueOnce(of({id: '123', surname: 'Jane Doe'} as PersonDetails));
+        (personsServiceMock.getPersonDetails as Mock).mockReturnValueOnce(of({id: '123', surname: 'Jane Doe'} as PersonDetails));
 
         reloadSubject.next();
         fixture.detectChanges();
@@ -101,9 +102,9 @@ describe('PersonDetailsOverviewComponent', () => {
     });
 
     it('should update personId when route param changes', () => {
-        routeMock.snapshot!.paramMap.get = jest.fn().mockReturnValue('456');
+        routeMock.snapshot!.paramMap.get = vi.fn().mockReturnValue('456');
         paramMapSubject.next({
-            get: jest.fn().mockReturnValue('456'),
+            get: vi.fn().mockReturnValue('456'),
         } as unknown as ParamMap);
 
         expect(component.personId).toBe('456');

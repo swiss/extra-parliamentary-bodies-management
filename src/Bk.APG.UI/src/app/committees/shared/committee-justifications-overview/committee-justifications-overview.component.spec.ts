@@ -8,7 +8,7 @@ describe('CommitteeJustificationsOverviewComponent', () => {
     let fixture: ComponentFixture<CommitteeJustificationsOverviewComponent>;
 
     const translateServiceMock = {
-        instant: jest.fn(),
+        instant: vi.fn(),
     };
 
     beforeEach(async () => {

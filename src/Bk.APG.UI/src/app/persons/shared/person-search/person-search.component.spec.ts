@@ -8,6 +8,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {PersonsService} from '../../../persons/persons.service';
 import {PersonSearchComponent} from './person-search.component';
 
@@ -16,12 +17,12 @@ describe('PersonSearchComponent', () => {
     let fixture: ComponentFixture<PersonSearchComponent>;
 
     const notificationServiceMock: Partial<ObNotificationService> = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const personsServiceMock: Partial<PersonsService> = {
-        getPersonsByName: jest.fn(() => of()),
+        getPersonsByName: vi.fn(() => of()),
     };
 
     beforeEach(async () => {
@@ -48,8 +49,8 @@ describe('PersonSearchComponent', () => {
     });
 
     afterEach(() => {
-        jest.useRealTimers();
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -61,7 +62,7 @@ describe('PersonSearchComponent', () => {
         const selectedEvent: MatAutocompleteSelectedEvent = {
             option: {value: newValue},
         } as MatAutocompleteSelectedEvent;
-        const spy = jest.spyOn(component.updateValidity, 'emit');
+        const spy = vi.spyOn(component.updateValidity, 'emit');
         component.setPersonName(selectedEvent);
 
         expect(component.personSearchForm.controls.name.value).toBe('Jim Clark (1936)');
@@ -75,19 +76,19 @@ describe('PersonSearchComponent', () => {
     });
 
     it('should call service', () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         component.personSearchForm.controls.name.setValue('test');
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
 
         expect(personsServiceMock.getPersonsByName).toHaveBeenCalledWith('test');
     });
 
     it('should handle error at search', () => {
-        jest.useFakeTimers();
-        (personsServiceMock.getPersonsByName as jest.Mock).mockReturnValue(throwError(() => new Error('Search failed')));
+        vi.useFakeTimers();
+        (personsServiceMock.getPersonsByName as Mock).mockReturnValue(throwError(() => new Error('Search failed')));
 
         component.personSearchForm.controls.name.setValue('test2');
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
 
         expect(notificationServiceMock.error).toHaveBeenCalledWith('memberships.search.person.error');
     });

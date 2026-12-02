@@ -6,6 +6,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockPipe, ngMocks} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {PersonsService} from '../persons.service';
 import {PersonDataFormComponent} from '../shared/person-data-form/person-data-form.component';
 import {PersonCreateComponent} from './person-create.component';
@@ -21,17 +22,17 @@ describe('PersonCreateComponent', () => {
     beforeEach(async () => {
         reloadSubject = new Subject<void>();
         personsServiceMock = {
-            getPersonForCreate: jest.fn(() => of()),
-            createPerson: jest.fn(),
+            getPersonForCreate: vi.fn(() => of()),
+            createPerson: vi.fn(),
             reload$: reloadSubject,
         };
 
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
         // The mocked form component has no class field initializers, so provide the signals the template reads.
         ngMocks.defaultMock(PersonDataFormComponent, () => ({
@@ -56,7 +57,7 @@ describe('PersonCreateComponent', () => {
         });
         component.personToCreate.set({} as unknown as PersonCreate);
 
-        (personsServiceMock.getPersonForCreate as jest.Mock).mockReturnValue(of({name: 'John Doe'}));
+        (personsServiceMock.getPersonForCreate as Mock).mockReturnValue(of({name: 'John Doe'}));
         fixture.detectChanges();
         await fixture.whenStable();
     });
@@ -69,8 +70,8 @@ describe('PersonCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: false,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
         component.save();
         expect(component.form().markAsTouched).toHaveBeenCalled();
@@ -81,12 +82,12 @@ describe('PersonCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
-        (personsServiceMock.createPerson as jest.Mock).mockReturnValue(of({id: '1'}));
+        (personsServiceMock.createPerson as Mock).mockReturnValue(of({id: '1'}));
 
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
         component.save();
 
         expect(personsServiceMock.createPerson).toHaveBeenCalled();
@@ -100,9 +101,9 @@ describe('PersonCreateComponent', () => {
         // @ts-ignore
         component.form = () => ({
             valid: true,
-            reset: jest.fn(),
+            reset: vi.fn(),
         });
-        (personsServiceMock.createPerson as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+        (personsServiceMock.createPerson as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
 
         component.save();
 

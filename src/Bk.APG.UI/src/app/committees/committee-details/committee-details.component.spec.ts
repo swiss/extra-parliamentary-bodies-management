@@ -9,12 +9,12 @@ import {CommitteeDetailsComponent} from './committee-details.component';
 describe('CommitteeDetailsComponent', () => {
     let component: CommitteeDetailsComponent;
     let fixture: ComponentFixture<CommitteeDetailsComponent>;
-    const mockRouter = {navigate: jest.fn()} as unknown as Router;
+    const mockRouter = {navigate: vi.fn()} as unknown as Router;
     let mockActivatedRoute: Partial<ActivatedRoute>;
     let queryParamsSubject: BehaviorSubject<Params>;
 
     const notificationServiceMock = {
-        warning: jest.fn(),
+        warning: vi.fn(),
     };
 
     const isObserverSubject = new BehaviorSubject(false);
@@ -47,7 +47,7 @@ describe('CommitteeDetailsComponent', () => {
         fixture.detectChanges();
     });
 
-    afterEach(() => jest.clearAllMocks());
+    afterEach(() => vi.clearAllMocks());
 
     it('should create the component', () => {
         expect(component).toBeTruthy();

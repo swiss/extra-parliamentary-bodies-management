@@ -20,18 +20,18 @@ describe('InterestsEditFormDetailComponent', () => {
     let fixture: ComponentFixture<InterestsEditFormDetailComponent>;
 
     const personInterestsServiceMock = {
-        getUidOrganizations: jest.fn(),
+        getUidOrganizations: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const masterDataServiceMock = {
-        interestCommittees: jest.fn(),
-        interestFunctions: jest.fn(),
-        interestLegalForms: jest.fn(),
-        legalForms: jest.fn(),
+        interestCommittees: vi.fn(),
+        interestFunctions: vi.fn(),
+        interestLegalForms: vi.fn(),
+        legalForms: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     beforeEach(async () => {
@@ -74,23 +74,23 @@ describe('InterestsEditFormDetailComponent', () => {
     });
 
     afterEach(() => {
-        jest.useRealTimers();
+        vi.useRealTimers();
     });
 
     describe('ngOnInit', () => {
         it('should not call getUidOrganizations if input text is shorter than min length', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             personInterestsServiceMock.getUidOrganizations.mockClear();
 
             component.formGroup.controls.text.setValue('ab');
             fixture.detectChanges();
-            jest.advanceTimersByTime(500);
+            vi.advanceTimersByTime(500);
 
             expect(personInterestsServiceMock.getUidOrganizations).not.toHaveBeenCalled();
         });
 
         it('should call getUidOrganizations and set cleanOrganizations if input text meets min length', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const dummyResponse = [
                 {
                     organizationName: 'Org1',
@@ -105,7 +105,7 @@ describe('InterestsEditFormDetailComponent', () => {
 
             fixture.detectChanges();
             component.formGroup.controls.interestText.setValue('Org');
-            jest.advanceTimersByTime(500);
+            vi.advanceTimersByTime(500);
 
             expect(personInterestsServiceMock.getUidOrganizations).toHaveBeenCalledWith('Org');
             expect(component.cleanOrganizations()).toEqual([
@@ -137,7 +137,7 @@ describe('InterestsEditFormDetailComponent', () => {
 
     describe('remove', () => {
         it('should emit when remove is called', () => {
-            jest.spyOn(component.interestRemoved, 'emit');
+            vi.spyOn(component.interestRemoved, 'emit');
             component.remove();
             expect(component.interestRemoved.emit).toHaveBeenCalledTimes(1);
         });

@@ -25,15 +25,15 @@ describe('MembershipCandidateDataFormComponent', () => {
     } as unknown as Partial<MasterDataService>;
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const personsServiceMock = {
-        getPersonDetails: jest.fn(),
+        getPersonDetails: vi.fn(),
     };
 
     const membershipCandidateServiceMock = {
-        calculateMembershipCandidateTerm: jest.fn(),
+        calculateMembershipCandidateTerm: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -69,7 +69,7 @@ describe('MembershipCandidateDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it.each([
@@ -159,7 +159,7 @@ describe('MembershipCandidateDataFormComponent', () => {
 
     describe('term of office recalculation', () => {
         beforeEach(() => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             component.membershipCandidateModification.set({
                 id: '1',
                 beginDate: new Date(2018, 1, 1),
@@ -171,7 +171,7 @@ describe('MembershipCandidateDataFormComponent', () => {
         });
 
         afterEach(() => {
-            jest.useRealTimers();
+            vi.useRealTimers();
         });
 
         it('should call calculateMembershipCandidateTerm and update term values when endDate changes', () => {
@@ -181,7 +181,7 @@ describe('MembershipCandidateDataFormComponent', () => {
             const newEndDate = new Date(2033, 1, 1);
             component.membershipCandidateForm.controls.beginDate.setValue(new Date(2020, 1, 1));
             component.membershipCandidateForm.controls.endDate.setValue(newEndDate);
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
 
             expect(membershipCandidateServiceMock.calculateMembershipCandidateTerm).toHaveBeenCalledWith('1', new Date(2020, 1, 1), newEndDate);
             expect(component.membershipCandidateModification()?.currentTermOfOffice).toEqual(4);
@@ -194,14 +194,14 @@ describe('MembershipCandidateDataFormComponent', () => {
 
             const newEndDate = new Date(2033, 1, 1);
             component.membershipCandidateForm.controls.endDate.setValue(newEndDate);
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
 
             expect(component.membershipCandidateForm.controls.endDate.value).toEqual(newEndDate);
         });
 
         it('should not call calculateMembershipCandidateTerm when the form is invalid', () => {
             component.membershipCandidateForm.controls.endDate.setValue(undefined);
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
 
             expect(membershipCandidateServiceMock.calculateMembershipCandidateTerm).not.toHaveBeenCalled();
         });
@@ -214,7 +214,7 @@ describe('MembershipCandidateDataFormComponent', () => {
             fixture.detectChanges();
 
             component.membershipCandidateForm.controls.endDate.setValue(new Date(2033, 1, 1));
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
 
             expect(membershipCandidateServiceMock.calculateMembershipCandidateTerm).not.toHaveBeenCalled();
         });
@@ -233,7 +233,7 @@ describe('MembershipCandidateDataFormComponent', () => {
             fixture.detectChanges();
 
             component.membershipCandidateForm.controls.endDate.setValue(new Date(2033, 1, 1));
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
 
             expect(membershipCandidateServiceMock.calculateMembershipCandidateTerm).toHaveBeenCalled();
         });

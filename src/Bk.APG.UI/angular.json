@@ -100,19 +100,11 @@
           }
         },
         "test": {
-          "builder": "@angular-builders/jest:run",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "config": "tests/jest.config.js",
             "tsConfig": "tsconfig.spec.json",
-            "cache": false,
-            "watch": false,
-            "zoneless": true
-          },
-          "configurations": {
-            "production": {
-              "watch": false,
-              "verbose": false
-            }
+            "setupFiles": ["tests/global-mocks.ts"],
+            "watch": false
           }
         },
         "lint": {

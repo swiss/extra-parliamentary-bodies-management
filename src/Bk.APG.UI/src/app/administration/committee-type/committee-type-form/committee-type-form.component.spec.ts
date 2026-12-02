@@ -16,11 +16,11 @@ describe('CommitteeTypeFormComponent', () => {
     let fixture: ComponentFixture<CommitteeTypeFormComponent>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     beforeEach(async () => {

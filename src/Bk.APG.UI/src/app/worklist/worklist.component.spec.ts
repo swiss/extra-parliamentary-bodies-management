@@ -48,18 +48,18 @@ describe('WorklistComponent', () => {
         const langChangeSubject = new Subject<LangChangeEvent>();
 
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: langChangeSubject,
-            get: jest.fn(),
+            get: vi.fn(),
         };
 
         const worklistServiceMock = {
-            getWorklistTasks: jest.fn().mockReturnValue(of(mockPagedResult)),
+            getWorklistTasks: vi.fn().mockReturnValue(of(mockPagedResult)),
         } as Partial<WorklistService>;
 
         const routerMock = {
-            navigate: jest.fn(),
-            navigateByUrl: jest.fn(),
+            navigate: vi.fn(),
+            navigateByUrl: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -82,7 +82,7 @@ describe('WorklistComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
