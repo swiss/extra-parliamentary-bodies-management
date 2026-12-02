@@ -13,7 +13,7 @@ describe('MembershipCandidateEditComponent', () => {
     let fixture: ComponentFixture<MembershipCandidateEditComponent>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const activatedRouteMock = {
@@ -22,21 +22,21 @@ describe('MembershipCandidateEditComponent', () => {
     };
 
     const membershipCandidateServiceMock = {
-        getMembershipCandidateForUpdate: jest.fn(),
-        updateMembershipCandidate: jest.fn(),
+        getMembershipCandidateForUpdate: vi.fn(),
+        updateMembershipCandidate: vi.fn(),
     };
 
     const generalElectionCommitteeDetailsServiceMock = {
-        generalElectionCommitteeDetails: jest.fn(),
+        generalElectionCommitteeDetails: vi.fn(),
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const httpApiInterceptorEventsMock = {
-        deactivateNotificationOnNextAPICalls: jest.fn(),
+        deactivateNotificationOnNextAPICalls: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -65,7 +65,7 @@ describe('MembershipCandidateEditComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should navigate back to members tab when candidate list is completed', () => {

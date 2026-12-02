@@ -1,5 +1,5 @@
 import {DatePipe} from '@angular/common';
-import {Component, signal} from '@angular/core';
+import {Component, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MatSort, MatSortHeader, Sort} from '@angular/material/sort';
@@ -44,6 +44,7 @@ export type CommitteesColumns =
     templateUrl: './ge-committees.component.html',
     styleUrl: './ge-committees.component.scss',
     providers: [GeneralElectionCommitteesService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         GeneralElectionCommitteesFilterComponent,
         MatTable,

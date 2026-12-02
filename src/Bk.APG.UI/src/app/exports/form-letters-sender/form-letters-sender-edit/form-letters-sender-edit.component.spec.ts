@@ -6,6 +6,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {FormLettersSenderService} from '../form-letters-sender.service';
 import {FormLettersSenderDataFormComponent} from '../shared/form-letters-sender-data-form/form-letters-sender-data-form.component';
 import {FormLettersSenderEditComponent} from './form-letters-sender-edit.component';
@@ -19,8 +20,8 @@ describe('FormLettersSenderEditComponent', () => {
     let interceptorEventsMock: Partial<ObHttpApiInterceptorEvents>;
     let activatedRouteMock: Partial<ActivatedRoute>;
     let reloadSubject: BehaviorSubject<void>;
-    let markAsTouchedSpy: jest.Mock;
-    let markAsPristineSpy: jest.Mock;
+    let markAsTouchedSpy: Mock;
+    let markAsPristineSpy: Mock;
 
     let mockFormComponentData: any;
 
@@ -49,8 +50,8 @@ describe('FormLettersSenderEditComponent', () => {
 
     beforeEach(async () => {
         reloadSubject = new BehaviorSubject<void>(undefined);
-        markAsTouchedSpy = jest.fn();
-        markAsPristineSpy = jest.fn();
+        markAsTouchedSpy = vi.fn();
+        markAsPristineSpy = vi.fn();
 
         mockFormComponentData = {
             senderForm: {
@@ -83,22 +84,22 @@ describe('FormLettersSenderEditComponent', () => {
         };
 
         formLettersSenderServiceMock = {
-            updateFormLettersSender: jest.fn().mockReturnValue(of(mockSenderUpdate)),
-            getFormLettersSenderForUpdate: jest.fn().mockReturnValue(of(mockSenderUpdate)),
+            updateFormLettersSender: vi.fn().mockReturnValue(of(mockSenderUpdate)),
+            getFormLettersSenderForUpdate: vi.fn().mockReturnValue(of(mockSenderUpdate)),
             reload$: reloadSubject,
         };
 
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         interceptorEventsMock = {
-            deactivateNotificationOnNextAPICalls: jest.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
         };
 
         // @ts-ignore - ActivatedRoute mock only needs snapshot.params for this test
@@ -116,7 +117,7 @@ describe('FormLettersSenderEditComponent', () => {
                 {provide: ObNotificationService, useValue: notificationServiceMock},
                 {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
                 {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: TranslateService, useValue: {instant: jest.fn((key: string) => key)}},
+                {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
             ],
         }).compileComponents();
 
@@ -147,7 +148,7 @@ describe('FormLettersSenderEditComponent', () => {
     });
 
     it('save should mark form as touched if invalid', () => {
-        const invalidMarkAsTouchedSpy = jest.fn();
+        const invalidMarkAsTouchedSpy = vi.fn();
         mockFormComponentData.senderForm.valid = false;
         mockFormComponentData.senderForm.markAsTouched = invalidMarkAsTouchedSpy;
 
@@ -161,7 +162,7 @@ describe('FormLettersSenderEditComponent', () => {
         mockFormComponentData.senderForm.valid = true;
         mockFormComponentData.senderForm.markAsTouched = markAsTouchedSpy;
 
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
 
         component.save();
 
@@ -175,7 +176,7 @@ describe('FormLettersSenderEditComponent', () => {
     it('save should handle updateFormLettersSender error', async () => {
         mockFormComponentData.senderForm.valid = true;
 
-        (formLettersSenderServiceMock.updateFormLettersSender as jest.Mock).mockReturnValue(throwError(() => new Error('Update failed')));
+        (formLettersSenderServiceMock.updateFormLettersSender as Mock).mockReturnValue(throwError(() => new Error('Update failed')));
 
         component.save();
 
@@ -213,7 +214,7 @@ describe('FormLettersSenderEditComponent', () => {
 
         component.save();
 
-        const callArgs = (formLettersSenderServiceMock.updateFormLettersSender as jest.Mock).mock.calls[0][0];
+        const callArgs = (formLettersSenderServiceMock.updateFormLettersSender as Mock).mock.calls[0][0];
         expect(callArgs.id).toBe('123');
         expect(callArgs.signature).toBe(mockSignature);
         expect(callArgs.signatureFileName).toBe('signature.png');

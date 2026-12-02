@@ -1,7 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslatePipe} from '@ngx-translate/core';
-import {ObIconModule} from '@oblique/oblique';
-import {MockModule, MockPipe} from 'ng-mocks';
+import {MockPipe} from 'ng-mocks';
 import {UnsavedChangesIconComponent} from './unsaved-changes-icon.component';
 
 describe('UnsavedChangesIconComponent', () => {
@@ -10,7 +9,7 @@ describe('UnsavedChangesIconComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), UnsavedChangesIconComponent, MockModule(ObIconModule)],
+            imports: [MockPipe(TranslatePipe), UnsavedChangesIconComponent],
         }).compileComponents();
 
         fixture = TestBed.createComponent(UnsavedChangesIconComponent);

@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {PersonDetails} from '@api/PersonDetails';
 import {TranslatePipe} from '@ngx-translate/core';
 
@@ -6,6 +6,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-person-overview-basic-data',
     templateUrl: './person-overview-basic-data.component.html',
     styleUrl: './person-overview-basic-data.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [TranslatePipe],
 })
 export class PersonOverviewBasicDataComponent {

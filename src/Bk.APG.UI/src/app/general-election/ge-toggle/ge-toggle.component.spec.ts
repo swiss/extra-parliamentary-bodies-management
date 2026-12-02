@@ -1,18 +1,19 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonToggleChange} from '@angular/material/button-toggle';
+import {Mocked} from 'vitest';
 import {GeneralElectionService} from '../general-election.service';
 import {GeneralElectionToggleComponent} from './ge-toggle.component';
 
 describe('GeneralElectionToggleComponent', () => {
     let component: GeneralElectionToggleComponent;
     let fixture: ComponentFixture<GeneralElectionToggleComponent>;
-    let mockGeneralElectionService: jest.Mocked<GeneralElectionService>;
+    let mockGeneralElectionService: Mocked<GeneralElectionService>;
 
     beforeEach(async () => {
         mockGeneralElectionService = {
-            toggleGeneralElection: jest.fn(),
-            isGeneralElectionVisible: jest.fn(),
-            isGeneralElectionEnabled: jest.fn(),
+            toggleGeneralElection: vi.fn(),
+            isGeneralElectionVisible: vi.fn(),
+            isGeneralElectionEnabled: vi.fn(),
         } as any;
 
         await TestBed.configureTestingModule({

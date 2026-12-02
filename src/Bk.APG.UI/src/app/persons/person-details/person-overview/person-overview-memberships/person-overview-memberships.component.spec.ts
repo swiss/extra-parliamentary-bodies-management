@@ -2,8 +2,8 @@ import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatTableModule} from '@angular/material/table';
 import {MembershipDetails} from '@api/MembershipDetails';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockModule} from 'ng-mocks';
+import {TranslatePipe} from '@ngx-translate/core';
+import {MockModule, MockPipe} from 'ng-mocks';
 import {PersonOverviewMembershipsComponent} from './person-overview-memberships.component';
 
 describe('PersonsMembershipComponent', () => {
@@ -12,7 +12,7 @@ describe('PersonsMembershipComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [PersonOverviewMembershipsComponent, MockModule(TranslateModule), MockModule(MatTableModule), PersonOverviewMembershipsComponent],
+            imports: [PersonOverviewMembershipsComponent, MockPipe(TranslatePipe), MockModule(MatTableModule), PersonOverviewMembershipsComponent],
             providers: [],
         }).compileComponents();
 

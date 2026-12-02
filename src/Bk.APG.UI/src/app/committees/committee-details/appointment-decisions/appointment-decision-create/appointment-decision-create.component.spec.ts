@@ -3,12 +3,13 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormArray, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {CommitteesService} from '../../../../committees/committees.service';
 import {ConfigsService} from '../../../../configs.service';
 import {AppointmentDecisionService} from '../appointment-decision.service';
@@ -21,13 +22,13 @@ describe('AppointmentDecisionCreateComponent', () => {
     const reloadSubject: BehaviorSubject<void> = new BehaviorSubject<void>(undefined);
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
-    const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+    const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
 
     const appointmentDecisionServiceMock: Partial<AppointmentDecisionService> = {
-        getAppointmentDecisionForCreate: jest.fn().mockReturnValue(of({})),
-        createAppointmentDecision: jest.fn().mockReturnValue(of({})),
+        getAppointmentDecisionForCreate: vi.fn().mockReturnValue(of({})),
+        createAppointmentDecision: vi.fn().mockReturnValue(of({})),
     };
 
     const activatedRouteMock = {
@@ -59,13 +60,13 @@ describe('AppointmentDecisionCreateComponent', () => {
     };
 
     const committeesServiceMock: Partial<CommitteesService> = {
-        createCommittee: jest.fn(),
+        createCommittee: vi.fn(),
         reload$: reloadSubject,
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn().mockReturnValue(of()),
+        success: vi.fn(),
+        error: vi.fn().mockReturnValue(of()),
     };
 
     beforeEach(async () => {
@@ -74,7 +75,6 @@ describe('AppointmentDecisionCreateComponent', () => {
                 MockModule(ReactiveFormsModule),
                 MockModule(MatFormFieldModule),
                 MockPipe(TranslatePipe),
-                MockModule(TranslateModule),
                 MockComponents(AppointmentDecisionDataFormComponent, HelpTooltipComponent),
                 AppointmentDecisionCreateComponent,
             ],
@@ -112,7 +112,7 @@ describe('AppointmentDecisionCreateComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -125,12 +125,12 @@ describe('AppointmentDecisionCreateComponent', () => {
     });
 
     it('should save appointment decision and handle success', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -142,13 +142,13 @@ describe('AppointmentDecisionCreateComponent', () => {
     });
 
     it('should handle error at save and show message', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-        (appointmentDecisionServiceMock.createAppointmentDecision as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+        (appointmentDecisionServiceMock.createAppointmentDecision as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();

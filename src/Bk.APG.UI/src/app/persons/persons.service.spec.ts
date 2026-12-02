@@ -3,24 +3,25 @@ import {PagingParameters} from '@api/PagingParameters';
 import {PersonFilterParameters} from '@api/PersonFilterParameters';
 import {SortParameter} from '@api/SortParameter';
 import {firstValueFrom, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {PersonsService} from './persons.service';
 
 describe('PersonsService', () => {
     let service: PersonsService;
 
     const httpClientMock = {
-        get: jest.fn(() => of(undefined)),
-        post: jest.fn(() => of(undefined)),
-        put: jest.fn(() => of(undefined)),
-        delete: jest.fn(() => of(undefined)),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of(undefined)),
+        post: vi.fn(() => of(undefined)),
+        put: vi.fn(() => of(undefined)),
+        delete: vi.fn(() => of(undefined)),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new PersonsService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

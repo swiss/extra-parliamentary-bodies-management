@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
@@ -9,7 +9,6 @@ import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDeta
 import {MembershipCandidateDetail} from '@api/MembershipCandidateDetail';
 import {PersonDetails} from '@api/PersonDetails';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
-import * as fileUtil from '@shared/file-util';
 import {DOCUMENT} from '@shared/injection.tokens';
 import {MasterDataService} from '@shared/master-data.service';
 import {MockModule} from 'ng-mocks';
@@ -28,7 +27,6 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
     let isSecretariatSubject: Subject<boolean>;
     let isDepartmentSubject: Subject<boolean>;
     let isOfficeSubject: Subject<boolean>;
-    let isObserverSubject: Subject<boolean>;
     let generalElectionCommitteeDetailsServiceMock: {
         committeeDetails: ReturnType<typeof signal<GeneralElectionCommitteeDetails>>;
         reload$: Subject<void>;
@@ -78,15 +76,15 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
     ];
 
     const membershipCandidateListServiceMock = {
-        getMembershipCandidates: jest.fn().mockReturnValue(of(mockMembershipCandidates)),
-        partialUpdateMembershipCandidate: jest.fn().mockReturnValue(of(undefined)),
-        deleteMembershipCandidate: jest.fn().mockReturnValue(of(undefined)),
-        generateExport: jest.fn().mockReturnValue(of(new Blob())),
+        getMembershipCandidates: vi.fn().mockReturnValue(of(mockMembershipCandidates)),
+        partialUpdateMembershipCandidate: vi.fn().mockReturnValue(of(undefined)),
+        deleteMembershipCandidate: vi.fn().mockReturnValue(of(undefined)),
+        generateExport: vi.fn().mockReturnValue(of(new Blob())),
     } as any;
 
     const httpApiInterceptorEventsMock = {
-        deactivateNotificationOnNextAPICalls: jest.fn(),
-        deactivateSpinnerOnNextAPICalls: jest.fn(),
+        deactivateNotificationOnNextAPICalls: vi.fn(),
+        deactivateSpinnerOnNextAPICalls: vi.fn(),
     };
 
     let authServiceMock: {
@@ -94,17 +92,16 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         isSecretariatUser$: Subject<boolean>;
         isDepartmentUser$: Subject<boolean>;
         isOfficeUser$: Subject<boolean>;
-        isObserver$: Subject<boolean>;
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        info: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        info: vi.fn(),
+        error: vi.fn(),
     };
 
     const masterDataServiceMock = {
-        functions: jest.fn().mockReturnValue([
+        functions: vi.fn().mockReturnValue([
             {id: 'func-1', text: 'President'},
             {id: 'func-2', text: 'Secretary'},
         ]),
@@ -121,14 +118,12 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         isSecretariatSubject = new Subject<boolean>();
         isDepartmentSubject = new Subject<boolean>();
         isOfficeSubject = new Subject<boolean>();
-        isObserverSubject = new Subject<boolean>();
 
         authServiceMock = {
             isAdmin$: isAdminSubject,
             isSecretariatUser$: isSecretariatSubject,
             isDepartmentUser$: isDepartmentSubject,
             isOfficeUser$: isOfficeSubject,
-            isObserver$: isObserverSubject,
         };
 
         generalElectionCommitteeDetailsServiceMock = {
@@ -137,7 +132,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         };
 
         const generalElectionCommitteeServiceMock = {
-            updateGeneralElectionCommitteeVacancies: jest.fn(),
+            updateGeneralElectionCommitteeVacancies: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -154,7 +149,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                 {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
                 {provide: WINDOW, useValue: window},
                 {provide: DOCUMENT, useValue: document},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         })
             .overrideTemplate(GeneralElectionCommitteeCandidateListComponent, '')
@@ -165,7 +160,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -245,6 +240,23 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
     });
 
+    it('should warn once when the selected person is already a candidate', async () => {
+        // Like Oblique's notification, the mock reads and writes a signal; the effect must not track it.
+        const notifications = signal(0);
+        notificationServiceMock.error.mockImplementation(() => notifications.set(notifications() + 1));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        component.dataSource.data = [{...mockMembershipCandidates[0], personId: 'person-1'}];
+
+        component.selectedPerson.set({id: 'person-1'} as PersonDetails);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        expect(notificationServiceMock.error).toHaveBeenCalledTimes(1);
+        expect(notificationServiceMock.error).toHaveBeenCalledWith('generalElection.membershipCandidate.create.duplicatePerson');
+        notificationServiceMock.error.mockReset();
+    });
+
     it('should handle save errors', () => {
         membershipCandidateListServiceMock.partialUpdateMembershipCandidate.mockReturnValue(throwError(() => new Error('Save failed')));
 
@@ -273,7 +285,6 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             isAdminSubject.next(false);
             isSecretariatSubject.next(false);
             isDepartmentSubject.next(false);
-            isObserverSubject.next(false);
             isOfficeSubject.next(false);
             fixture.detectChanges();
         });
@@ -537,7 +548,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             });
 
             it('should reset to false after saveSelectedIds succeeds', () => {
-                const saveCandidateListMock = jest.fn().mockReturnValue(of(undefined));
+                const saveCandidateListMock = vi.fn().mockReturnValue(of(undefined));
                 membershipCandidateListServiceMock.saveCandidateList = saveCandidateListMock;
                 component.toggleSelection('candidate-1');
                 expect(component.selectionChanged()).toBe(true);
@@ -548,7 +559,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             });
 
             it('should remain true after saveSelectedIds fails', () => {
-                const saveCandidateListMock = jest.fn().mockReturnValue(throwError(() => new Error('fail')));
+                const saveCandidateListMock = vi.fn().mockReturnValue(throwError(() => new Error('fail')));
                 membershipCandidateListServiceMock.saveCandidateList = saveCandidateListMock;
                 component.toggleSelection('candidate-1');
 
@@ -579,7 +590,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
     describe('openForwardDialog', () => {
         it('should open forward dialog with correct data', () => {
             const dialogServiceMock = {
-                open: jest.fn(),
+                open: vi.fn(),
             };
             (component as any).dialog = dialogServiceMock;
             component.selectedIds = ['candidate-1', 'candidate-2'];
@@ -600,7 +611,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
 
         it('should open dialog with empty candidate list', () => {
             const dialogServiceMock = {
-                open: jest.fn(),
+                open: vi.fn(),
             };
             (component as any).dialog = dialogServiceMock;
             component.selectedIds = [];
@@ -622,11 +633,11 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
 
     describe('saveSelectedIds', () => {
         it('should save selected candidate list successfully', () => {
-            const saveCandidateListMock = jest.fn().mockReturnValue(of(undefined));
+            const saveCandidateListMock = vi.fn().mockReturnValue(of(undefined));
             membershipCandidateListServiceMock.saveCandidateList = saveCandidateListMock;
             component.selectedIds = ['candidate-1', 'candidate-2'];
 
-            const nextSpy = jest.spyOn(generalElectionCommitteeDetailsServiceMock.reload$, 'next');
+            const nextSpy = vi.spyOn(generalElectionCommitteeDetailsServiceMock.reload$, 'next');
 
             component.saveSelectedIds();
 
@@ -636,7 +647,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should handle save candidate list errors', () => {
-            const saveCandidateListMock = jest.fn().mockReturnValue(throwError(() => new Error('Save failed')));
+            const saveCandidateListMock = vi.fn().mockReturnValue(throwError(() => new Error('Save failed')));
             membershipCandidateListServiceMock.saveCandidateList = saveCandidateListMock;
             component.selectedIds = ['candidate-1'];
 
@@ -647,7 +658,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should save empty candidate list', () => {
-            const saveCandidateListMock = jest.fn().mockReturnValue(of(undefined));
+            const saveCandidateListMock = vi.fn().mockReturnValue(of(undefined));
             membershipCandidateListServiceMock.saveCandidateList = saveCandidateListMock;
             component.selectedIds = [];
 
@@ -659,7 +670,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
 
     describe('validateCandidateList', () => {
         it('should validate candidate list successfully', () => {
-            const validateCandidateListMock = jest.fn().mockReturnValue(
+            const validateCandidateListMock = vi.fn().mockReturnValue(
                 of({
                     isValid: true,
                     errors: [],
@@ -676,13 +687,13 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                 })
             );
             const reloadSubject = new Subject<void>();
-            const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+            const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
             membershipCandidateListServiceMock.validateCandidateList = validateCandidateListMock;
             (component as any).generalElectionCommitteeDetailsService.reload$ = reloadSubject;
             (component as any).router = routerMock;
             component.selectedIds = ['candidate-1', 'candidate-2'];
 
-            const nextSpy = jest.spyOn(reloadSubject, 'next');
+            const nextSpy = vi.spyOn(reloadSubject, 'next');
 
             component.validateCandidateList();
 
@@ -692,7 +703,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should handle validation errors when validation fails', () => {
-            const validateCandidateListMock = jest.fn().mockReturnValue(
+            const validateCandidateListMock = vi.fn().mockReturnValue(
                 of({
                     isValid: false,
                     errors: ['Error 1', 'Error 2'],
@@ -708,7 +719,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                     personsWithMembershipValidationIssues: [],
                 })
             );
-            const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+            const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
             membershipCandidateListServiceMock.validateCandidateList = validateCandidateListMock;
             (component as any).router = routerMock;
             component.selectedIds = ['candidate-1'];
@@ -724,7 +735,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should handle person duplicates during validation', () => {
-            const validateCandidateListMock = jest.fn().mockReturnValue(
+            const validateCandidateListMock = vi.fn().mockReturnValue(
                 of({
                     isValid: true,
                     errors: [],
@@ -743,7 +754,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                     personsWithMembershipValidationIssues: [],
                 })
             );
-            const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+            const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
             membershipCandidateListServiceMock.validateCandidateList = validateCandidateListMock;
             (component as any).router = routerMock;
             component.selectedIds = ['candidate-1'];
@@ -757,7 +768,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should set existing/created persons during validation', () => {
-            const validateCandidateListMock = jest.fn().mockReturnValue(
+            const validateCandidateListMock = vi.fn().mockReturnValue(
                 of({
                     isValid: true,
                     errors: [],
@@ -775,12 +786,12 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             );
             const reloadSubject = new Subject<void>();
             (component as any).generalElectionCommitteeDetailsService.reload$ = reloadSubject;
-            const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+            const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
             membershipCandidateListServiceMock.validateCandidateList = validateCandidateListMock;
             (component as any).router = routerMock;
             component.selectedIds = ['candidate-1'];
 
-            const nextSpy = jest.spyOn(reloadSubject, 'next');
+            const nextSpy = vi.spyOn(reloadSubject, 'next');
 
             component.validateCandidateList();
 
@@ -794,7 +805,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should handle validate candidate list errors', () => {
-            const validateCandidateListMock = jest.fn().mockReturnValue(throwError(() => new Error('Validation failed')));
+            const validateCandidateListMock = vi.fn().mockReturnValue(throwError(() => new Error('Validation failed')));
             membershipCandidateListServiceMock.validateCandidateList = validateCandidateListMock;
             component.selectedIds = ['candidate-1'];
 
@@ -805,7 +816,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         });
 
         it('should validate empty candidate list', () => {
-            const validateCandidateListMock = jest.fn().mockReturnValue(
+            const validateCandidateListMock = vi.fn().mockReturnValue(
                 of({
                     isValid: true,
                     errors: [],
@@ -822,7 +833,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                 })
             );
             const reloadSubject = new Subject<void>();
-            const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+            const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
             membershipCandidateListServiceMock.validateCandidateList = validateCandidateListMock;
             (component as any).generalElectionCommitteeDetailsService.reload$ = reloadSubject;
             (component as any).router = routerMock;
@@ -888,8 +899,8 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         );
     });
 
-    it('should call downloadFileFromHttpResponse on success', () => {
-        const downloadSpy = jest.spyOn(fileUtil, 'downloadFileFromHttpResponse').mockImplementation(() => {});
+    it('should download the file on success', () => {
+        const downloadSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
         component.downloadCandidateList();
 
@@ -898,7 +909,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
     });
 
     it('should show error notification and update failed exportsand update failed exports on error', () => {
-        membershipCandidateListServiceMock.generateExport = jest.fn().mockReturnValue(throwError(() => new Error('fail')));
+        membershipCandidateListServiceMock.generateExport = vi.fn().mockReturnValue(throwError(() => new Error('fail')));
 
         component.downloadCandidateList();
 

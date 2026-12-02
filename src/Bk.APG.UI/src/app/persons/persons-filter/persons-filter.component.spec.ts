@@ -1,4 +1,4 @@
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -6,11 +6,11 @@ import {MatIcon} from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
 import {Router} from '@angular/router';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponent, MockDirective, MockModule} from 'ng-mocks';
+import {MockComponent, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
@@ -22,12 +22,12 @@ describe('PersonFilterComponent', () => {
     let fixture: ComponentFixture<PersonsFilterComponent>;
 
     const masterDataServiceMock = {
-        languages: jest.fn(),
-        cantons: jest.fn(),
+        languages: vi.fn(),
+        cantons: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const roles: Role[] = [Role.Admin];
@@ -37,9 +37,9 @@ describe('PersonFilterComponent', () => {
     };
 
     const searchStorageServiceMock = {
-        getParams: jest.fn(),
-        setParams: jest.fn(),
-        removeParams: jest.fn(),
+        getParams: vi.fn(),
+        setParams: vi.fn(),
+        removeParams: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -47,7 +47,7 @@ describe('PersonFilterComponent', () => {
             imports: [
                 PersonsFilterComponent,
                 ReactiveFormsModule,
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatFormFieldModule),
                 MockModule(MatInputModule),
                 MockModule(MatSelectModule),
@@ -72,7 +72,8 @@ describe('PersonFilterComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -84,7 +85,7 @@ describe('PersonFilterComponent', () => {
     });
 
     it('should filter', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
 
         component.form = formBuilder.group({
             freeText: formBuilder.control<string | null>('test'),
@@ -121,7 +122,7 @@ describe('PersonFilterComponent', () => {
     });
 
     it('should apply filter after reset', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
 
         component.reset();
 
@@ -135,20 +136,21 @@ describe('PersonFilterComponent', () => {
         expect(routerMock.navigate).toHaveBeenCalledWith(['persons/create']);
     });
 
-    it('should refresh filter', fakeAsync(() => {
-        jest.spyOn(component.filter, 'emit');
+    it('should refresh filter', () => {
+        vi.useFakeTimers();
+        vi.spyOn(component.filter, 'emit');
         component.form.controls.freeText.setValue('freeText');
-        tick(500);
+        vi.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('should refresh filter for checkboxes', fakeAsync(() => {
-        jest.spyOn(component.filter, 'emit');
+    it('should refresh filter for checkboxes', () => {
+        vi.spyOn(component.filter, 'emit');
         component.form.controls.hasActiveMembership.setValue([true]);
         component.form.controls.cantons.setValue(['TI']);
         component.form.controls.languages.setValue(['DE']);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(3);
-    }));
+    });
 });

@@ -1,4 +1,4 @@
-import {Component, computed, output} from '@angular/core';
+import {Component, computed, output, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -21,6 +21,7 @@ import {AuthService} from '../../../auth/auth.service';
     selector: 'apg-ge-committees-filter',
     templateUrl: './ge-committees-filter.component.html',
     styleUrl: './ge-committees-filter.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         MatFormField,

@@ -11,6 +11,7 @@ import {PersonUpdate} from '@api/PersonUpdate';
 import {SortParameter} from '@api/SortParameter';
 import {append, appendMany, appendPaging, appendSort} from '@shared/http-params-util';
 import {Observable, Subject} from 'rxjs';
+import {withoutSpinner} from '../interceptor/no-spinner.interceptor';
 
 @Injectable({providedIn: 'root'})
 export class PersonsService {
@@ -69,7 +70,7 @@ export class PersonsService {
         params = params.append('birthYear', birthYear);
         params = params.append('birthYearRange', birthYearRange);
 
-        return this.http.get<PersonDetails[]>('/api/persons/similar', {params});
+        return this.http.get<PersonDetails[]>('/api/persons/similar', {params, context: withoutSpinner()});
     }
 
     getPersonMemberships(id: string) {
@@ -78,7 +79,7 @@ export class PersonsService {
 
     getPersonsByName(name: string) {
         const params = new HttpParams().set('name', name);
-        return this.http.get<PersonDetails[]>(`/api/persons/get-by-name`, {params});
+        return this.http.get<PersonDetails[]>(`/api/persons/get-by-name`, {params, context: withoutSpinner()});
     }
 
     generateSalutation(genderId: string, correspondenceLanguageId: string, surname: string, title?: string) {
@@ -90,6 +91,6 @@ export class PersonsService {
             params = params.append('title', title);
         }
 
-        return this.http.get(`/api/persons/salutation`, {params, responseType: 'text'});
+        return this.http.get(`/api/persons/salutation`, {params, responseType: 'text', context: withoutSpinner()});
     }
 }

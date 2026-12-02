@@ -20,11 +20,11 @@ describe('CommitteeTypeListComponent', () => {
         onLangChangeSubject = new Subject();
         const translateServiceMock = {
             onLangChange: onLangChangeSubject.asObservable(),
-            getCurrentLang: jest.fn(() => 'de'),
+            getCurrentLang: vi.fn(() => 'de'),
         };
 
         committeeTypeServiceMock = {
-            getCommitteeTypeList: jest.fn().mockReturnValue(of({id: '123'})),
+            getCommitteeTypeList: vi.fn().mockReturnValue(of({id: '123'})),
         };
 
         paramMapSubject = new BehaviorSubject<ParamMap>(convertToParamMap({id: '123'}));
@@ -36,7 +36,7 @@ describe('CommitteeTypeListComponent', () => {
         };
 
         routerMock = {
-            navigate: jest.fn().mockReturnValue({then: jest.fn()}),
+            navigate: vi.fn().mockReturnValue({then: vi.fn()}),
         };
 
         await TestBed.configureTestingModule({
@@ -56,7 +56,7 @@ describe('CommitteeTypeListComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

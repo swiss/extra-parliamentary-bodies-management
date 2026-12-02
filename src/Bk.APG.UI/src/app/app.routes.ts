@@ -59,7 +59,7 @@ export const routes: Routes = [
         loadChildren: () => import('./general-election/general-election.routes').then(m => m.generalElectionRoutes),
         canActivate: [AuthGuard, RoleGuard],
         data: {
-            allowedRoles: [Role.Department, Role.Office, Role.Secretariat, Role.Admin, Role.Observer],
+            allowedRoles: [Role.Department, Role.Office, Role.Secretariat, Role.Admin],
         },
         providers: [GeneralElectionCommitteesService],
     },

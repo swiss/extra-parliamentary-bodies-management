@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatIconModule} from '@angular/material/icon';
 import {PageEvent} from '@angular/material/paginator';
@@ -48,18 +48,18 @@ describe('WorklistComponent', () => {
         const langChangeSubject = new Subject<LangChangeEvent>();
 
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: langChangeSubject,
-            get: jest.fn(),
+            get: vi.fn(),
         };
 
         const worklistServiceMock = {
-            getWorklistTasks: jest.fn().mockReturnValue(of(mockPagedResult)),
+            getWorklistTasks: vi.fn().mockReturnValue(of(mockPagedResult)),
         } as Partial<WorklistService>;
 
         const routerMock = {
-            navigate: jest.fn(),
-            navigateByUrl: jest.fn(),
+            navigate: vi.fn(),
+            navigateByUrl: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -68,7 +68,7 @@ describe('WorklistComponent', () => {
                 {provide: WorklistService, useValue: worklistServiceMock},
                 {provide: Router, useValue: routerMock},
                 {provide: TranslateService, useValue: translateServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         })
             .overrideTemplate(WorklistComponent, '')
@@ -82,7 +82,7 @@ describe('WorklistComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
