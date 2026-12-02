@@ -1,7 +1,7 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {TranslateService} from '@ngx-translate/core';
-import {of} from 'rxjs';
+import {firstValueFrom, of} from 'rxjs';
 import {Mocked} from 'vitest';
 import {MasterDataService} from './master-data.service';
 
@@ -36,16 +36,10 @@ describe('MasterDataService', () => {
     });
 
     it('should get masterdata on language change', () => {
-        expect.assertions(1);
-        const httpGetSpy = vi.spyOn(httpClientMock, 'get');
-
-        translateServiceMock.onLangChange.subscribe(() => {
-            expect(httpGetSpy).toHaveBeenCalledWith('/api/master-data');
-        });
+        expect(httpClientMock.get).toHaveBeenCalledWith('/api/master-data');
     });
 
-    it('should make http call when getOfficeByName is called', () => {
-        expect.assertions(2);
+    it('should make http call when getOfficeByName is called', async () => {
         const mockResponse = {
             items: [
                 {id: 1, description: 'Office 1'},
@@ -54,9 +48,7 @@ describe('MasterDataService', () => {
         };
         httpClientMock.get.mockReturnValue(of(mockResponse));
 
-        service.getOfficeByName('myId').subscribe(response => {
-            expect(response).toBeTruthy();
-        });
+        expect(await firstValueFrom(service.getOfficeByName('myId'))).toEqual(mockResponse);
 
         const expectedParams = new HttpParams().set('officeName', 'myId');
 

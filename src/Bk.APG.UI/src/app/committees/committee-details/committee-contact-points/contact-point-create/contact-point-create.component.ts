@@ -1,11 +1,11 @@
-import {AfterViewInit, Component, computed, OnDestroy, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
+import {AfterViewInit, Component, computed, DestroyRef, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ContactPointCreate} from '@api/ContactPointCreate';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ObButtonDirective, ObNotificationService} from '@oblique/oblique';
-import {Subject, takeUntil} from 'rxjs';
 import {CommitteesService} from '../../../../committees/committees.service';
 import {CommitteeDetailsService} from '../../committee-details.service';
 import {ContactPointFormComponent} from '../contact-point-form/contact-point-form.component';
@@ -19,7 +19,7 @@ import {ContactPointsService} from '../contact-points.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
-export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ContactPointCreateComponent implements OnInit, AfterViewInit {
     readonly contactPointToCreate = signal<ContactPointCreate | undefined>(undefined);
     formComponent = viewChild.required(ContactPointFormComponent);
     form = computed(() => this.formComponent().contactPointForm);
@@ -27,7 +27,6 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
 
     committeeId = '';
     readonly committeeName = signal('');
-    private readonly destroy$ = new Subject<void>();
 
     constructor(
         protected readonly committeeDetailsService: CommitteeDetailsService,
@@ -35,7 +34,8 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
         private readonly router: Router,
         private readonly contactPointsService: ContactPointsService,
         private readonly notificationService: ObNotificationService,
-        private readonly committeesService: CommitteesService
+        private readonly committeesService: CommitteesService,
+        private readonly dr: DestroyRef
     ) {
         this.committeeId = this.route.snapshot.params.id;
         this.contactPointsService
@@ -49,13 +49,13 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
         const form = this.form();
         const company = form.controls.companyName;
 
-        form.events.pipe(takeUntil(this.destroy$)).subscribe(event => {
+        form.events.pipe(takeUntilDestroyed(this.dr)).subscribe(event => {
             if (event instanceof PristineChangeEvent) {
                 this.isFormDirty.set(!event.pristine);
             }
         });
 
-        company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        company.valueChanges.pipe(takeUntilDestroyed(this.dr)).subscribe(() => {
             if (company.dirty) {
                 form.markAllAsTouched();
                 form.updateValueAndValidity({emitEvent: false});
@@ -67,11 +67,6 @@ export class ContactPointCreateComponent implements OnInit, AfterViewInit, OnDes
         const form = this.form();
         form.controls.companyName.markAllAsTouched();
         form.controls.companyName.updateValueAndValidity();
-    }
-
-    ngOnDestroy() {
-        this.destroy$.next();
-        this.destroy$.complete();
     }
 
     save() {
