@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, HostListener, Signal, ViewChild, effect, inject, signal} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, HostListener, Signal, ViewChild, effect, inject, signal, ChangeDetectionStrategy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
@@ -21,6 +21,7 @@ interface DashboardForm {
     selector: 'apg-open-data-stack',
     templateUrl: './open-data-stack.component.html',
     styleUrls: ['./open-data-stack.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [ReactiveFormsModule, TranslatePipe, MatFormField, MatLabel, MatSelect, MatOption, MatIconButton, MatIcon, MatTooltip],
 })
 export class OpenDataStackComponent implements AfterViewInit {
@@ -52,7 +53,7 @@ export class OpenDataStackComponent implements AfterViewInit {
 
         this.selectedDashboard = toSignal(this.dashboardForm.controls.dashboardId.valueChanges, {initialValue: this.dashboardForm.controls.dashboardId.value});
         this.currentLanguage = toSignal(this.translateService.onLangChange.pipe(map(event => event.lang)), {
-            initialValue: this.translateService.getCurrentLang(),
+            initialValue: this.translateService.getCurrentLang()!,
         });
 
         effect(() => {

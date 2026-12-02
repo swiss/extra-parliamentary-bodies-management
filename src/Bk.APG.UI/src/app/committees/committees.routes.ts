@@ -21,6 +21,7 @@ export const committeeRoutes: Routes = [
     {
         path: 'create',
         component: CommitteeCreateComponent,
+        canActivate: [RoleGuard],
         data: {
             allowedRoles: [Role.Admin, Role.Department],
         },
@@ -32,6 +33,7 @@ export const committeeRoutes: Routes = [
             {
                 path: 'create',
                 component: MembershipCreateComponent,
+                canActivate: [RoleGuard],
                 canDeactivate: [ObUnsavedChangesGuard],
             },
             {
@@ -75,6 +77,7 @@ export const committeeRoutes: Routes = [
             {
                 path: 'create',
                 component: ContactPointCreateComponent,
+                canActivate: [RoleGuard],
                 canDeactivate: [ObUnsavedChangesGuard],
             },
             {

@@ -13,17 +13,17 @@ describe('PersonsComponent', () => {
     const languageChangeEmitter = new EventEmitter<LangChangeEvent>();
     const translateServiceMock = {
         onLangChange: languageChangeEmitter,
-        stream: jest.fn(),
+        stream: vi.fn(),
     };
 
     const personsServiceMock = {
-        getPersonList: jest.fn(),
+        getPersonList: vi.fn(),
     };
 
     const routeMock = {};
 
     const routerMock = {
-        navigate: jest.fn().mockReturnValue({then: jest.fn()}),
+        navigate: vi.fn().mockReturnValue({then: vi.fn()}),
     };
 
     beforeEach(async () => {
@@ -33,7 +33,7 @@ describe('PersonsComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

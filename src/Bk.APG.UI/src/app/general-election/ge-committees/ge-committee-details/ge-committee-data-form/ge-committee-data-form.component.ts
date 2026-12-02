@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, computed, effect, EventEmitter, model, Output} from '@angular/core';
+import {Component, computed, effect, EventEmitter, model, Output, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
@@ -15,7 +15,7 @@ import {Comparison, rangeValidator} from '@shared/form-validators/range.validato
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
-import {debounceTime} from 'rxjs';
+import {debounceTime, map} from 'rxjs';
 import {AuthService} from '../../../../auth/auth.service';
 import {ConfigsService} from '../../../../configs.service';
 
@@ -23,6 +23,7 @@ import {ConfigsService} from '../../../../configs.service';
     selector: 'apg-ge-committee-data-form',
     templateUrl: './ge-committee-data-form.component.html',
     styleUrl: './ge-committee-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,
@@ -74,6 +75,11 @@ export class GeneralElectionCommitteeDataFormComponent {
         () => this.selectedCommitteeTypeId() === this.configsService.frontendConfig.entityIds.committeeType.managementId
     );
 
+    // The begin date is enabled/disabled inside effects, which run after the template; a signal makes the template pick up the change.
+    protected readonly endDateMin = toSignal(this.committeeForm.controls.beginDate.events.pipe(map(() => this.getEndDateMin())), {
+        initialValue: this.getEndDateMin(),
+    });
+
     private readonly isAdmin = toSignal(this.authService.isAdmin$);
 
     private readonly selectedCommitteeTypeId = toSignal(this.committeeForm.controls.committeeTypeId.valueChanges);
@@ -120,10 +126,9 @@ export class GeneralElectionCommitteeDataFormComponent {
             }
         });
 
-        this.committeeForm.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
-            const formValues = this.committeeForm.getRawValue(); // getRawValue because we need the disabled values as well
-            this.committeeModification.update(value => ({...value, ...(formValues as GeneralElectionCommitteeUpdate)}));
-        });
+        this.committeeForm.valueChanges
+            .pipe(debounceTime(300), takeUntilDestroyed())
+            .subscribe(() => this.committeeModification.set(this.buildCommitteeModification()));
 
         effect(() => {
             const committeeTypeId = this.selectedCommitteeTypeId();
@@ -176,6 +181,17 @@ export class GeneralElectionCommitteeDataFormComponent {
             this.committeeForm.controls.minimalMembers.updateValueAndValidity();
             this.committeeForm.controls.maximalMembers.updateValueAndValidity();
         });
+    }
+
+    // Save with this instead of the model: the model is only synchronized 300ms after the last form change.
+    // getRawValue because we need the disabled values as well
+    buildCommitteeModification(): GeneralElectionCommitteeUpdate {
+        return {...this.committeeModification(), ...(this.committeeForm.getRawValue() as GeneralElectionCommitteeUpdate)};
+    }
+
+    private getEndDateMin(): Date | undefined {
+        const beginDate = this.committeeForm.controls.beginDate;
+        return beginDate.disabled ? beginDate.value : undefined;
     }
 
     private setEditPermissions() {

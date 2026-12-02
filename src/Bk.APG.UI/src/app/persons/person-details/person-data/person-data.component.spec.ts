@@ -8,8 +8,9 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObAlertModule, ObNotificationService} from '@oblique/oblique';
 import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.component';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
-import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
+import {MockComponents, MockModule, MockPipe, ngMocks} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {AuthService} from '../../../auth/auth.service';
 import {PersonsService} from '../../persons.service';
 import {PersonDataFormComponent} from '../../shared/person-data-form/person-data-form.component';
@@ -39,9 +40,9 @@ describe('PersonDataComponent', () => {
         reloadSubject = new Subject<void>();
         eventsSubject = new Subject<ControlEvent>();
         personsServiceMock = {
-            getPersonForUpdate: jest.fn(() => of()),
-            updatePerson: jest.fn(),
-            deletePerson: jest.fn(() => of(undefined)),
+            getPersonForUpdate: vi.fn(() => of()),
+            updatePerson: vi.fn(),
+            deletePerson: vi.fn(() => of(undefined)),
             reload$: reloadSubject,
         };
         paramMapSubject = new BehaviorSubject<ParamMap>(convertToParamMap({id: '123'}));
@@ -52,12 +53,12 @@ describe('PersonDataComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
-            warning: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
+            warning: vi.fn(),
         };
         personDetailsServiceMock = {
             isDataFormDirty: signal(false),
@@ -69,9 +70,9 @@ describe('PersonDataComponent', () => {
             isAdmin$: isAdminSubject.asObservable(),
         };
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: new Subject(),
-            instant: jest.fn((key: string) => key),
+            instant: vi.fn((key: string) => key),
         };
         reloadEntityAuditLogSubject = new BehaviorSubject<void>(undefined);
         entityAuditLogServiceMock = {
@@ -79,10 +80,15 @@ describe('PersonDataComponent', () => {
         };
         dialogAfterClosedSubject = new Subject<boolean>();
         dialogMock = {
-            open: jest.fn().mockReturnValue({
+            open: vi.fn().mockReturnValue({
                 afterClosed: () => dialogAfterClosedSubject.asObservable(),
             }),
         };
+        // The mocked form component has no class field initializers, so provide the signals the template reads.
+        ngMocks.defaultMock(PersonDataFormComponent, () => ({
+            formEvent: signal(undefined),
+            hasAddressErrors: signal(false),
+        }));
 
         await TestBed.configureTestingModule({
             imports: [MockPipe(TranslatePipe), MockModule(ObAlertModule), MockComponents(PersonDataFormComponent), PersonDataComponent],
@@ -107,13 +113,13 @@ describe('PersonDataComponent', () => {
             pristine: true,
             events: eventsSubject.asObservable(),
             valid: true,
-            reset: jest.fn(),
-            markAsTouched: jest.fn(),
+            reset: vi.fn(),
+            markAsTouched: vi.fn(),
         });
         component.form = form;
-        component.personUpdate = signal({} as unknown as PersonUpdate);
+        component.personUpdate.set({} as unknown as PersonUpdate);
 
-        (personsServiceMock.getPersonForUpdate as jest.Mock).mockReturnValue(of({id: '123', surname: 'John Doe', canDelete: false}));
+        (personsServiceMock.getPersonForUpdate as Mock).mockReturnValue(of({id: '123', surname: 'John Doe', canDelete: false}));
         fixture.detectChanges();
         await fixture.whenStable();
     });
@@ -133,12 +139,12 @@ describe('PersonDataComponent', () => {
         });
 
         it('should call updatePerson and handle success', async () => {
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-            const reloadEntityAuditLogNextSpy = jest.spyOn(reloadEntityAuditLogSubject, 'next');
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+            const reloadEntityAuditLogNextSpy = vi.spyOn(reloadEntityAuditLogSubject, 'next');
             const personBeforeSave = {id: '123', surname: 'John Doe', canDelete: false} as PersonUpdate;
 
             component.personUpdate.set(personBeforeSave);
-            (personsServiceMock.updatePerson as jest.Mock).mockReturnValue(of(personBeforeSave));
+            (personsServiceMock.updatePerson as Mock).mockReturnValue(of(personBeforeSave));
             component['unmodifiedPerson'] = {id: '999', surname: 'Old Name'} as PersonUpdate;
 
             component.save();
@@ -163,7 +169,7 @@ describe('PersonDataComponent', () => {
             } as PersonUpdate;
 
             component.personUpdate.set(personWithMissingJustification);
-            (personsServiceMock.updatePerson as jest.Mock).mockReturnValue(of(personWithMissingJustification));
+            (personsServiceMock.updatePerson as Mock).mockReturnValue(of(personWithMissingJustification));
 
             component.save();
 
@@ -173,7 +179,7 @@ describe('PersonDataComponent', () => {
         });
 
         it('should handle updatePerson error', () => {
-            (personsServiceMock.updatePerson as jest.Mock).mockReturnValue(throwError(() => new Error('Update failed')));
+            (personsServiceMock.updatePerson as Mock).mockReturnValue(throwError(() => new Error('Update failed')));
 
             component.save();
 
@@ -188,15 +194,15 @@ describe('PersonDataComponent', () => {
                 languageId: 'en',
             } as PersonUpdate;
 
-            const buildPersonModification = jest.fn().mockReturnValue(personToUpdate);
+            const buildPersonModification = vi.fn().mockReturnValue(personToUpdate);
 
             // @ts-ignore
-            component.formComponent = jest.fn().mockReturnValue({
-                validateAddresses: jest.fn(),
+            component.formComponent = vi.fn().mockReturnValue({
+                validateAddresses: vi.fn(),
                 buildPersonModification,
             });
 
-            (personsServiceMock.updatePerson as jest.Mock).mockReturnValue(of(personToUpdate));
+            (personsServiceMock.updatePerson as Mock).mockReturnValue(of(personToUpdate));
 
             component.save();
 
@@ -210,9 +216,9 @@ describe('PersonDataComponent', () => {
             const unmodifiedPerson = {id: '123', surname: 'Original Name'} as PersonUpdate;
             component['unmodifiedPerson'] = unmodifiedPerson;
             // @ts-ignore
-            component.formComponent = jest.fn().mockReturnValue({
+            component.formComponent = vi.fn().mockReturnValue({
                 personModification: {
-                    set: jest.fn(),
+                    set: vi.fn(),
                 },
             });
 
@@ -225,9 +231,9 @@ describe('PersonDataComponent', () => {
 
     describe('deletePerson', () => {
         it('should delete person after confirmation and warn about memberships for admin', async () => {
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
             const personToDelete = {id: '123', surname: 'John Doe', canDelete: true} as PersonUpdate;
-            component.personUpdate = signal(personToDelete);
+            component.personUpdate.set(personToDelete);
             isAdminSubject.next(true);
 
             component.deletePerson();
@@ -249,7 +255,7 @@ describe('PersonDataComponent', () => {
         });
 
         it('should not delete person when confirmation is dismissed', async () => {
-            component.personUpdate = signal({id: '123', surname: 'John Doe', canDelete: true} as PersonUpdate);
+            component.personUpdate.set({id: '123', surname: 'John Doe', canDelete: true} as PersonUpdate);
 
             component.deletePerson();
             dialogAfterClosedSubject.next(false);

@@ -1,13 +1,14 @@
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {CommitteeList} from '@api/CommitteeList';
-import {TranslatePipe, TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {CommitteesService} from '../../../committees/committees.service';
 import {CommitteeSearchComponent} from './committee-search.component';
 
@@ -16,12 +17,12 @@ describe('CommitteeSearchComponent', () => {
     let fixture: ComponentFixture<CommitteeSearchComponent>;
 
     const notificationServiceMock: Partial<ObNotificationService> = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const committeesServiceMock: Partial<CommitteesService> = {
-        getCommitteesByDescription: jest.fn(() => of([])),
+        getCommitteesByDescription: vi.fn(() => of([])),
     };
 
     beforeEach(async () => {
@@ -34,7 +35,6 @@ describe('CommitteeSearchComponent', () => {
                 MockComponents(MatFormField),
                 MockDirectives(MatInput, MatLabel),
                 MockModule(MatAutocompleteModule),
-                TranslateModule,
                 CommitteeSearchComponent,
             ],
             providers: [
@@ -49,7 +49,8 @@ describe('CommitteeSearchComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -61,7 +62,7 @@ describe('CommitteeSearchComponent', () => {
         const selectedEvent: MatAutocompleteSelectedEvent = {
             option: {value: newValue},
         } as MatAutocompleteSelectedEvent;
-        const spy = jest.spyOn(component.updateValidity, 'emit');
+        const spy = vi.spyOn(component.updateValidity, 'emit');
         component.setCommitteName(selectedEvent);
 
         expect(component.committeeSearchForm.controls.description.value).toBe('committeeTest');
@@ -72,22 +73,24 @@ describe('CommitteeSearchComponent', () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should call service', fakeAsync(() => {
+    it('should call service', () => {
+        vi.useFakeTimers();
         component.committeeSearchForm.controls.description.setValue('test');
 
-        tick(500);
+        vi.advanceTimersByTime(500);
 
         expect(committeesServiceMock.getCommitteesByDescription).toHaveBeenCalledWith('test');
-    }));
+    });
 
-    it('should handle error at search', fakeAsync(() => {
-        (committeesServiceMock.getCommitteesByDescription as jest.Mock).mockReturnValue(throwError(() => new Error('Search failed')));
+    it('should handle error at search', () => {
+        vi.useFakeTimers();
+        (committeesServiceMock.getCommitteesByDescription as Mock).mockReturnValue(throwError(() => new Error('Search failed')));
 
         component.committeeSearchForm.controls.description.setValue('test2');
-        tick(500);
+        vi.advanceTimersByTime(500);
 
         expect(notificationServiceMock.error).toHaveBeenCalledWith('memberships.search.committee.error');
-    }));
+    });
 
     it('should set values in control when setCommitteName is called with valid value', () => {
         const newValue = {description: 'committeeTest'} as CommitteeList;

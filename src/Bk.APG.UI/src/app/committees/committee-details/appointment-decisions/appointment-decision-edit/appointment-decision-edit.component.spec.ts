@@ -3,12 +3,12 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
-import {AppointmentDecisionUpdate} from '@api/AppointmentDecisionUpdate';
-import {TranslateModule, TranslatePipe} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MockComponent, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {CommitteesService} from '../../../../committees/committees.service';
 import {ConfigsService} from '../../../../configs.service';
 import {AppointmentDecisionService} from '../appointment-decision.service';
@@ -39,13 +39,13 @@ describe('AppointmentDecisionEditComponent', () => {
     const reloadSubject: BehaviorSubject<void> = new BehaviorSubject<void>(undefined);
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
-    const routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+    const routerMock = {navigate: vi.fn().mockResolvedValue(true)};
 
     const appointmentDecisionServiceMock: Partial<AppointmentDecisionService> = {
-        getAppointmentDecisionForUpdate: jest.fn().mockReturnValue(of(appointmentDecisionUpdate)),
-        updateAppointmentDecision: jest.fn().mockReturnValue(of({})),
+        getAppointmentDecisionForUpdate: vi.fn().mockReturnValue(of(appointmentDecisionUpdate)),
+        updateAppointmentDecision: vi.fn().mockReturnValue(of({})),
     };
 
     const activatedRouteMock = {
@@ -81,13 +81,13 @@ describe('AppointmentDecisionEditComponent', () => {
     };
 
     const committeesServiceMock: Partial<CommitteesService> = {
-        createCommittee: jest.fn(),
+        createCommittee: vi.fn(),
         reload$: reloadSubject,
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn().mockReturnValue(of()),
+        success: vi.fn(),
+        error: vi.fn().mockReturnValue(of()),
     };
 
     beforeEach(async () => {
@@ -97,7 +97,6 @@ describe('AppointmentDecisionEditComponent', () => {
                 MockModule(ReactiveFormsModule),
                 MockModule(MatFormFieldModule),
                 MockPipe(TranslatePipe),
-                MockModule(TranslateModule),
                 MockComponent(AppointmentDecisionDataFormComponent),
             ],
             providers: [
@@ -119,12 +118,12 @@ describe('AppointmentDecisionEditComponent', () => {
             pristine: true,
         });
         // @ts-ignore
-        component.documentForm = () => ({pristine: true, reset: jest.fn()});
+        component.documentForm = () => ({pristine: true, reset: vi.fn()});
         fixture.detectChanges();
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -137,12 +136,12 @@ describe('AppointmentDecisionEditComponent', () => {
     });
 
     it('should update appointment decision and handle success', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -154,13 +153,13 @@ describe('AppointmentDecisionEditComponent', () => {
     });
 
     it('should handle error at save and show message', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-        (appointmentDecisionServiceMock.updateAppointmentDecision as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+        (appointmentDecisionServiceMock.updateAppointmentDecision as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -172,7 +171,7 @@ describe('AppointmentDecisionEditComponent', () => {
     });
 
     it('should return correct value for isOriginalSelected when selected', () => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: 'typeId',
@@ -183,7 +182,7 @@ describe('AppointmentDecisionEditComponent', () => {
     });
 
     it('should return correct value for isOriginalSelected when not selected', () => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: 'typeId',
@@ -197,7 +196,7 @@ describe('AppointmentDecisionEditComponent', () => {
         ['institutionId', true],
         ['decisionFederalCouncilId', false],
     ])('should return correct value for isInstitution', (typeId, expected) => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: typeId,
@@ -212,7 +211,7 @@ describe('AppointmentDecisionEditComponent', () => {
         ['decisionFederalCouncilId', false],
         ['institutionId', false],
     ])('should return correct value for isReport', (typeId, expected) => {
-        component.appointmentDecisionToUpdate = signal<AppointmentDecisionUpdate>({
+        component.appointmentDecisionToUpdate.set({
             id: 'id',
             appointmentDecisionDate: new Date(2022, 2, 2),
             appointmentDecisionTypeId: typeId,

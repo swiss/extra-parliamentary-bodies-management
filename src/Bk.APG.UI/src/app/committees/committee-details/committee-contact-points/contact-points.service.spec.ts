@@ -1,24 +1,25 @@
 import {HttpClient} from '@angular/common/http';
 import {ContactPointCreate} from '@api/ContactPointCreate';
 import {firstValueFrom, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {ContactPointsService} from './contact-points.service';
 
 describe('ContactPointsService', () => {
     let service: ContactPointsService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-        put: jest.fn(() => of()),
-        post: jest.fn(() => of()),
-        delete: jest.fn(() => of()),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+        put: vi.fn(() => of()),
+        post: vi.fn(() => of()),
+        delete: vi.fn(() => of()),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new ContactPointsService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

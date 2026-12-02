@@ -1,4 +1,4 @@
-import {Component, effect, signal} from '@angular/core';
+import {Component, effect, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatTabGroup, MatTab, MatTabLabel} from '@angular/material/tabs';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -19,6 +19,7 @@ import {PersonOverviewComponent} from './person-overview/person-overview.compone
     templateUrl: './person-details.component.html',
     styleUrl: './person-details.component.scss',
     providers: [PersonDetailsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTabGroup,
         MatTab,

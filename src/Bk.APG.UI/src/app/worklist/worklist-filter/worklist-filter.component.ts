@@ -1,4 +1,4 @@
-import {Component, computed, output} from '@angular/core';
+import {Component, computed, output, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -41,6 +41,7 @@ import {AuthService} from '../../auth/auth.service';
         HelpTooltipComponent,
     ],
     templateUrl: './worklist-filter.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './worklist-filter.component.scss',
 })
 export class WorklistFilterComponent {

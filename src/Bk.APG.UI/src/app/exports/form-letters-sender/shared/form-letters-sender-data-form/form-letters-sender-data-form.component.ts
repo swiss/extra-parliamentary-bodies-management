@@ -1,4 +1,4 @@
-import {Component, computed, effect, input, model} from '@angular/core';
+import {Component, computed, effect, input, model, ChangeDetectionStrategy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
@@ -40,6 +40,7 @@ interface FormLettersSenderForm {
     selector: 'apg-form-letters-sender-data-form',
     templateUrl: './form-letters-sender-data-form.component.html',
     styleUrl: './form-letters-sender-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

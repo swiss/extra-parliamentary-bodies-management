@@ -1,4 +1,4 @@
-import {AfterViewChecked, Component, effect, model, signal, ViewChild} from '@angular/core';
+import {AfterViewChecked, Component, effect, model, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatCheckbox, MatCheckboxChange} from '@angular/material/checkbox';
@@ -34,6 +34,7 @@ import {MembershipCandidateService} from '../../membership-candidate-service';
     selector: 'apg-membership-candidate-data-form',
     templateUrl: './membership-candidate-data-form.component.html',
     styleUrl: './membership-candidate-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         PersonSearchComponent,
         ReactiveFormsModule,
