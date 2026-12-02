@@ -4,12 +4,12 @@ import {of} from 'rxjs';
 import {NoSpinnerInterceptor, withoutSpinner} from './no-spinner.interceptor';
 
 describe('NoSpinnerInterceptor', () => {
-    const httpApiInterceptorEventsMock = {deactivateSpinnerOnNextAPICalls: jest.fn()};
-    const next = {handle: jest.fn(() => of())} as unknown as HttpHandler;
+    const httpApiInterceptorEventsMock = {deactivateSpinnerOnNextAPICalls: vi.fn()};
+    const next = {handle: vi.fn(() => of())} as unknown as HttpHandler;
     const interceptor = new NoSpinnerInterceptor(httpApiInterceptorEventsMock as unknown as ObHttpApiInterceptorEvents);
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should deactivate the spinner for requests without spinner', () => {

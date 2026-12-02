@@ -5,6 +5,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {FormLettersSenderService} from '../form-letters-sender.service';
 import {FormLettersSenderDataFormComponent} from '../shared/form-letters-sender-data-form/form-letters-sender-data-form.component';
 import {FormLettersSenderCreateComponent} from './form-letters-sender-create.component';
@@ -17,15 +18,15 @@ describe('FormLettersSenderCreateComponent', () => {
     let notificationServiceMock: Partial<ObNotificationService>;
     let interceptorEventsMock: Partial<ObHttpApiInterceptorEvents>;
     let reloadSubject: BehaviorSubject<void>;
-    let markAsTouchedSpy: jest.Mock;
-    let markAsPristineSpy: jest.Mock;
+    let markAsTouchedSpy: Mock;
+    let markAsPristineSpy: Mock;
 
     let mockFormComponentData: any;
 
     beforeEach(async () => {
         reloadSubject = new BehaviorSubject<void>(undefined);
-        markAsTouchedSpy = jest.fn();
-        markAsPristineSpy = jest.fn();
+        markAsTouchedSpy = vi.fn();
+        markAsPristineSpy = vi.fn();
 
         mockFormComponentData = {
             senderForm: {
@@ -52,28 +53,28 @@ describe('FormLettersSenderCreateComponent', () => {
                 }),
                 markAsTouched: markAsTouchedSpy,
                 markAsPristine: markAsPristineSpy,
-                reset: jest.fn(),
+                reset: vi.fn(),
             } as unknown as FormGroup,
             signature: undefined,
         };
 
         formLettersSenderServiceMock = {
-            createFormLettersSender: jest.fn().mockReturnValue(of({id: '123', signatureFileName: 'sig.png'})),
-            getEmptyFormLettersSender: jest.fn().mockReturnValue(of({})),
+            createFormLettersSender: vi.fn().mockReturnValue(of({id: '123', signatureFileName: 'sig.png'})),
+            getEmptyFormLettersSender: vi.fn().mockReturnValue(of({})),
             reload$: reloadSubject,
         };
 
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         interceptorEventsMock = {
-            deactivateNotificationOnNextAPICalls: jest.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -83,7 +84,7 @@ describe('FormLettersSenderCreateComponent', () => {
                 {provide: Router, useValue: routerMock},
                 {provide: ObNotificationService, useValue: notificationServiceMock},
                 {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
-                {provide: TranslateService, useValue: {instant: jest.fn((key: string) => key)}},
+                {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
             ],
         }).compileComponents();
 
@@ -109,7 +110,7 @@ describe('FormLettersSenderCreateComponent', () => {
     });
 
     it('save should mark form as touched if invalid', () => {
-        const invalidMarkAsTouchedSpy = jest.fn();
+        const invalidMarkAsTouchedSpy = vi.fn();
         mockFormComponentData.senderForm.valid = false;
         mockFormComponentData.senderForm.markAsTouched = invalidMarkAsTouchedSpy;
 
@@ -123,7 +124,7 @@ describe('FormLettersSenderCreateComponent', () => {
         mockFormComponentData.senderForm.valid = true;
         mockFormComponentData.senderForm.markAsTouched = markAsTouchedSpy;
 
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
 
         component.save();
 
@@ -137,7 +138,7 @@ describe('FormLettersSenderCreateComponent', () => {
     it('save should handle createFormLettersSender error', async () => {
         mockFormComponentData.senderForm.valid = true;
 
-        (formLettersSenderServiceMock.createFormLettersSender as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+        (formLettersSenderServiceMock.createFormLettersSender as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
 
         component.save();
 
@@ -174,7 +175,7 @@ describe('FormLettersSenderCreateComponent', () => {
 
         component.save();
 
-        const callArgs = (formLettersSenderServiceMock.createFormLettersSender as jest.Mock).mock.calls[0][0];
+        const callArgs = (formLettersSenderServiceMock.createFormLettersSender as Mock).mock.calls[0][0];
         expect(callArgs.signature).toBe(mockSignature);
         await fixture.whenStable();
     });

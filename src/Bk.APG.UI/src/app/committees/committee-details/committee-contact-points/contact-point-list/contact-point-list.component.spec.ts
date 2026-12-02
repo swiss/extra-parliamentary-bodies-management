@@ -12,6 +12,7 @@ import {ObAlertModule, ObNotificationService} from '@oblique/oblique';
 import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.component';
 import {MockComponent, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
+import {Mock} from 'vitest';
 import {ConfigsService} from '../../../../configs.service';
 import {CommitteeDetailsService} from '../../committee-details.service';
 import {ContactPointsService} from '../contact-points.service';
@@ -36,14 +37,14 @@ describe('ContactPointListComponent', () => {
         onLangChangeSubject = new Subject();
         const translateServiceMock = {
             onLangChange: onLangChangeSubject.asObservable(),
-            getCurrentLang: jest.fn(() => 'de'),
-            instant: jest.fn(),
+            getCurrentLang: vi.fn(() => 'de'),
+            instant: vi.fn(),
         };
 
         contactPointsServiceMock = {
-            getContactPointList: jest.fn().mockReturnValue(of({id: '123'})),
+            getContactPointList: vi.fn().mockReturnValue(of({id: '123'})),
             reload$: reloadSubject,
-            deleteContactPoint: jest.fn().mockReturnValue(of({})),
+            deleteContactPoint: vi.fn().mockReturnValue(of({})),
         };
 
         committeeDetailsServiceMock = {
@@ -59,18 +60,18 @@ describe('ContactPointListComponent', () => {
         };
 
         routerMock = {
-            navigate: jest.fn().mockReturnValue({then: jest.fn()}),
+            navigate: vi.fn().mockReturnValue({then: vi.fn()}),
         };
 
         matDialogMock = {
-            open: jest.fn().mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of(true)),
+            open: vi.fn().mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of(true)),
             }),
         };
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         const configsServiceMock = {
@@ -113,7 +114,7 @@ describe('ContactPointListComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -133,9 +134,9 @@ describe('ContactPointListComponent', () => {
     });
 
     it('should update committeeId when route param changes', () => {
-        routeMock.snapshot!.paramMap.get = jest.fn().mockReturnValue('456');
+        routeMock.snapshot!.paramMap.get = vi.fn().mockReturnValue('456');
         paramMapSubject.next({
-            get: jest.fn().mockReturnValue('456'),
+            get: vi.fn().mockReturnValue('456'),
         } as unknown as ParamMap);
 
         expect(component.committeeId).toBe('456');
@@ -164,9 +165,9 @@ describe('ContactPointListComponent', () => {
     it('should delete a contact point after confirmation', () => {
         component.deleteContactPoint('234');
 
-        expect(matDialogMock.open as jest.Mock).toHaveBeenCalledTimes(1);
-        expect(contactPointsServiceMock.deleteContactPoint as jest.Mock).toHaveBeenCalledWith('234');
-        expect(notificationServiceMock.success as jest.Mock).toHaveBeenCalledWith('contactPoint.delete.success');
+        expect(matDialogMock.open as Mock).toHaveBeenCalledTimes(1);
+        expect(contactPointsServiceMock.deleteContactPoint as Mock).toHaveBeenCalledWith('234');
+        expect(notificationServiceMock.success as Mock).toHaveBeenCalledWith('contactPoint.delete.success');
     });
 
     it('should navigate on create', () => {

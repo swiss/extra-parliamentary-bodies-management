@@ -10,7 +10,7 @@ import {GeneralElectionCommitteeDetailsComponent} from './ge-committee-details.c
 describe('GeCommitteeDetailsComponent', () => {
     let component: GeneralElectionCommitteeDetailsComponent;
     let fixture: ComponentFixture<GeneralElectionCommitteeDetailsComponent>;
-    const mockRouter = {navigate: jest.fn()} as unknown as Router;
+    const mockRouter = {navigate: vi.fn()} as unknown as Router;
     let mockActivatedRoute: Partial<ActivatedRoute>;
     let queryParamsSubject: BehaviorSubject<Params>;
 
@@ -45,7 +45,7 @@ describe('GeCommitteeDetailsComponent', () => {
         fixture.detectChanges();
     });
 
-    afterEach(() => jest.clearAllMocks());
+    afterEach(() => vi.clearAllMocks());
 
     it('should create the component', () => {
         expect(component).toBeTruthy();

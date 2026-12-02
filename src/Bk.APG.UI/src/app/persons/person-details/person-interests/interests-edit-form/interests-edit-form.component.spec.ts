@@ -48,7 +48,7 @@ describe('InterestsEditFormComponent', () => {
     ];
 
     const personInterestsServiceMock = {
-        getInterestsByPersonId: jest.fn().mockReturnValue(of(interests)),
+        getInterestsByPersonId: vi.fn().mockReturnValue(of(interests)),
     };
 
     beforeEach(async () => {

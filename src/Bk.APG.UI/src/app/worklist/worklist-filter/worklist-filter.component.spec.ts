@@ -21,12 +21,12 @@ describe('WorklistFilterComponent', () => {
     let fixture: ComponentFixture<WorklistFilterComponent>;
 
     const masterDataServiceMock = {
-        permittedDepartments: jest.fn(),
+        permittedDepartments: vi.fn(),
         permittedOffices: signal([
             {id: 'off1', text: 'Office 1', description: 'Office 1'},
             {id: 'off2', text: 'Office 2', description: 'Office 2'},
         ] as Office[]),
-        committeeTypes: jest.fn(),
+        committeeTypes: vi.fn(),
         worklistTaskTypes: signal([
             {id: 'id1', text: 'type1', description: 'desc1', canBeCreatedManually: true},
             {id: 'id2', text: 'type2', description: 'desc2', canBeCreatedManually: false},
@@ -40,15 +40,15 @@ describe('WorklistFilterComponent', () => {
     const langChangeSubject = new Subject<LangChangeEvent>();
 
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'en'),
+        getCurrentLang: vi.fn(() => 'en'),
         onLangChange: langChangeSubject,
-        get: jest.fn(),
+        get: vi.fn(),
     };
 
     const searchStorageServiceMock = {
-        getParams: jest.fn(),
-        setParams: jest.fn(),
-        removeParams: jest.fn(),
+        getParams: vi.fn(),
+        setParams: vi.fn(),
+        removeParams: vi.fn(),
     };
 
     beforeEach(async () => {

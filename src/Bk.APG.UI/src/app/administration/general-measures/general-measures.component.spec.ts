@@ -14,6 +14,7 @@ import {MasterDataService} from '@shared/master-data.service';
 import {RichTextEditorComponent} from '@shared/rich-text-editor/rich-text-editor.component';
 import {MockComponent, MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {GeneralMeasuresComponent} from './general-measures.component';
 import {GeneralMeasuresService} from './general-measures.service';
 
@@ -75,29 +76,29 @@ describe('GeneralMeasuresComponent', () => {
         };
 
         mockGeneralMeasuresService = {
-            getGeneralMeasures: jest.fn().mockReturnValue(of(mockGeneralMeasures)),
-            saveGeneralMeasure: jest.fn().mockReturnValue(of({})),
-            forward: jest.fn().mockReturnValue(of({})),
-            validate: jest.fn().mockReturnValue(of({})),
+            getGeneralMeasures: vi.fn().mockReturnValue(of(mockGeneralMeasures)),
+            saveGeneralMeasure: vi.fn().mockReturnValue(of({})),
+            forward: vi.fn().mockReturnValue(of({})),
+            validate: vi.fn().mockReturnValue(of({})),
         };
 
         mockNotificationService = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         mockHttpApiInterceptorEvents = {
-            deactivateNotificationOnNextAPICalls: jest.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
         };
 
         mockDialog = {
-            open: jest.fn().mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of(true)),
+            open: vi.fn().mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of(true)),
             } as Partial<MatDialogRef<unknown>>),
         };
 
         mockTranslateService = {
-            instant: jest.fn((key: string) => key),
+            instant: vi.fn((key: string) => key),
         };
 
         await TestBed.configureTestingModule({
@@ -199,7 +200,7 @@ describe('GeneralMeasuresComponent', () => {
 
         it('should mark form as touched and return early when form is invalid', () => {
             const dept1Group = component['getGeneralMeasureFormGroup']('dept-1');
-            jest.spyOn(dept1Group, 'markAsTouched');
+            vi.spyOn(dept1Group, 'markAsTouched');
             Object.defineProperty(dept1Group, 'valid', {value: false, writable: true});
 
             component['saveGeneralMeasure']('dept-1');
@@ -240,8 +241,8 @@ describe('GeneralMeasuresComponent', () => {
 
         it('should mark form as pristine and untouched on successful save', () => {
             const dept1Group = component['getGeneralMeasureFormGroup']('dept-1');
-            const markAsPristineSpy = jest.spyOn(dept1Group, 'markAsPristine');
-            const markAsUntouchedSpy = jest.spyOn(dept1Group, 'markAsUntouched');
+            const markAsPristineSpy = vi.spyOn(dept1Group, 'markAsPristine');
+            const markAsUntouchedSpy = vi.spyOn(dept1Group, 'markAsUntouched');
 
             component['saveGeneralMeasure']('dept-1');
 
@@ -279,7 +280,7 @@ describe('GeneralMeasuresComponent', () => {
         });
 
         it('should return early if form group does not exist', () => {
-            const resetSpy = jest.spyOn(component['form'], 'reset');
+            const resetSpy = vi.spyOn(component['form'], 'reset');
 
             component['resetGeneralMeasure']('non-existent-dept');
 
@@ -395,8 +396,8 @@ describe('GeneralMeasuresComponent', () => {
         });
 
         it('should forward to admin and reload data on success', () => {
-            (mockDialog.open as jest.Mock).mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of({message: 'Bitte prüfen.', forwardToAdmin: true})),
+            (mockDialog.open as Mock).mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of({message: 'Bitte prüfen.', forwardToAdmin: true})),
             });
 
             component['openForwardDialog'](mockGeneralMeasures[0]);
@@ -408,8 +409,8 @@ describe('GeneralMeasuresComponent', () => {
 
         it('should show error when forward to admin fails', () => {
             (mockGeneralMeasuresService.forward as any).mockReturnValue(throwError(() => new Error('Forward failed')));
-            (mockDialog.open as jest.Mock).mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of({message: 'Bitte prüfen.', forwardToAdmin: true})),
+            (mockDialog.open as Mock).mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of({message: 'Bitte prüfen.', forwardToAdmin: true})),
             });
 
             component['openForwardDialog'](mockGeneralMeasures[0]);
@@ -418,8 +419,8 @@ describe('GeneralMeasuresComponent', () => {
         });
 
         it('should validate and reload data on success', () => {
-            (mockDialog.open as jest.Mock).mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of(true)),
+            (mockDialog.open as Mock).mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of(true)),
             });
 
             component['openValidateDialog']('dept-2');
@@ -430,8 +431,8 @@ describe('GeneralMeasuresComponent', () => {
         });
 
         it('should not validate when dialog is cancelled', () => {
-            (mockDialog.open as jest.Mock).mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of(false)),
+            (mockDialog.open as Mock).mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of(false)),
             });
 
             component['openValidateDialog']('dept-2');
@@ -440,8 +441,8 @@ describe('GeneralMeasuresComponent', () => {
         });
 
         it('should forward to department and reload data on success', () => {
-            (mockDialog.open as jest.Mock).mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(of({message: 'Bitte ergänzen.', forwardToAdmin: false})),
+            (mockDialog.open as Mock).mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(of({message: 'Bitte ergänzen.', forwardToAdmin: false})),
             });
 
             component['openForwardDialog'](mockGeneralMeasures[1]);

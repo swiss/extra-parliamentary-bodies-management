@@ -8,23 +8,24 @@ import {PagingParameters} from '@api/PagingParameters';
 import {RequestsAndReportsFilterParameters} from '@api/RequestsAndReportsFilterParameters';
 import {SortParameter} from '@api/SortParameter';
 import {firstValueFrom, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {CommitteesService} from './committees.service';
 
 describe('CommitteesService', () => {
     let service: CommitteesService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-        put: jest.fn(() => of()),
-        post: jest.fn(() => of()),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+        put: vi.fn(() => of()),
+        post: vi.fn(() => of()),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new CommitteesService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

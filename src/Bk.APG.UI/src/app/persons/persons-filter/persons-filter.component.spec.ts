@@ -22,12 +22,12 @@ describe('PersonFilterComponent', () => {
     let fixture: ComponentFixture<PersonsFilterComponent>;
 
     const masterDataServiceMock = {
-        languages: jest.fn(),
-        cantons: jest.fn(),
+        languages: vi.fn(),
+        cantons: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const roles: Role[] = [Role.Admin];
@@ -37,9 +37,9 @@ describe('PersonFilterComponent', () => {
     };
 
     const searchStorageServiceMock = {
-        getParams: jest.fn(),
-        setParams: jest.fn(),
-        removeParams: jest.fn(),
+        getParams: vi.fn(),
+        setParams: vi.fn(),
+        removeParams: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -72,8 +72,8 @@ describe('PersonFilterComponent', () => {
     });
 
     afterEach(() => {
-        jest.useRealTimers();
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -85,7 +85,7 @@ describe('PersonFilterComponent', () => {
     });
 
     it('should filter', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
 
         component.form = formBuilder.group({
             freeText: formBuilder.control<string | null>('test'),
@@ -122,7 +122,7 @@ describe('PersonFilterComponent', () => {
     });
 
     it('should apply filter after reset', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
 
         component.reset();
 
@@ -137,16 +137,16 @@ describe('PersonFilterComponent', () => {
     });
 
     it('should refresh filter', () => {
-        jest.useFakeTimers();
-        jest.spyOn(component.filter, 'emit');
+        vi.useFakeTimers();
+        vi.spyOn(component.filter, 'emit');
         component.form.controls.freeText.setValue('freeText');
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
     });
 
     it('should refresh filter for checkboxes', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
         component.form.controls.hasActiveMembership.setValue([true]);
         component.form.controls.cantons.setValue(['TI']);
         component.form.controls.languages.setValue(['DE']);

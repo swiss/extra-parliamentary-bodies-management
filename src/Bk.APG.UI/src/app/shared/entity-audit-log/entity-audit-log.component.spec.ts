@@ -4,11 +4,12 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {MockPipe} from 'ng-mocks';
 import {of, Subject} from 'rxjs';
+import {Mock} from 'vitest';
 import {EntityAuditLogComponent} from './entity-audit-log.component';
 
 describe('EntityAuditLogComponent', () => {
     type EntityAuditLogServiceStub = {
-        getEntityAuditLogs: jest.Mock;
+        getEntityAuditLogs: Mock;
         reload$: Subject<void>;
     };
     let entityAuditLogServiceMock: EntityAuditLogServiceStub;
@@ -39,7 +40,7 @@ describe('EntityAuditLogComponent', () => {
         const reload$ = new Subject<void>();
         entityAuditLogServiceMock = {
             reload$,
-            getEntityAuditLogs: jest.fn().mockReturnValue(
+            getEntityAuditLogs: vi.fn().mockReturnValue(
                 of({
                     items: mockAuditLogs,
                     total: 2,

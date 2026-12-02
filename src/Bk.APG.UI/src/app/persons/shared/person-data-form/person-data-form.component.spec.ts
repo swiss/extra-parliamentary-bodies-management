@@ -30,34 +30,34 @@ describe('PersonDataFormComponent', () => {
     let component: PersonDataFormComponent;
     let fixture: ComponentFixture<PersonDataFormComponent>;
     const masterDataServiceMock = {
-        salutations: jest.fn(),
-        genders: jest.fn(),
-        languages: jest.fn(),
-        cantons: jest.fn(),
-        legislaturePeriods: jest.fn(),
-        councils: jest.fn(),
-        offices: jest.fn(),
-        countries: jest.fn(),
-        getOccupationsByName: jest.fn(),
+        salutations: vi.fn(),
+        genders: vi.fn(),
+        languages: vi.fn(),
+        cantons: vi.fn(),
+        legislaturePeriods: vi.fn(),
+        councils: vi.fn(),
+        offices: vi.fn(),
+        countries: vi.fn(),
+        getOccupationsByName: vi.fn(),
     };
 
     const personsServiceMock = {
-        getSimilarPersons: jest.fn(),
-        generateSalutation: jest.fn(),
+        getSimilarPersons: vi.fn(),
+        generateSalutation: vi.fn(),
         reload$: new Subject(),
     };
 
     const addressServiceMock = {
-        getAddressSuggestions: jest.fn(),
+        getAddressSuggestions: vi.fn(),
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -138,8 +138,8 @@ describe('PersonDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.useRealTimers();
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create the component', () => {
@@ -844,14 +844,14 @@ describe('PersonDataFormComponent', () => {
 
     describe('subscribeToAddressChanges', () => {
         it('should update filteredZipsAndCitiesOffice when valid street value is set', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [
                 {zip: '5000', city: 'CityA', street: '', canton: {id: 'AG'}},
                 {zip: '4000', city: 'CityB', street: '', canton: {id: 'AG'}},
             ];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.street.setValue('Test');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([
                 {zip: '4000', city: 'CityB', street: '', canton: {id: 'AG'}, id: ';4000;CityB;AG'},
                 {zip: '5000', city: 'CityA', street: '', canton: {id: 'AG'}, id: ';5000;CityA;AG'},
@@ -859,41 +859,41 @@ describe('PersonDataFormComponent', () => {
         });
 
         it('should update filteredZipsAndCitiesOffice when valid city value is set', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [{zip: '3000', city: 'TestCity', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.city.setValue('TestCity');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([{zip: '3000', city: 'TestCity', street: '', canton: {id: 'AG'}, id: ';3000;TestCity;AG'}]);
         });
 
         it('should update filteredZipsAndCitiesOffice when valid zip value is set', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [{zip: '6000', city: 'CityC', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.zip.setValue('6000');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([{zip: '6000', city: 'CityC', street: '', canton: {id: 'AG'}, id: ';6000;CityC;AG'}]);
         });
 
         it('should not update filteredZipsAndCitiesOffice when street value is invalid', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [{zip: '6000', city: 'CityC', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.officeAddress.controls.street.setValue('Tes');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesOffice()).toEqual([]);
         });
 
         it('should update filteredZipsAndCitiesPrivate when valid street value is set', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [
                 {zip: '7000', city: 'CityD', street: '', canton: {id: 'AG'}},
                 {zip: '6500', city: 'CityE', street: '', canton: {id: 'AG'}},
             ];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.street.setValue('Test');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([
                 {zip: '6500', city: 'CityE', street: '', canton: {id: 'AG'}, id: ';6500;CityE;AG'},
                 {zip: '7000', city: 'CityD', street: '', canton: {id: 'AG'}, id: ';7000;CityD;AG'},
@@ -901,38 +901,38 @@ describe('PersonDataFormComponent', () => {
         });
 
         it('should update filteredZipsAndCitiesPrivate when valid city value is set', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [{zip: '8000', city: 'TestCityPrivate', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.city.setValue('TestCityPrivate');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([
                 {zip: '8000', city: 'TestCityPrivate', street: '', canton: {id: 'AG'}, id: ';8000;TestCityPrivate;AG'},
             ]);
         });
 
         it('should update filteredZipsAndCitiesPrivate when valid zip value is set', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [{zip: '9000', city: 'CityF', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.zip.setValue('9000');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([{zip: '9000', city: 'CityF', street: '', canton: {id: 'AG'}, id: ';9000;CityF;AG'}]);
         });
 
         it('should not update filteredZipsAndCitiesPrivate when zip value is invalid', () => {
-            jest.useFakeTimers();
+            vi.useFakeTimers();
             const suggestions = [{zip: '9000', city: 'CityF', street: '', canton: {id: 'AG'}}];
             addressServiceMock.getAddressSuggestions.mockReturnValue(of(suggestions));
             component.personForm.controls.privateAddress.controls.zip.setValue('9');
-            jest.advanceTimersByTime(300);
+            vi.advanceTimersByTime(300);
             expect(component.filteredZipsAndCitiesPrivate()).toEqual([]);
         });
     });
 
     describe('Salutation Generation Effect', () => {
         beforeEach(() => {
-            personsServiceMock.generateSalutation = jest.fn().mockReturnValue(of('Sehr geehrte Frau Dr. Müller'));
+            personsServiceMock.generateSalutation = vi.fn().mockReturnValue(of('Sehr geehrte Frau Dr. Müller'));
         });
 
         it('should update salutationText when surname changes', () => {

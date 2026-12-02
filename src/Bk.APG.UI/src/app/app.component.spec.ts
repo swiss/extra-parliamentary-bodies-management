@@ -23,15 +23,15 @@ describe('AppComponent', () => {
     const onLangChangeSubject = new Subject<{lang: string}>();
 
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'de'),
-        use: jest.fn(),
+        getCurrentLang: vi.fn(() => 'de'),
+        use: vi.fn(),
         onLangChange: onLangChangeSubject.asObservable(),
     };
     const isAuthenticated$ = new BehaviorSubject<boolean>(true);
     const userName$ = new BehaviorSubject<string>('test_name');
     const roles$Subject = new Subject<Role[]>();
     const authServiceMock = {
-        logout: jest.fn(),
+        logout: vi.fn(),
         isAuthenticated$: isAuthenticated$.asObservable(),
         userName$: userName$.asObservable(),
         roles$: roles$Subject.asObservable(),
@@ -45,7 +45,7 @@ describe('AppComponent', () => {
     };
 
     const generalElectionServiceMock = {
-        isGeneralElectionEnabled: jest.fn().mockReturnValue(false),
+        isGeneralElectionEnabled: vi.fn().mockReturnValue(false),
     };
 
     const informationServiceMock = {
@@ -53,7 +53,7 @@ describe('AppComponent', () => {
     };
 
     const froalaServiceMock = {
-        initializePlugins: jest.fn(),
+        initializePlugins: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -85,7 +85,7 @@ describe('AppComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create the app', () => {

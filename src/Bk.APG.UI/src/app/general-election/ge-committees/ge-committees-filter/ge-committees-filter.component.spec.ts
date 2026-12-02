@@ -25,15 +25,15 @@ describe('GeCommitteesFilterComponent', () => {
     let fixture: ComponentFixture<GeneralElectionCommitteesFilterComponent>;
 
     const masterDataServiceMock = {
-        levels: jest.fn(),
-        departments: jest.fn(),
+        levels: vi.fn(),
+        departments: vi.fn(),
         offices: signal([] as Office[]),
-        committeeTypes: jest.fn(),
-        terms: jest.fn(),
+        committeeTypes: vi.fn(),
+        terms: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const isDepartmentUserSubject = new BehaviorSubject(false);
@@ -44,13 +44,13 @@ describe('GeCommitteesFilterComponent', () => {
 
     const currentAssignmentSubject = new BehaviorSubject<EiamAssignment>({} as EiamAssignment);
     const eiamAssignmentServiceMock = {
-        getCurrentEiamAssignment: jest.fn(() => currentAssignmentSubject.asObservable()),
+        getCurrentEiamAssignment: vi.fn(() => currentAssignmentSubject.asObservable()),
     } as unknown as Partial<EiamAssignmentService>;
 
     const searchStorageServiceMock = {
-        getParams: jest.fn(),
-        setParams: jest.fn(),
-        removeParams: jest.fn(),
+        getParams: vi.fn(),
+        setParams: vi.fn(),
+        removeParams: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -81,12 +81,12 @@ describe('GeCommitteesFilterComponent', () => {
         component = fixture.componentInstance;
 
         fixture.detectChanges();
-        jest.useFakeTimers();
+        vi.useFakeTimers();
     });
 
     afterEach(() => {
-        jest.useRealTimers();
-        jest.clearAllMocks();
+        vi.useRealTimers();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -94,10 +94,10 @@ describe('GeCommitteesFilterComponent', () => {
     });
 
     it('should filter', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
 
         component.form.controls.departments.setValue(['foo']);
-        jest.advanceTimersByTime(0);
+        vi.advanceTimersByTime(0);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
         expect(component.filter.emit).toHaveBeenCalledWith({
@@ -139,20 +139,20 @@ describe('GeCommitteesFilterComponent', () => {
     });
 
     it('should apply filter after reset', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
 
         component.reset();
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
         expect(searchStorageServiceMock.removeParams).toHaveBeenCalledTimes(1);
     });
 
     it('should refresh filter for field freeText', () => {
-        jest.spyOn(component.filter, 'emit');
+        vi.spyOn(component.filter, 'emit');
         component.form.controls.freeText.setValue('freeText');
 
-        jest.advanceTimersByTime(500);
+        vi.advanceTimersByTime(500);
 
         expect(component.filter.emit).toHaveBeenCalledTimes(1);
     });

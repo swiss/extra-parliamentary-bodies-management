@@ -28,17 +28,17 @@ describe('ContactPointFormComponent', () => {
     let fixture: ComponentFixture<ContactPointFormComponent>;
 
     const masterDataServiceMock = {
-        getOfficeByName: jest.fn(),
-        languages: jest.fn(),
-        genders: jest.fn(),
+        getOfficeByName: vi.fn(),
+        languages: vi.fn(),
+        genders: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     beforeEach(async () => {

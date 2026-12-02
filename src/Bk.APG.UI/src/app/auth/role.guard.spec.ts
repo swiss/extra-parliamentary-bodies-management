@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRouteSnapshot, Router, UrlTree} from '@angular/router';
-import {BehaviorSubject, Observable} from 'rxjs';
+import {BehaviorSubject, firstValueFrom, Observable} from 'rxjs';
 import {AuthService} from './auth.service';
 import {Role} from './Role';
 import {RoleGuard} from './role.guard';
@@ -10,7 +10,7 @@ describe('RoleGuard', () => {
     let guard: RoleGuard;
     const routeMock = {} as ActivatedRouteSnapshot;
     const routerMock = {
-        createUrlTree: jest.fn(),
+        createUrlTree: vi.fn(),
     };
 
     const urlTree = {};
@@ -34,7 +34,7 @@ describe('RoleGuard', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         userInfoSubject.next({roles: []});
         rolesSubject.next([]);
     });
@@ -57,37 +57,28 @@ describe('RoleGuard', () => {
         expect(guard).toBeTruthy();
     });
 
-    it('reroutes to unauthorized if user doesnt have any role', done => {
-        const result = guard.canActivate(routeMock) as Observable<UrlTree>;
+    it('reroutes to unauthorized if user doesnt have any role', async () => {
+        const resultValue = await firstValueFrom(guard.canActivate(routeMock) as Observable<UrlTree>);
 
-        result.subscribe(resultValue => {
-            expect(resultValue).toEqual(urlTree);
-            expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/unauthorized']);
-            done();
-        });
+        expect(resultValue).toEqual(urlTree);
+        expect(routerMock.createUrlTree).toHaveBeenCalledWith(['/unauthorized']);
     });
 
-    it('doesnt reroute if user is admin', done => {
+    it('doesnt reroute if user is admin', async () => {
         rolesSubject.next([Role.Admin]);
 
-        const result = guard.canActivate(routeMock) as Observable<boolean>;
+        const resultValue = await firstValueFrom(guard.canActivate(routeMock) as Observable<boolean>);
 
-        result.subscribe(resultValue => {
-            expect(resultValue).toEqual(true);
-            expect(routerMock.createUrlTree).toHaveBeenCalledTimes(0);
-            done();
-        });
+        expect(resultValue).toEqual(true);
+        expect(routerMock.createUrlTree).toHaveBeenCalledTimes(0);
     });
 
-    it('doesnt reroute if user is allow', done => {
+    it('doesnt reroute if user is allow', async () => {
         rolesSubject.next([Role.Allow]);
 
-        const result = guard.canActivate(routeMock) as Observable<boolean>;
+        const resultValue = await firstValueFrom(guard.canActivate(routeMock) as Observable<boolean>);
 
-        result.subscribe(resultValue => {
-            expect(resultValue).toEqual(true);
-            expect(routerMock.createUrlTree).toHaveBeenCalledTimes(0);
-            done();
-        });
+        expect(resultValue).toEqual(true);
+        expect(routerMock.createUrlTree).toHaveBeenCalledTimes(0);
     });
 });

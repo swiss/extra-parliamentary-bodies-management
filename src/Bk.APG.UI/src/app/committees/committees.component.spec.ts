@@ -17,13 +17,13 @@ describe('CommitteesComponent', () => {
 
     beforeEach(async () => {
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: new Subject(),
         };
 
         routeMock = {};
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         await TestBed.configureTestingModule({
@@ -48,7 +48,7 @@ describe('CommitteesComponent', () => {
 
     describe('onPageChange', () => {
         it('should update pagingParams and trigger reload$', () => {
-            const reloadSpy = jest.spyOn(component.reload$, 'next');
+            const reloadSpy = vi.spyOn(component.reload$, 'next');
             const pageEvent = {pageSize: 100, pageIndex: 2, length: 200};
 
             component.onPageChange(pageEvent);
@@ -61,7 +61,7 @@ describe('CommitteesComponent', () => {
 
     describe('onSort', () => {
         it('should update currentSort and trigger reload$', () => {
-            const reloadSpy = jest.spyOn(component.reload$, 'next');
+            const reloadSpy = vi.spyOn(component.reload$, 'next');
             const sortEvent = {active: 'committeeId', direction: 'desc'};
 
             component.onSort(sortEvent as Sort);
@@ -74,7 +74,7 @@ describe('CommitteesComponent', () => {
 
     describe('onFilter', () => {
         it('should update filterValue and trigger reload$', () => {
-            const reloadSpy = jest.spyOn(component.reload$, 'next');
+            const reloadSpy = vi.spyOn(component.reload$, 'next');
             const filterParams = {
                 freeText: 'test',
                 hasActiveMembership: [true],

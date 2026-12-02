@@ -9,6 +9,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {AuthService} from '../../../../auth/auth.service';
 import {CommitteesService} from '../../../../committees/committees.service';
 import {CommitteeDetailsService} from '../../committee-details.service';
@@ -48,19 +49,19 @@ describe('ContactPointEditComponent', () => {
         };
 
         contactPointsServiceMock = {
-            getContactPointForUpdate: jest.fn(),
-            updateContactPoint: jest.fn(),
+            getContactPointForUpdate: vi.fn(),
+            updateContactPoint: vi.fn(),
             reload$: reloadSubject,
         };
 
         notificationServiceMock = {
-            warning: jest.fn(),
-            success: jest.fn(),
-            error: jest.fn(),
+            warning: vi.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         committeesServiceMock = {
-            getCommitteeDetails: jest.fn(),
+            getCommitteeDetails: vi.fn(),
         };
 
         activatedRouteMock = {
@@ -70,7 +71,7 @@ describe('ContactPointEditComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         await TestBed.configureTestingModule({
@@ -89,8 +90,8 @@ describe('ContactPointEditComponent', () => {
             schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
 
-        (contactPointsServiceMock.getContactPointForUpdate as jest.Mock).mockReturnValue(of({id: '123', companyName: 'Test AG'}));
-        (committeesServiceMock.getCommitteeDetails as jest.Mock).mockReturnValue(of({id: '123', description: 'Gremium für alles'}));
+        (contactPointsServiceMock.getContactPointForUpdate as Mock).mockReturnValue(of({id: '123', companyName: 'Test AG'}));
+        (committeesServiceMock.getCommitteeDetails as Mock).mockReturnValue(of({id: '123', description: 'Gremium für alles'}));
 
         fixture = TestBed.createComponent(ContactPointEditComponent);
         component = fixture.componentInstance;
@@ -100,16 +101,16 @@ describe('ContactPointEditComponent', () => {
             pristine: true,
             events: eventsSubject.asObservable(),
             valid: true,
-            reset: jest.fn(),
-            markAsTouched: jest.fn(),
+            reset: vi.fn(),
+            markAsTouched: vi.fn(),
         });
         component.form = form;
 
-        component.contactPointToUpdate.set({} as unknown as ContactPointUpdate);
+        component.contactPointToUpdate.set({committeeId: 'committee-1'} as unknown as ContactPointUpdate);
 
         fixture.detectChanges();
         await fixture.whenStable();
-        jest.spyOn(component.formComponent(), 'buildContactPointModification').mockImplementation(() => component.contactPointToUpdate()!);
+        vi.spyOn(component.formComponent(), 'buildContactPointModification').mockImplementation(() => component.contactPointToUpdate()!);
     });
 
     it('should create', () => {
@@ -127,10 +128,11 @@ describe('ContactPointEditComponent', () => {
         });
 
         it('should call updateContactPoint and handle success', async () => {
-            (contactPointsServiceMock.updateContactPoint as jest.Mock).mockReturnValue(of({}));
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+            (contactPointsServiceMock.updateContactPoint as Mock).mockReturnValue(of({}));
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
             const contactPointBeforeSave = {
                 id: '1',
+                committeeId: 'committee-1',
                 contactPointTypeUri: 'my.uri.com',
                 beginDate: new Date(2025, 1, 1),
                 endDate: new Date(2025, 12, 31),
@@ -186,7 +188,7 @@ describe('ContactPointEditComponent', () => {
 
             expect(contactPointsServiceMock.updateContactPoint).toHaveBeenCalled();
             expect(reloadNextSpy).toHaveBeenCalled();
-            expect(routerMock.navigate).toHaveBeenCalledWith(['committees'], {queryParams: {tab: 'contacts'}, replaceUrl: true});
+            expect(routerMock.navigate).toHaveBeenCalledWith(['committees', 'committee-1'], {queryParams: {tab: 'contacts'}, replaceUrl: true});
 
             await fixture.whenStable();
 
@@ -195,7 +197,7 @@ describe('ContactPointEditComponent', () => {
         });
 
         it('should handle updateContactPoint error', () => {
-            (contactPointsServiceMock.updateContactPoint as jest.Mock).mockReturnValue(throwError(() => new Error('Update failed')));
+            (contactPointsServiceMock.updateContactPoint as Mock).mockReturnValue(throwError(() => new Error('Update failed')));
 
             component.save();
 
@@ -225,7 +227,7 @@ describe('ContactPointEditComponent', () => {
         it('should navigate back from form', () => {
             component.back();
 
-            expect(routerMock.navigate).toHaveBeenCalledWith(['committees'], {queryParams: {tab: 'contacts'}, replaceUrl: true});
+            expect(routerMock.navigate).toHaveBeenCalledWith(['committees', 'committee-1'], {queryParams: {tab: 'contacts'}, replaceUrl: true});
         });
     });
 });

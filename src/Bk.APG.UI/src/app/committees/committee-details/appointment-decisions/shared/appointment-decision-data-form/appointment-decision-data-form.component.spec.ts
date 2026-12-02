@@ -6,7 +6,7 @@ import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/
 import {MatFormField, MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelect, MatSelectChange} from '@angular/material/select';
 import {TranslatePipe} from '@ngx-translate/core';
-import {ObEUploadEventType, ObFileUploadModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {ObErrorMessagesDirective, ObEUploadEventType, ObFileUploadModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {MockComponents, MockDirective, MockModule, MockPipe} from 'ng-mocks';
@@ -39,12 +39,12 @@ describe('AppointmentDecisionDataFormComponent', () => {
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -85,7 +85,7 @@ describe('AppointmentDecisionDataFormComponent', () => {
     } as unknown as Partial<MasterDataService>;
 
     const appointmentDecisionServiceMock = {
-        downloadFile: jest.fn().mockReturnValue(of()),
+        downloadFile: vi.fn().mockReturnValue(of()),
     };
 
     beforeEach(async () => {
@@ -99,6 +99,7 @@ describe('AppointmentDecisionDataFormComponent', () => {
                 MockComponents(MatFormField, MatOption, MatSelect, MatDatepicker, MatDatepickerToggle),
                 MockPipe(TranslatePipe),
                 MockDirective(ObUnsavedChangesDirective),
+                MockDirective(ObErrorMessagesDirective),
             ],
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
@@ -116,7 +117,7 @@ describe('AppointmentDecisionDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

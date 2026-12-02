@@ -4,27 +4,27 @@ import {downloadFileFromHttpResponse} from './file-util';
 describe('fileUtil', () => {
     const windowMock = {
         URL: {
-            createObjectURL: jest.fn(),
+            createObjectURL: vi.fn(),
         },
     };
 
     const documentMock = {
-        createElement: jest.fn(),
+        createElement: vi.fn(),
         body: {
-            appendChild: jest.fn(),
-            removeChild: jest.fn(),
+            appendChild: vi.fn(),
+            removeChild: vi.fn(),
         },
     };
 
     const elementMock = {
-        setAttribute: jest.fn(),
-        click: jest.fn(),
+        setAttribute: vi.fn(),
+        click: vi.fn(),
         href: '',
     };
 
     const responseMock = {
         headers: {
-            get: jest.fn(),
+            get: vi.fn(),
         },
     };
 
@@ -34,7 +34,7 @@ describe('fileUtil', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should get file name from response headers', () => {

@@ -15,7 +15,7 @@ describe('DateAdapter', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create an instance', () => {
@@ -24,7 +24,7 @@ describe('DateAdapter', () => {
 
     it('should parse dd.MM.yyyy', () => {
         const value = '01.01.20';
-        const date = dateAdapter.parse(value) ?? fail();
+        const date = dateAdapter.parse(value) ?? expect.fail('value could not be parsed');
 
         expect(dateAdapter.isValid(date)).toBe(true);
     });
@@ -55,7 +55,7 @@ describe('DateAdapter', () => {
 
     it('should parse long month and year', () => {
         const value = 'Sep 2030';
-        const date = dateAdapter.parse(value) ?? fail();
+        const date = dateAdapter.parse(value) ?? expect.fail('value could not be parsed');
 
         expect(dateAdapter.isValid(date)).toBe(true);
     });

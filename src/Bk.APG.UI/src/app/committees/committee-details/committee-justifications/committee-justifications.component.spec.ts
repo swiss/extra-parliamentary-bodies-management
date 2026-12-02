@@ -35,12 +35,12 @@ describe('CommitteeJustificationsComponent', () => {
     const reloadSubject = new Subject<void>();
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const committeesServiceMock = {
-        getCommitteeJustificationForUpdate: jest.fn(() => of()),
-        updateCommitteeJustification: jest.fn(),
+        getCommitteeJustificationForUpdate: vi.fn(() => of()),
+        updateCommitteeJustification: vi.fn(),
         reload$: reloadSubject,
     };
 
@@ -49,12 +49,12 @@ describe('CommitteeJustificationsComponent', () => {
     };
 
     const notificationServiceMock: Partial<ObNotificationService> = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const mockGeneralElectionService = {
-        isGeneralElectionVisible: jest.fn(),
+        isGeneralElectionVisible: vi.fn(),
     };
 
     const reloadEntityAuditLogSubject = new Subject<void>();
@@ -109,8 +109,8 @@ describe('CommitteeJustificationsComponent', () => {
 
     describe('save', () => {
         it('should handle updateCommitteeJustification error', () => {
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-            const reloadEntityAuditLogNextSpy = jest.spyOn(reloadEntityAuditLogSubject, 'next');
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+            const reloadEntityAuditLogNextSpy = vi.spyOn(reloadEntityAuditLogSubject, 'next');
             committeesServiceMock.updateCommitteeJustification.mockReturnValue(throwError(() => new Error('Create failed')));
 
             component.save();

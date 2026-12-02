@@ -75,23 +75,23 @@ describe('RichTextEditorComponent', () => {
             value: () => ({
                 _editor: {
                     edit: {
-                        on: jest.fn(),
-                        off: jest.fn(),
+                        on: vi.fn(),
+                        off: vi.fn(),
                     },
                 },
             }),
         });
 
-        jest.spyOn(component as any, 'monitorControlStatus').mockImplementation(() => {});
-        jest.spyOn(component as any, 'reloadEditor').mockImplementation(() => {});
-        jest.spyOn(component as any, 'enableOrDisableEditor').mockImplementation(() => {});
+        vi.spyOn(component as any, 'monitorControlStatus').mockImplementation(() => {});
+        vi.spyOn(component as any, 'reloadEditor').mockImplementation(() => {});
+        vi.spyOn(component as any, 'enableOrDisableEditor').mockImplementation(() => {});
 
         fixture.detectChanges();
         await fixture.whenStable();
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -194,7 +194,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should recreate the editor when Froala initialized without its editing area', () => {
-        const recreateEditor = jest.spyOn(component as any, 'recreateEditor');
+        const recreateEditor = vi.spyOn(component as any, 'recreateEditor');
         (component as any).elementRef.nativeElement.querySelectorAll('.fr-element').forEach((element: Element) => element.remove());
 
         (component.options() as any).events.initialized();
@@ -203,7 +203,7 @@ describe('RichTextEditorComponent', () => {
     });
 
     it('should keep the editor when Froala initialized with its editing area', () => {
-        const recreateEditor = jest.spyOn(component as any, 'recreateEditor');
+        const recreateEditor = vi.spyOn(component as any, 'recreateEditor');
         const editingArea = document.createElement('div');
         editingArea.className = 'fr-element';
         (component as any).elementRef.nativeElement.appendChild(editingArea);
@@ -224,11 +224,11 @@ describe('RichTextEditorComponent', () => {
     });
 
     describe('flite plugin', () => {
-        const mockAddDictionary = jest.fn();
-        const mockSetLanguage = jest.fn();
-        const mockSetUserInfo = jest.fn();
+        const mockAddDictionary = vi.fn();
+        const mockSetLanguage = vi.fn();
+        const mockSetUserInfo = vi.fn();
 
-        const mockRefresh = jest.fn();
+        const mockRefresh = vi.fn();
         const mockEditor = {
             toolbar: {
                 refresh: mockRefresh,
@@ -280,11 +280,11 @@ describe('RichTextEditorComponent', () => {
     });
 
     describe('lance plugin', () => {
-        const mockCreateAnnotationsUI = jest.fn();
-        const mockRefresh = jest.fn();
-        const mockGetAnnotations = jest.fn();
-        const mockAddUsers = jest.fn();
-        const mockSetUserId = jest.fn();
+        const mockCreateAnnotationsUI = vi.fn();
+        const mockRefresh = vi.fn();
+        const mockGetAnnotations = vi.fn();
+        const mockAddUsers = vi.fn();
+        const mockSetUserId = vi.fn();
 
         const mockAnnotations = {
             addUsers: mockAddUsers,
@@ -292,7 +292,7 @@ describe('RichTextEditorComponent', () => {
         };
 
         const mockLanceUI = {
-            init: jest.fn(),
+            init: vi.fn(),
         };
 
         const mockEditor = {
@@ -318,11 +318,11 @@ describe('RichTextEditorComponent', () => {
         });
 
         it('should add Italian dictionary when lance::init event is triggered', async () => {
-            const mockSetLanguage = jest.fn().mockResolvedValue(undefined);
-            const mockAddDictionary = jest.fn();
-            const mockLanceUIInit = jest.fn().mockResolvedValue(undefined);
-            const mockAddUsers = jest.fn();
-            const mockSetUserId = jest.fn();
+            const mockSetLanguage = vi.fn().mockResolvedValue(undefined);
+            const mockAddDictionary = vi.fn();
+            const mockLanceUIInit = vi.fn().mockResolvedValue(undefined);
+            const mockAddUsers = vi.fn();
+            const mockSetUserId = vi.fn();
 
             const mockLanceEvent = {
                 lance: {
@@ -330,10 +330,10 @@ describe('RichTextEditorComponent', () => {
                     addDictionary: mockAddDictionary,
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: mockLanceUIInit}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: mockLanceUIInit}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
+                    getAnnotations: vi.fn().mockReturnValue({
                         addUsers: mockAddUsers,
                         setUserId: mockSetUserId,
                     }),
@@ -348,16 +348,16 @@ describe('RichTextEditorComponent', () => {
         it('should set language on lance::init event', async () => {
             const mockLanceEvent = {
                 lance: {
-                    setLanguage: jest.fn().mockResolvedValue(undefined),
-                    addDictionary: jest.fn(),
+                    setLanguage: vi.fn().mockResolvedValue(undefined),
+                    addDictionary: vi.fn(),
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: jest.fn().mockResolvedValue(undefined)}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: vi.fn().mockResolvedValue(undefined)}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
-                        addUsers: jest.fn(),
-                        setUserId: jest.fn(),
+                    getAnnotations: vi.fn().mockReturnValue({
+                        addUsers: vi.fn(),
+                        setUserId: vi.fn(),
                     }),
                 },
             };
@@ -368,21 +368,18 @@ describe('RichTextEditorComponent', () => {
         });
 
         it('should create annotations UI with correct configuration when container exists', async () => {
-            const mockContainer = document.createElement('div');
-            jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(mockContainer);
-
             const mockLanceEvent = {
                 lance: {
-                    setLanguage: jest.fn().mockResolvedValue(undefined),
-                    addDictionary: jest.fn(),
+                    setLanguage: vi.fn().mockResolvedValue(undefined),
+                    addDictionary: vi.fn(),
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: jest.fn().mockResolvedValue(undefined)}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: vi.fn().mockResolvedValue(undefined)}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
-                        addUsers: jest.fn(),
-                        setUserId: jest.fn(),
+                    getAnnotations: vi.fn().mockReturnValue({
+                        addUsers: vi.fn(),
+                        setUserId: vi.fn(),
                     }),
                 },
             };
@@ -393,23 +390,21 @@ describe('RichTextEditorComponent', () => {
         });
 
         it('should initialize annotations UI with correct options', async () => {
-            const mockContainer = document.createElement('div');
-            mockContainer.className = 'annotations-container';
-            const mockLanceUIInit = jest.fn().mockResolvedValue(undefined);
-            jest.spyOn(fixture.nativeElement, 'querySelector').mockReturnValue(mockContainer);
+            const container = fixture.nativeElement.querySelector('.annotations-container');
+            const mockLanceUIInit = vi.fn().mockResolvedValue(undefined);
 
             const mockLanceEvent = {
                 lance: {
-                    setLanguage: jest.fn().mockResolvedValue(undefined),
-                    addDictionary: jest.fn(),
+                    setLanguage: vi.fn().mockResolvedValue(undefined),
+                    addDictionary: vi.fn(),
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: mockLanceUIInit}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: mockLanceUIInit}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
-                        addUsers: jest.fn(),
-                        setUserId: jest.fn(),
+                    getAnnotations: vi.fn().mockReturnValue({
+                        addUsers: vi.fn(),
+                        setUserId: vi.fn(),
                     }),
                 },
             };
@@ -419,7 +414,7 @@ describe('RichTextEditorComponent', () => {
             expect(mockLanceUIInit).toHaveBeenCalledWith({
                 owner: mockLanceEvent.lance.getAnnotations(),
                 generateUI: true,
-                container: mockContainer,
+                container,
                 resolvedDisplayPolicy: 'fold',
             });
         });
@@ -431,19 +426,19 @@ describe('RichTextEditorComponent', () => {
                 lastName: 'Smith',
             };
 
-            const mockAddUsers = jest.fn();
-            const mockSetUserId = jest.fn();
+            const mockAddUsers = vi.fn();
+            const mockSetUserId = vi.fn();
 
             const mockLanceEvent = {
                 lance: {
-                    setLanguage: jest.fn().mockResolvedValue(undefined),
-                    addDictionary: jest.fn(),
+                    setLanguage: vi.fn().mockResolvedValue(undefined),
+                    addDictionary: vi.fn(),
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: jest.fn().mockResolvedValue(undefined)}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: vi.fn().mockResolvedValue(undefined)}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
+                    getAnnotations: vi.fn().mockReturnValue({
                         addUsers: mockAddUsers,
                         setUserId: mockSetUserId,
                     }),
@@ -464,19 +459,19 @@ describe('RichTextEditorComponent', () => {
                 lastName: 'Smith',
             };
 
-            const mockSetUserId = jest.fn();
+            const mockSetUserId = vi.fn();
 
             const mockLanceEvent = {
                 lance: {
-                    setLanguage: jest.fn().mockResolvedValue(undefined),
-                    addDictionary: jest.fn(),
+                    setLanguage: vi.fn().mockResolvedValue(undefined),
+                    addDictionary: vi.fn(),
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: jest.fn().mockResolvedValue(undefined)}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: vi.fn().mockResolvedValue(undefined)}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
-                        addUsers: jest.fn(),
+                    getAnnotations: vi.fn().mockReturnValue({
+                        addUsers: vi.fn(),
                         setUserId: mockSetUserId,
                     }),
                 },
@@ -492,16 +487,16 @@ describe('RichTextEditorComponent', () => {
         it('should refresh toolbar when lance::init event is triggered', async () => {
             const mockLanceEvent = {
                 lance: {
-                    setLanguage: jest.fn().mockResolvedValue(undefined),
-                    addDictionary: jest.fn(),
+                    setLanguage: vi.fn().mockResolvedValue(undefined),
+                    addDictionary: vi.fn(),
                     App: {
                         LANCE: {
-                            createAnnotationsUI: jest.fn().mockReturnValue({init: jest.fn().mockResolvedValue(undefined)}),
+                            createAnnotationsUI: vi.fn().mockReturnValue({init: vi.fn().mockResolvedValue(undefined)}),
                         },
                     },
-                    getAnnotations: jest.fn().mockReturnValue({
-                        addUsers: jest.fn(),
-                        setUserId: jest.fn(),
+                    getAnnotations: vi.fn().mockReturnValue({
+                        addUsers: vi.fn(),
+                        setUserId: vi.fn(),
                     }),
                 },
             };

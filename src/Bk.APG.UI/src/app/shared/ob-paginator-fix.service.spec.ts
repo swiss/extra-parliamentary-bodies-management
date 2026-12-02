@@ -8,7 +8,7 @@ describe('ObPaginatorFixService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [ObPaginatorFixService, {provide: TranslateService, useValue: {stream: jest.fn(() => of({}))}}],
+            providers: [ObPaginatorFixService, {provide: TranslateService, useValue: {stream: vi.fn(() => of({}))}}],
         });
         service = TestBed.inject(ObPaginatorFixService);
         service['ofLabel'] = 'of';

@@ -12,9 +12,9 @@ describe('FormLettersSenderDataFormComponent', () => {
     let fixture: ComponentFixture<FormLettersSenderDataFormComponent>;
 
     const masterDataServiceMock = {
-        formLetterSenderFunctions: jest.fn().mockReturnValue([{id: 'f1', description: 'Function 1'}]),
-        departments: jest.fn().mockReturnValue([{id: 'd1', description: 'Department 1'}]),
-        offices: jest.fn().mockReturnValue([
+        formLetterSenderFunctions: vi.fn().mockReturnValue([{id: 'f1', description: 'Function 1'}]),
+        departments: vi.fn().mockReturnValue([{id: 'd1', description: 'Department 1'}]),
+        offices: vi.fn().mockReturnValue([
             {id: 'o1', departmentId: 'dep-a', name: 'Office A'},
             {id: 'o2', departmentId: 'dep-b', name: 'Office B'},
             {id: 'o3', departmentId: 'dep-a', name: 'Office C'},
@@ -22,7 +22,7 @@ describe('FormLettersSenderDataFormComponent', () => {
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -37,7 +37,7 @@ describe('FormLettersSenderDataFormComponent', () => {
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
-                {provide: TranslateService, useValue: {instant: jest.fn((key: string) => key)}},
+                {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
             ],
         }).compileComponents();
 

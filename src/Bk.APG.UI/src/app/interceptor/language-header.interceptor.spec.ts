@@ -10,17 +10,17 @@ describe('LanguageHeaderInterceptor', () => {
     };
 
     const headerMock = {
-        append: jest.fn(),
+        append: vi.fn(),
         test: 'test',
     };
 
     const requestMock = {
-        clone: jest.fn(),
+        clone: vi.fn(),
         headers: headerMock,
     };
 
     const nextMock = {
-        handle: jest.fn(),
+        handle: vi.fn(),
     };
 
     beforeEach(() => {
@@ -31,7 +31,7 @@ describe('LanguageHeaderInterceptor', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
