@@ -5,6 +5,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {MockPipes} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
+import {Mocked} from 'vitest';
 import {GeneralElectionCommitteeDetailsService} from '../../ge-committee-details.service';
 import {GeneralElectionCommitteeDataService} from '../ge-committee-data.service';
 import {ReadyForProposalForwardDialogComponent} from './ready-for-proposal-forward-dialog.component';
@@ -12,10 +13,10 @@ import {ReadyForProposalForwardDialogComponent} from './ready-for-proposal-forwa
 describe('ReadyForProposalForwardDialogComponent', () => {
     let component: ReadyForProposalForwardDialogComponent;
     let fixture: ComponentFixture<ReadyForProposalForwardDialogComponent>;
-    let dataService: jest.Mocked<GeneralElectionCommitteeDataService>;
-    let detailsService: jest.Mocked<GeneralElectionCommitteeDetailsService>;
-    let notificationService: jest.Mocked<ObNotificationService>;
-    let dialogRef: jest.Mocked<MatDialogRef<ReadyForProposalForwardDialogComponent>>;
+    let dataService: Mocked<GeneralElectionCommitteeDataService>;
+    let detailsService: Mocked<GeneralElectionCommitteeDetailsService>;
+    let notificationService: Mocked<ObNotificationService>;
+    let dialogRef: Mocked<MatDialogRef<ReadyForProposalForwardDialogComponent>>;
 
     const mockDialogData = {
         committeeId: 'committee-123',
@@ -23,20 +24,21 @@ describe('ReadyForProposalForwardDialogComponent', () => {
 
     beforeEach(async () => {
         dataService = {
-            getAssignmentsForReadyForProposalForward: jest.fn(() => of([])),
-            forwardReadyForProposal: jest.fn(() => of(undefined)),
-        } as unknown as jest.Mocked<GeneralElectionCommitteeDataService>;
+            getAssignmentsForReadyForProposalForward: vi.fn(() => of([])),
+            forwardReadyForProposal: vi.fn(() => of(undefined)),
+        } as unknown as Mocked<GeneralElectionCommitteeDataService>;
         detailsService = {
-            reload$: {next: jest.fn()},
-        } as unknown as jest.Mocked<GeneralElectionCommitteeDetailsService>;
+            reload$: {next: vi.fn()},
+        } as unknown as Mocked<GeneralElectionCommitteeDetailsService>;
 
         notificationService = {
-            success: jest.fn(),
-            error: jest.fn(),
-        } as unknown as jest.Mocked<ObNotificationService>;
-        dialogRef = {close: jest.fn()} as unknown as jest.Mocked<MatDialogRef<ReadyForProposalForwardDialogComponent>>;
+            success: vi.fn(),
+            error: vi.fn(),
+        } as unknown as Mocked<ObNotificationService>;
+        dialogRef = {close: vi.fn()} as unknown as Mocked<MatDialogRef<ReadyForProposalForwardDialogComponent>>;
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
+            instant: vi.fn((key: string) => key),
             onLangChange: new Subject(),
         };
 
@@ -61,7 +63,7 @@ describe('ReadyForProposalForwardDialogComponent', () => {
         component = fixture.componentInstance;
     });
 
-    afterEach(() => jest.clearAllMocks());
+    afterEach(() => vi.clearAllMocks());
 
     it('should create', () => {
         fixture.detectChanges();

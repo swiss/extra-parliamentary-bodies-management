@@ -37,10 +37,10 @@ describe('WorklistTaskCreateComponent', () => {
         const langChangeSubject = new Subject<LangChangeEvent>();
 
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: langChangeSubject,
-            get: jest.fn(),
-            instant: jest.fn((key: string) => key),
+            get: vi.fn(),
+            instant: vi.fn((key: string) => key),
         };
 
         mockAuthService = {
@@ -52,30 +52,30 @@ describe('WorklistTaskCreateComponent', () => {
         };
 
         mockWorklistService = {
-            create: jest.fn(),
+            create: vi.fn(),
         };
 
         mockNotificationService = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         mockHttpApiInterceptorEvents = {
-            deactivateNotificationOnNextAPICalls: jest.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
         };
 
         mockRouter = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         mockEiamAssignmentService = {
-            getAvailableEiamAssignments: jest.fn().mockReturnValue(of([])),
+            getAvailableEiamAssignments: vi.fn().mockReturnValue(of([])),
         };
 
         const dialogAfterClosedSubject = new Subject<boolean>();
         mockDialog = {
-            open: jest.fn().mockReturnValue({
-                afterClosed: jest.fn().mockReturnValue(dialogAfterClosedSubject.asObservable()),
+            open: vi.fn().mockReturnValue({
+                afterClosed: vi.fn().mockReturnValue(dialogAfterClosedSubject.asObservable()),
             } as Partial<MatDialogRef<ConfirmDialogComponent>>),
         };
 
@@ -85,7 +85,7 @@ describe('WorklistTaskCreateComponent', () => {
         ];
 
         mockGeneralElectionCommitteesService = {
-            getUnfinishedGeneralElectionCommitteeList: jest.fn().mockReturnValue(of(committeeList)),
+            getUnfinishedGeneralElectionCommitteeList: vi.fn().mockReturnValue(of(committeeList)),
         };
 
         const configsServiceMock = {
@@ -159,7 +159,7 @@ describe('WorklistTaskCreateComponent', () => {
 
     describe('save', () => {
         it('should mark all form controls as touched and return early when form is invalid', () => {
-            const markAllAsTouchedSpy = jest.spyOn(component.form, 'markAllAsTouched');
+            const markAllAsTouchedSpy = vi.spyOn(component.form, 'markAllAsTouched');
 
             component.save();
 
@@ -193,7 +193,7 @@ describe('WorklistTaskCreateComponent', () => {
 
             component.form.patchValue(formValue);
             (mockWorklistService.create as any).mockReturnValue(of({}));
-            const markAsPristineSpy = jest.spyOn(component.form, 'markAsPristine');
+            const markAsPristineSpy = vi.spyOn(component.form, 'markAsPristine');
 
             component.save();
 

@@ -29,24 +29,24 @@ describe('PersonInterestsComponent', () => {
     const langChangeSubject = new Subject();
     const translateServiceMock = {
         onLangChange: langChangeSubject.asObservable(),
-        getCurrentLang: jest.fn(() => 'de'),
+        getCurrentLang: vi.fn(() => 'de'),
     };
 
     const masterDataServiceMock = {
-        getInterestCommittees: jest.fn(),
-        getInterestFunctions: jest.fn(),
-        getInterestLegalForms: jest.fn(),
-        getLegalForms: jest.fn().mockReturnValue(of([])),
+        getInterestCommittees: vi.fn(),
+        getInterestFunctions: vi.fn(),
+        getInterestLegalForms: vi.fn(),
+        getLegalForms: vi.fn().mockReturnValue(of([])),
     };
 
     const personInterestsServiceMock = {
-        getInterestsByPersonId: jest.fn(),
-        saveInterestForPerson: jest.fn(),
+        getInterestsByPersonId: vi.fn(),
+        saveInterestForPerson: vi.fn(),
     };
 
     const reloadSubject = new Subject<void>();
     const personsServiceMock = {
-        getPersonDetails: jest.fn(),
+        getPersonDetails: vi.fn(),
         reload$: reloadSubject,
     };
 
@@ -57,8 +57,8 @@ describe('PersonInterestsComponent', () => {
     };
 
     const notificationServiceMock = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const reloadEntityAuditLogSubject = new Subject<void>();
@@ -74,7 +74,7 @@ describe('PersonInterestsComponent', () => {
         } as unknown as ActivatedRouteSnapshot,
     };
 
-    const mockRouter = {navigate: jest.fn()} as unknown as Router;
+    const mockRouter = {navigate: vi.fn()} as unknown as Router;
 
     beforeEach(async () => {
         eventsSubject = new Subject<ControlEvent>();
@@ -149,7 +149,7 @@ describe('PersonInterestsComponent', () => {
     });
 
     afterEach(() => {
-        jest.resetAllMocks();
+        vi.resetAllMocks();
     });
 
     it('should create', () => {
@@ -163,12 +163,12 @@ describe('PersonInterestsComponent', () => {
     });
 
     it('reset should call reset on interestsEditFormComponent and mark interestsForm as pristine and untouched', () => {
-        const editFormComponentMock = {reset: jest.fn()};
+        const editFormComponentMock = {reset: vi.fn()};
         // @ts-ignore
         component.interestsEditFormComponent = () => editFormComponentMock;
 
-        const markAsPristineSpy = jest.spyOn(component.form, 'markAsPristine');
-        const markAsUntouchedSpy = jest.spyOn(component.form, 'markAsUntouched');
+        const markAsPristineSpy = vi.spyOn(component.form, 'markAsPristine');
+        const markAsUntouchedSpy = vi.spyOn(component.form, 'markAsUntouched');
 
         component.reset();
 
@@ -182,10 +182,10 @@ describe('PersonInterestsComponent', () => {
         // @ts-ignore
         component.interestsEditFormComponent = () => editFormComponentMock;
 
-        const saveSpy = jest.spyOn(personInterestsServiceMock, 'saveInterestForPerson').mockReturnValue(of(currentInterests));
-        const reloadSpy = jest.spyOn(personsServiceMock.reload$, 'next');
-        const reloadEntityAuditLogSubject = jest.spyOn(entityAuditLogServiceMock.reload$, 'next');
-        const navigateSpy = jest.spyOn(mockRouter, 'navigate').mockResolvedValue(true);
+        const saveSpy = vi.spyOn(personInterestsServiceMock, 'saveInterestForPerson').mockReturnValue(of(currentInterests));
+        const reloadSpy = vi.spyOn(personsServiceMock.reload$, 'next');
+        const reloadEntityAuditLogSubject = vi.spyOn(entityAuditLogServiceMock.reload$, 'next');
+        const navigateSpy = vi.spyOn(mockRouter, 'navigate').mockResolvedValue(true);
 
         component.saveInterests();
 

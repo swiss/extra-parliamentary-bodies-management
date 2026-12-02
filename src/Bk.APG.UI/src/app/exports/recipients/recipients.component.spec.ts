@@ -13,6 +13,7 @@ import {WINDOW, ObHttpApiInterceptorEvents, ObNotificationService} from '@obliqu
 import {MasterDataService} from '@shared/master-data.service';
 import {MockModule, MockComponents, MockPipe, MockService} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {AuthService} from '../../auth/auth.service';
 import {GeneralElectionCommitteesService} from '../../general-election/ge-committees/ge-committees.service';
 import {FormLettersSenderService} from '../form-letters-sender/form-letters-sender.service';
@@ -32,12 +33,12 @@ describe('RecipientsComponent', () => {
 
     const generalElectionCommitteesServiceMock = {
         reload$: reloadSubject,
-        getCommitteeListForExport: jest.fn().mockReturnValue(of(committeeList)),
+        getCommitteeListForExport: vi.fn().mockReturnValue(of(committeeList)),
     };
 
-    const recipientsServiceMock: jest.Mocked<RecipientsService> = {
-        generateReport: jest.fn().mockReturnValue(of(new Blob())),
-    } as unknown as jest.Mocked<RecipientsService>;
+    const recipientsServiceMock: Mocked<RecipientsService> = {
+        generateReport: vi.fn().mockReturnValue(of(new Blob())),
+    } as unknown as Mocked<RecipientsService>;
 
     const activatedRouteMock: Partial<ActivatedRoute> = {
         snapshot: {
@@ -45,19 +46,19 @@ describe('RecipientsComponent', () => {
         } as unknown as ActivatedRouteSnapshot,
     };
 
-    const interceptorEventsMock: jest.Mocked<ObHttpApiInterceptorEvents> = {
-        deactivateSpinnerOnNextAPICalls: jest.fn(),
-        deactivateNotificationOnNextAPICalls: jest.fn(),
-    } as unknown as jest.Mocked<ObHttpApiInterceptorEvents>;
+    const interceptorEventsMock: Mocked<ObHttpApiInterceptorEvents> = {
+        deactivateSpinnerOnNextAPICalls: vi.fn(),
+        deactivateNotificationOnNextAPICalls: vi.fn(),
+    } as unknown as Mocked<ObHttpApiInterceptorEvents>;
 
-    const notificationServiceMock: jest.Mocked<ObNotificationService> = {
-        info: jest.fn(),
-        success: jest.fn(),
-        error: jest.fn(),
-    } as unknown as jest.Mocked<ObNotificationService>;
+    const notificationServiceMock: Mocked<ObNotificationService> = {
+        info: vi.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
+    } as unknown as Mocked<ObNotificationService>;
 
     const masterDataServiceMock = {
-        permittedDepartments: jest.fn(),
+        permittedDepartments: vi.fn(),
         permittedOffices: signal([
             {id: 'off1', text: 'Office 1', description: 'Office 1', departmentId: 'dep1'},
             {id: 'off2', text: 'Office 2', description: 'Office 2', departmentId: 'dep2'},
@@ -66,19 +67,19 @@ describe('RecipientsComponent', () => {
             {id: 'id1', text: 'type1', description: 'desc1', isDeleted: false},
             {id: 'id2', text: 'type2', description: 'desc2', isDeleted: true},
         ]),
-        committeeTypes: jest.fn(),
-        languages: jest.fn(),
+        committeeTypes: vi.fn(),
+        languages: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     const languageChangeEmitter = new EventEmitter<LangChangeEvent>();
     const translateServiceMock = {
         onLangChange: languageChangeEmitter,
-        getCurrentLang: jest.fn(() => 'de'),
-        instant: jest.fn(),
+        getCurrentLang: vi.fn(() => 'de'),
+        instant: vi.fn(),
     };
 
     const formLettersSenderServiceMock = {
-        getFormLettersSenderList: jest.fn().mockReturnValue(of([])),
+        getFormLettersSenderList: vi.fn().mockReturnValue(of([])),
     };
 
     beforeEach(async () => {
@@ -165,7 +166,7 @@ describe('RecipientsComponent', () => {
         component.form.controls.departments.setValue(['dep1']);
         component.form.controls.offices.setValue(['off1']);
 
-        const setValueSpy = jest.spyOn(component.form.controls.offices, 'setValue');
+        const setValueSpy = vi.spyOn(component.form.controls.offices, 'setValue');
         component.form.controls.departments.setValue(['dep1', 'dep2']);
 
         expect(setValueSpy).not.toHaveBeenCalled();

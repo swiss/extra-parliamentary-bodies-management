@@ -19,10 +19,10 @@ describe('PersonMembershipsComponent', () => {
 
     beforeEach(async () => {
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
         const personsServiceMock = {
-            getPersonMemberships: jest.fn().mockReturnValue(of([])),
+            getPersonMemberships: vi.fn().mockReturnValue(of([])),
         };
         const personDetailsServiceMock = {
             personDetails: signal({id: '123'}),
@@ -30,13 +30,14 @@ describe('PersonMembershipsComponent', () => {
         };
         const translateServiceMock = {
             onLangChange: new EventEmitter<LangChangeEvent>(),
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
         };
 
         const paramMapSubject = new BehaviorSubject<ParamMap>(convertToParamMap({id: '123'}));
         routeMock = {
             paramMap: paramMapSubject.asObservable(),
             snapshot: {
+                params: {id: '123'},
                 paramMap: convertToParamMap({id: '123'}),
             } as unknown as ActivatedRouteSnapshot,
         };

@@ -1,6 +1,7 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {AddressSearchDto} from '@api/AddressSearchDto';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {NO_SPINNER} from '../interceptor/no-spinner.interceptor';
 import {AddressService} from './address.service';
 
@@ -8,8 +9,8 @@ describe('AddressService', () => {
     let service: AddressService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+    } as unknown as Mocked<HttpClient>;
 
     const searchDto: AddressSearchDto = {
         street: 'Bahnhofstrasse',
@@ -22,7 +23,7 @@ describe('AddressService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

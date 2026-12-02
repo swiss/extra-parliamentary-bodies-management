@@ -9,21 +9,21 @@ describe('AuthGuard', () => {
     let guard: AuthGuard;
 
     const oidcSecurityServiceMock = {
-        checkAuth: jest.fn(),
-        forceRefreshSession: jest.fn(),
-        logoffAndRevokeTokens: jest.fn().mockReturnValue(of(null)),
-        authorize: jest.fn(),
+        checkAuth: vi.fn(),
+        forceRefreshSession: vi.fn(),
+        logoffAndRevokeTokens: vi.fn().mockReturnValue(of(null)),
+        authorize: vi.fn(),
     };
 
     const routerMock = {
-        navigate: jest.fn(),
-        navigateByUrl: jest.fn(),
+        navigate: vi.fn(),
+        navigateByUrl: vi.fn(),
     };
 
     const sessionStorageMock = {
-        getItem: jest.fn(),
-        setItem: jest.fn(),
-        removeItem: jest.fn().mockImplementation(() => {}),
+        getItem: vi.fn(),
+        setItem: vi.fn(),
+        removeItem: vi.fn().mockImplementation(() => {}),
     };
 
     const routeMock = {} as ActivatedRouteSnapshot;
@@ -42,7 +42,7 @@ describe('AuthGuard', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

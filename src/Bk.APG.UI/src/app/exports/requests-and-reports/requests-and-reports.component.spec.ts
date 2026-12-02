@@ -10,10 +10,10 @@ import {Office} from '@api/Office';
 import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
 import {today} from '@shared/date-util';
-import * as fileUtil from '@shared/file-util';
 import {MasterDataService} from '@shared/master-data.service';
 import {MockComponents, MockModule, MockPipe, MockService} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mocked} from 'vitest';
 import {AuthService} from '../../auth/auth.service';
 import {CommitteesService} from '../../committees/committees.service';
 import {ReportType} from '../ReportType';
@@ -28,31 +28,31 @@ describe('RequestsAndReportsComponent', () => {
     const committeeList: CommitteeList[] = [{id: 'id1', description: 'desc1'} as CommitteeList, {id: 'id2', description: 'desc2'} as CommitteeList];
     const committeesServiceMock = {
         reload$: reloadSubject,
-        getCommitteeListForExport: jest.fn().mockReturnValue(of(committeeList)),
+        getCommitteeListForExport: vi.fn().mockReturnValue(of(committeeList)),
     };
 
-    const interceptorEventsMock: jest.Mocked<ObHttpApiInterceptorEvents> = {
-        deactivateSpinnerOnNextAPICalls: jest.fn(),
-        deactivateNotificationOnNextAPICalls: jest.fn(),
-    } as unknown as jest.Mocked<ObHttpApiInterceptorEvents>;
+    const interceptorEventsMock: Mocked<ObHttpApiInterceptorEvents> = {
+        deactivateSpinnerOnNextAPICalls: vi.fn(),
+        deactivateNotificationOnNextAPICalls: vi.fn(),
+    } as unknown as Mocked<ObHttpApiInterceptorEvents>;
 
-    const notificationServiceMock: jest.Mocked<ObNotificationService> = {
-        info: jest.fn(),
-        success: jest.fn(),
-        error: jest.fn(),
-    } as unknown as jest.Mocked<ObNotificationService>;
+    const notificationServiceMock: Mocked<ObNotificationService> = {
+        info: vi.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
+    } as unknown as Mocked<ObNotificationService>;
 
-    const requestsAndReportsServiceMock: jest.Mocked<RequestsAndReportsService> = {
-        generateReport: jest.fn().mockReturnValue(of(new Blob())),
-    } as unknown as jest.Mocked<RequestsAndReportsService>;
+    const requestsAndReportsServiceMock: Mocked<RequestsAndReportsService> = {
+        generateReport: vi.fn().mockReturnValue(of(new Blob())),
+    } as unknown as Mocked<RequestsAndReportsService>;
 
     const masterDataServiceMock = {
-        permittedDepartments: jest.fn(),
+        permittedDepartments: vi.fn(),
         permittedOffices: signal([
             {id: 'off1', text: 'Office 1', description: 'Office 1'},
             {id: 'off2', text: 'Office 2', description: 'Office 2'},
         ] as Office[]),
-        committeeTypes: jest.fn(),
+        committeeTypes: vi.fn(),
         termDates: signal([
             {id: 'id1', text: 'type1', description: 'desc1', beginDate: new Date(2024, 0, 1), endDate: new Date(2025, 11, 31)},
             {id: 'id2', text: 'type2', description: 'desc2', beginDate: new Date(2024, 0, 1), endDate: new Date(2025, 11, 31)},
@@ -62,8 +62,8 @@ describe('RequestsAndReportsComponent', () => {
     const languageChangeEmitter = new EventEmitter<LangChangeEvent>();
     const translateServiceMock = {
         onLangChange: languageChangeEmitter,
-        getCurrentLang: jest.fn(() => 'de'),
-        instant: jest.fn(),
+        getCurrentLang: vi.fn(() => 'de'),
+        instant: vi.fn(),
     };
 
     const activatedRouteMock: Partial<ActivatedRoute> = {
@@ -112,7 +112,7 @@ describe('RequestsAndReportsComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -176,7 +176,7 @@ describe('RequestsAndReportsComponent', () => {
             },
         ]);
 
-        requestsAndReportsServiceMock.generateReport = jest.fn().mockReturnValue(of(new Blob()));
+        requestsAndReportsServiceMock.generateReport = vi.fn().mockReturnValue(of(new Blob()));
 
         component.generateReport();
 
@@ -218,8 +218,8 @@ describe('RequestsAndReportsComponent', () => {
         );
     });
 
-    it('should call downloadFileFromHttpResponse on success', () => {
-        const downloadSpy = jest.spyOn(fileUtil, 'downloadFileFromHttpResponse').mockImplementation(() => {});
+    it('should download the file on success', () => {
+        const downloadSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
         component.generateReport();
 
@@ -230,7 +230,7 @@ describe('RequestsAndReportsComponent', () => {
     it('should show error notification on error', () => {
         component.form.controls.documentType.setValue(ReportType.ParliamentaryReport);
 
-        requestsAndReportsServiceMock.generateReport = jest.fn().mockReturnValue(throwError(() => new Error('fail')));
+        requestsAndReportsServiceMock.generateReport = vi.fn().mockReturnValue(throwError(() => new Error('fail')));
 
         component.generateReport();
 

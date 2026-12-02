@@ -3,6 +3,7 @@ import {MatIconTestingModule} from '@angular/material/icon/testing';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MockPipe} from 'ng-mocks';
 import {of, Subject} from 'rxjs';
+import {Mock, Mocked} from 'vitest';
 import {ConfigsService} from '../../configs.service';
 import {OpenDataStackComponent} from './open-data-stack.component';
 import {OpenDataStackService} from './open-data-stack.service';
@@ -10,7 +11,7 @@ import {OpenDataStackService} from './open-data-stack.service';
 describe('OpenDataStackComponent', () => {
     let component: OpenDataStackComponent;
     let fixture: ComponentFixture<OpenDataStackComponent>;
-    let openDataStackServiceMock: jest.Mocked<OpenDataStackService>;
+    let openDataStackServiceMock: Mocked<OpenDataStackService>;
     let languageChange$: Subject<{lang: string}>;
 
     const baseUrl = 'https://ods.example.com';
@@ -26,7 +27,7 @@ describe('OpenDataStackComponent', () => {
     } as Partial<ConfigsService>;
 
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'de'),
+        getCurrentLang: vi.fn(() => 'de'),
         onLangChange: new Subject<{lang: string}>(),
     };
 
@@ -35,9 +36,9 @@ describe('OpenDataStackComponent', () => {
         translateServiceMock.onLangChange = languageChange$;
 
         openDataStackServiceMock = {
-            exchangeToken: jest.fn().mockReturnValue(of('test-token')),
-            getDashboards: jest.fn().mockReturnValue(of([])),
-        } as unknown as jest.Mocked<OpenDataStackService>;
+            exchangeToken: vi.fn().mockReturnValue(of('test-token')),
+            getDashboards: vi.fn().mockReturnValue(of([])),
+        } as unknown as Mocked<OpenDataStackService>;
 
         await TestBed.configureTestingModule({
             imports: [OpenDataStackComponent, MockPipe(TranslatePipe), MatIconTestingModule],
@@ -53,7 +54,7 @@ describe('OpenDataStackComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -78,7 +79,7 @@ describe('OpenDataStackComponent', () => {
         fixture.detectChanges();
 
         const iframe = fixture.nativeElement.querySelector('#ods-embed') as HTMLIFrameElement;
-        const postMessageMock = jest.fn();
+        const postMessageMock = vi.fn();
 
         Object.defineProperty(iframe, 'contentWindow', {
             value: {postMessage: postMessageMock},
@@ -117,7 +118,7 @@ describe('OpenDataStackComponent', () => {
         fixture.detectChanges();
 
         const iframe = fixture.nativeElement.querySelector('#ods-embed') as HTMLIFrameElement;
-        const postMessageMock = jest.fn();
+        const postMessageMock = vi.fn();
 
         Object.defineProperty(iframe, 'contentWindow', {
             value: {postMessage: postMessageMock},
@@ -140,7 +141,7 @@ describe('OpenDataStackComponent', () => {
         fixture.detectChanges();
 
         const iframe = fixture.nativeElement.querySelector('#ods-embed') as HTMLIFrameElement;
-        const postMessageMock = jest.fn();
+        const postMessageMock = vi.fn();
 
         Object.defineProperty(iframe, 'contentWindow', {
             value: {postMessage: postMessageMock},
@@ -188,7 +189,7 @@ describe('OpenDataStackComponent', () => {
 
         const iframe = fixture.nativeElement.querySelector('#ods-embed') as HTMLIFrameElement;
         Object.defineProperty(iframe, 'contentWindow', {
-            value: {postMessage: jest.fn()},
+            value: {postMessage: vi.fn()},
             configurable: true,
         });
 
@@ -208,11 +209,11 @@ describe('OpenDataStackComponent', () => {
 
     describe('fullscreen', () => {
         let fullscreenElement: Element | null;
-        let exitFullscreenMock: jest.Mock;
+        let exitFullscreenMock: Mock;
 
         beforeEach(() => {
             fullscreenElement = null;
-            exitFullscreenMock = jest.fn().mockResolvedValue(undefined);
+            exitFullscreenMock = vi.fn().mockResolvedValue(undefined);
             Object.defineProperty(document, 'fullscreenElement', {get: () => fullscreenElement, configurable: true});
             Object.defineProperty(document, 'exitFullscreen', {value: exitFullscreenMock, configurable: true});
         });
@@ -229,7 +230,7 @@ describe('OpenDataStackComponent', () => {
         it('should request fullscreen for the iframe container when not in fullscreen', () => {
             fixture.detectChanges();
             const container = getContainer();
-            container.requestFullscreen = jest.fn().mockResolvedValue(undefined);
+            container.requestFullscreen = vi.fn().mockResolvedValue(undefined);
 
             (component as unknown as {toggleFullscreen: () => void}).toggleFullscreen();
 
@@ -240,7 +241,7 @@ describe('OpenDataStackComponent', () => {
         it('should exit fullscreen when already in fullscreen', () => {
             fixture.detectChanges();
             const container = getContainer();
-            container.requestFullscreen = jest.fn().mockResolvedValue(undefined);
+            container.requestFullscreen = vi.fn().mockResolvedValue(undefined);
             fullscreenElement = container;
 
             (component as unknown as {toggleFullscreen: () => void}).toggleFullscreen();

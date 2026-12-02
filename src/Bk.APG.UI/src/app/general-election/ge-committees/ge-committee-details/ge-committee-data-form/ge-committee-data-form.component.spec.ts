@@ -21,6 +21,7 @@ import {MasterDataService} from '@shared/master-data.service';
 import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
 import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
+import {MockInstance} from 'vitest';
 import {AuthService} from '../../../../auth/auth.service';
 import {ConfigsService} from '../../../../configs.service';
 import {GeneralElectionCommitteeDataFormComponent} from './ge-committee-data-form.component';
@@ -37,7 +38,7 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
     const masterDataServiceMock = {
         levels: signal([{id: '1'}] as Level[]),
         offices: signal([] as Office[]),
-        departments: jest.fn(),
+        departments: vi.fn(),
         committeeTypes: signal([
             {id: '1', uri: 'www.todo.uri.Behördenkommissionen'},
             {id: '2', uri: 'www.todo.uri.Verwaltungskommissionen'},
@@ -45,12 +46,12 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
             {id: '4', uri: 'www.todo.uri.Vertretungen des Bundes'},
             {id: '5', uri: 'www.todo.uri.Vertretungen des Bundes in grenzüberschreitenden Gremien'},
         ] as CommitteeType[]),
-        legalForms: jest.fn(),
-        terms: jest.fn(),
+        legalForms: vi.fn(),
+        terms: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -111,7 +112,7 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         isAdmin$.next(false);
     });
 
@@ -305,14 +306,14 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
     });
 
     describe('Changing committee type', () => {
-        let updateValidityForFormSpy: jest.SpyInstance;
+        let updateValidityForFormSpy: MockInstance;
 
         beforeEach(() => {
             component.canEditAll = true;
 
-            jest.spyOn(component.isExtraParliamentaryCommmission, 'emit');
+            vi.spyOn(component.isExtraParliamentaryCommmission, 'emit');
 
-            updateValidityForFormSpy = jest.spyOn(component, 'updateValidityForForm' as never);
+            updateValidityForFormSpy = vi.spyOn(component, 'updateValidityForForm' as never);
         });
 
         describe('Authority Committee (Behördenkommissionen)', () => {
@@ -516,11 +517,11 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
 
         describe('No committee type selected', () => {
             it('should not call any setter methods when committeeTypeId is empty', () => {
-                const setAuthoritySpy = jest.spyOn(component, 'setAuthorityCommitteeFields' as never);
-                const setAdministrationSpy = jest.spyOn(component, 'setAdminisistrationCommitteeFields' as never);
-                const setManagementSpy = jest.spyOn(component, 'setManagementCommitteeFields' as never);
-                const setFederalAgenciesSpy = jest.spyOn(component, 'setFederalAgenciesCommitteeFields' as never);
-                const setFederalAgenciesCrossBorderSpy = jest.spyOn(component, 'setFederalAgenciesCrossBorderCommitteeFields' as never);
+                const setAuthoritySpy = vi.spyOn(component, 'setAuthorityCommitteeFields' as never);
+                const setAdministrationSpy = vi.spyOn(component, 'setAdminisistrationCommitteeFields' as never);
+                const setManagementSpy = vi.spyOn(component, 'setManagementCommitteeFields' as never);
+                const setFederalAgenciesSpy = vi.spyOn(component, 'setFederalAgenciesCommitteeFields' as never);
+                const setFederalAgenciesCrossBorderSpy = vi.spyOn(component, 'setFederalAgenciesCrossBorderCommitteeFields' as never);
 
                 component.committeeForm.controls.committeeTypeId.setValue('');
                 fixture.detectChanges();
@@ -533,11 +534,11 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
             });
 
             it('should not call any setter methods when committeeTypeId is null', () => {
-                const setAuthoritySpy = jest.spyOn(component, 'setAuthorityCommitteeFields' as never);
-                const setAdministrationSpy = jest.spyOn(component, 'setAdminisistrationCommitteeFields' as never);
-                const setManagementSpy = jest.spyOn(component, 'setManagementCommitteeFields' as never);
-                const setFederalAgenciesSpy = jest.spyOn(component, 'setFederalAgenciesCommitteeFields' as never);
-                const setFederalAgenciesCrossBorderSpy = jest.spyOn(component, 'setFederalAgenciesCrossBorderCommitteeFields' as never);
+                const setAuthoritySpy = vi.spyOn(component, 'setAuthorityCommitteeFields' as never);
+                const setAdministrationSpy = vi.spyOn(component, 'setAdminisistrationCommitteeFields' as never);
+                const setManagementSpy = vi.spyOn(component, 'setManagementCommitteeFields' as never);
+                const setFederalAgenciesSpy = vi.spyOn(component, 'setFederalAgenciesCommitteeFields' as never);
+                const setFederalAgenciesCrossBorderSpy = vi.spyOn(component, 'setFederalAgenciesCrossBorderCommitteeFields' as never);
 
                 component.committeeForm.controls.committeeTypeId.setValue('');
                 fixture.detectChanges();
@@ -552,11 +553,11 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
 
         describe('Unknown committee type', () => {
             it('should not call any setter methods for unknown committee type', () => {
-                const setAuthoritySpy = jest.spyOn(component, 'setAuthorityCommitteeFields' as never);
-                const setAdministrationSpy = jest.spyOn(component, 'setAdminisistrationCommitteeFields' as never);
-                const setManagementSpy = jest.spyOn(component, 'setManagementCommitteeFields' as never);
-                const setFederalAgenciesSpy = jest.spyOn(component, 'setFederalAgenciesCommitteeFields' as never);
-                const setFederalAgenciesCrossBorderSpy = jest.spyOn(component, 'setFederalAgenciesCrossBorderCommitteeFields' as never);
+                const setAuthoritySpy = vi.spyOn(component, 'setAuthorityCommitteeFields' as never);
+                const setAdministrationSpy = vi.spyOn(component, 'setAdminisistrationCommitteeFields' as never);
+                const setManagementSpy = vi.spyOn(component, 'setManagementCommitteeFields' as never);
+                const setFederalAgenciesSpy = vi.spyOn(component, 'setFederalAgenciesCommitteeFields' as never);
+                const setFederalAgenciesCrossBorderSpy = vi.spyOn(component, 'setFederalAgenciesCrossBorderCommitteeFields' as never);
 
                 component.committeeForm.controls.committeeTypeId.setValue('unknown-committee-type-id');
                 fixture.detectChanges();

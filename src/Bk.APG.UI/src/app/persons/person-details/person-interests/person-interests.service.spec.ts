@@ -17,7 +17,7 @@ describe('PersonInterestsService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         httpMock.verify();
     });
 

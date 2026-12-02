@@ -1,23 +1,24 @@
 import {HttpClient} from '@angular/common/http';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {MembershipsService} from './memberships.service';
 
 describe('MembershipsService', () => {
     let service: MembershipsService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-        post: jest.fn(() => of()),
-        put: jest.fn(() => of()),
-        delete: jest.fn(() => of()),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+        post: vi.fn(() => of()),
+        put: vi.fn(() => of()),
+        delete: vi.fn(() => of()),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new MembershipsService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
