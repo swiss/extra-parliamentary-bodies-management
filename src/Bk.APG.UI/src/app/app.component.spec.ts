@@ -144,6 +144,21 @@ describe('AppComponent', () => {
         }
     );
 
+    it.each([
+        {generalElectionEnabled: true, expected: false},
+        {generalElectionEnabled: false, expected: true},
+    ])('should show the data analysis and data export navigation only when general election is disabled', async ({generalElectionEnabled, expected}) => {
+        generalElectionServiceMock.isGeneralElectionEnabled.mockReturnValue(generalElectionEnabled);
+        roles$Subject.next([Role.Admin]);
+        fixture.detectChanges();
+        await fixture.whenStable();
+
+        const exportsChildren = component.navigation().find(nav => nav.id === 'exports')?.children ?? [];
+
+        expect(exportsChildren.some(child => child.id === 'data-analysis')).toBe(expected);
+        expect(exportsChildren.some(child => child.id === 'data')).toBe(expected);
+    });
+
     it('should call logout', () => {
         component.logout();
 

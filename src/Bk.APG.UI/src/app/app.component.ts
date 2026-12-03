@@ -57,21 +57,9 @@ export class AppComponent implements OnInit {
                     isExternal: false,
                     children: [
                         {
-                            id: 'data-analysis',
-                            url: 'data-analysis',
-                            label: 'navigation.exports.dataAnalysis',
-                            isExternal: false,
-                        },
-                        {
                             id: 'requestsAndReports',
                             url: 'requestsAndReports',
                             label: 'navigation.exports.requestsAndReports',
-                            isExternal: false,
-                        },
-                        {
-                            id: 'data',
-                            url: 'data',
-                            label: 'navigation.exports.data',
                             isExternal: false,
                         },
                     ],
@@ -79,6 +67,22 @@ export class AppComponent implements OnInit {
             ];
 
             const exports = navigationLinks.find(link => link.id === 'exports');
+            // the general election has no data analysis and data exports
+            if (!this.generalElectionService.isGeneralElectionEnabled()) {
+                exports!.children!.unshift({
+                    id: 'data-analysis',
+                    url: 'data-analysis',
+                    label: 'navigation.exports.dataAnalysis',
+                    isExternal: false,
+                });
+                exports!.children!.push({
+                    id: 'data',
+                    url: 'data',
+                    label: 'navigation.exports.data',
+                    isExternal: false,
+                });
+            }
+
             if (this.generalElectionService.isGeneralElectionEnabled() && (this.roles().includes(Role.Department) || this.roles().includes(Role.Admin))) {
                 exports!.children!.push({
                     id: 'formLetters',
@@ -210,7 +214,8 @@ export class AppComponent implements OnInit {
                 e => {
                     e.stopPropagation();
                     const activeTab = document.querySelector('.mat-mdc-tab-body-active .mat-mdc-tab-body-content');
-                    const scrollTarget = (activeTab || document.querySelector('main')) as HTMLElement;
+                    // Oblique 16 scrolls .ob-fixed-scroll-wrapper (sticky header and footer), no longer main
+                    const scrollTarget = (activeTab || document.querySelector('.ob-fixed-scroll-wrapper') || document.querySelector('main')) as HTMLElement;
                     scrollTarget?.scrollTo({top: 0, behavior: 'smooth'});
                 },
                 true

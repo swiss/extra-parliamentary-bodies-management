@@ -14,8 +14,9 @@
 :host {
     ::ng-deep {
         .general-election {
+            // Oblique 16 scrolls .ob-fixed-scroll-wrapper, main only grows with its content
             .ob-header,
-            main {
+            .ob-fixed-scroll-wrapper {
                 background-image:
                     linear-gradient(white 1.5px, transparent 1.5px, transparent calc(100% - 1.5px), transparent calc(100% - 1.5px)),
                     linear-gradient(90deg, white 1.5px, transparent 1.5px, transparent calc(100% - 1.5px), transparent calc(100% - 1.5px));
