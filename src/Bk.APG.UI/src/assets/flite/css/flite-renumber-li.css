@@ -1,0 +1,9 @@
+/**
+Copyright 2024 LoopIndex, This file is part of the Track Changes plugin for CKEditor.
+
+The track changes plugin is commercial software. Details in https://www.loopindex.com/software-license-for-track-changes-ckeditor-plugin
+Written by (David *)Frenkiel - https://github.com/imdfl
+**/
+.FLITE-Tracking li.flite-container-only.ice-del + li {
+  counter-increment: list-item 0;
+}
