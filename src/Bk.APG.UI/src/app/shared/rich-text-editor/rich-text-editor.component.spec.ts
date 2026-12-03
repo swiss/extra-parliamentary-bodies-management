@@ -213,6 +213,67 @@ describe('RichTextEditorComponent', () => {
         expect(recreateEditor).not.toHaveBeenCalled();
     });
 
+    describe('disabled state on initialization', () => {
+        const edit = {on: vi.fn(), off: vi.fn()};
+
+        beforeEach(() => {
+            Object.defineProperty(component, 'editorDirective', {value: () => ({_editor: {edit}})});
+            const editingArea = document.createElement('div');
+            editingArea.className = 'fr-element';
+            (component as any).elementRef.nativeElement.appendChild(editingArea);
+        });
+
+        it('should disable the editor when its control is disabled', () => {
+            fixture.componentInstance.form.controls.name.disable();
+
+            (component.options() as any).events.initialized();
+
+            expect(edit.off).toHaveBeenCalled();
+            expect(edit.on).not.toHaveBeenCalled();
+        });
+
+        it('should enable the editor when its control is enabled', () => {
+            (component.options() as any).events.initialized();
+
+            expect(edit.on).toHaveBeenCalled();
+            expect(edit.off).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('changes from the editor', () => {
+        // Same order as the forms API uses for values from the editor.
+        const updateFromEditor = (value: string) => {
+            fixture.componentInstance.form.controls.name.markAsDirty();
+            fixture.componentInstance.form.controls.name.setValue(value);
+        };
+
+        const interact = () => fixture.nativeElement.querySelector('apg-rich-text-editor').dispatchEvent(new KeyboardEvent('keydown', {bubbles: true}));
+
+        it('should keep the form pristine when the editor rewrites the content before the user interacts with it', () => {
+            updateFromEditor('<p>test content</p>');
+
+            expect(fixture.componentInstance.form.pristine).toBe(true);
+            expect(fixture.componentInstance.form.controls.name.value).toBe('<p>test content</p>');
+        });
+
+        it('should mark the form dirty when the user changes the content', () => {
+            interact();
+            updateFromEditor('<p>edited</p>');
+
+            expect(fixture.componentInstance.form.dirty).toBe(true);
+        });
+
+        it('should ignore rewrites again after the form is reset', () => {
+            interact();
+            updateFromEditor('<p>edited</p>');
+            fixture.componentInstance.form.reset({name: '<p>saved</p>', age: 30});
+
+            updateFromEditor('<p>saved</p>\n');
+
+            expect(fixture.componentInstance.form.pristine).toBe(true);
+        });
+    });
+
     it('should track updating state', () => {
         expect(component.isUpdating()).toBe(false);
     });
