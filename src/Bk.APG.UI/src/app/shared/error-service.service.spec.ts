@@ -6,7 +6,7 @@ describe('ErrorService', () => {
     let service: ErrorService;
 
     const translateServiceMock = {
-        instant: jest.fn(),
+        instant: vi.fn(),
     };
 
     beforeEach(() => {
@@ -14,13 +14,13 @@ describe('ErrorService', () => {
             providers: [{provide: TranslateService, useValue: translateServiceMock}],
         });
 
-        translateServiceMock.instant = jest.fn(value => value);
+        translateServiceMock.instant = vi.fn(value => value);
 
         service = TestBed.inject(ErrorService);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

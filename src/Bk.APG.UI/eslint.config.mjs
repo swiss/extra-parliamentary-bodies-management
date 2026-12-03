@@ -5,6 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import js from '@eslint/js';
 import {FlatCompat} from '@eslint/eslintrc';
+import angular from 'angular-eslint';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,17 +20,19 @@ export default defineConfig([
     {
         files: ['**/*.ts'],
 
-        extends: fixupConfigRules(
-            compat.extends(
-                'eslint:recommended',
-                'plugin:@typescript-eslint/eslint-plugin/recommended',
-                'plugin:@angular-eslint/recommended',
-                'plugin:@angular-eslint/template/process-inline-templates',
-                'plugin:prettier/recommended',
-                'plugin:import/recommended',
-                'plugin:import/typescript'
-            )
-        ),
+        extends: [
+            ...fixupConfigRules(
+                compat.extends(
+                    'eslint:recommended',
+                    'plugin:@typescript-eslint/eslint-plugin/recommended',
+                    'plugin:prettier/recommended',
+                    'plugin:import/recommended',
+                    'plugin:import/typescript'
+                )
+            ),
+            ...angular.configs.tsRecommended,
+        ],
+        processor: angular.processInlineTemplates,
 
         languageOptions: {
             parser: tsParser,
@@ -73,6 +76,8 @@ export default defineConfig([
 
             '@angular-eslint/no-pipe-impure': 'error',
             '@angular-eslint/prefer-inject': 'off',
+            // Components keep ChangeDetectionStrategy.Eager (pre-v22 default) until they are migrated to OnPush.
+            '@angular-eslint/prefer-on-push-component-change-detection': 'off',
             '@angular-eslint/prefer-output-readonly': 'error',
             '@angular-eslint/prefer-standalone-component': 'off',
             '@angular-eslint/relative-url-prefix': 'error',
@@ -199,7 +204,7 @@ export default defineConfig([
     },
     {
         files: ['**/*.html'],
-        extends: fixupConfigRules(compat.extends('plugin:@angular-eslint/template/recommended')),
+        extends: [...angular.configs.templateRecommended],
 
         rules: {
             '@angular-eslint/template/prefer-self-closing-tags': 'error',

@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, computed, effect, OnInit, signal} from '@angular/core';
+import {Component, computed, effect, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -65,6 +65,7 @@ import {WorklistService} from '../worklist.service';
         ObAlertComponent,
     ],
     templateUrl: './worklist-task-create.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './worklist-task-create.component.scss',
 })
 export class WorklistTaskCreateComponent implements OnInit {

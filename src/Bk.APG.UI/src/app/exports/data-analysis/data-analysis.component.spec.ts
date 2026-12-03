@@ -5,44 +5,44 @@ import {MatIconModule} from '@angular/material/icon';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
-import * as fileUtil from '@shared/file-util';
 import {DOCUMENT} from '@shared/injection.tokens';
 import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
+import {Mocked} from 'vitest';
 import {DataAnalysisComponent} from './data-analysis.component';
 import {DataAnalysisService} from './data-analysis.service';
 
 describe('DataAnalysisComponent', () => {
     let component: DataAnalysisComponent;
     let fixture: ComponentFixture<DataAnalysisComponent>;
-    let dataAnalysisServiceMock: jest.Mocked<DataAnalysisService>;
-    let interceptorEventsMock: jest.Mocked<ObHttpApiInterceptorEvents>;
-    let notificationServiceMock: jest.Mocked<ObNotificationService>;
+    let dataAnalysisServiceMock: Mocked<DataAnalysisService>;
+    let interceptorEventsMock: Mocked<ObHttpApiInterceptorEvents>;
+    let notificationServiceMock: Mocked<ObNotificationService>;
 
     beforeEach(async () => {
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: new Subject(),
         };
 
         const errorServiceMock = {
-            getControlError: jest.fn(),
+            getControlError: vi.fn(),
         };
 
         dataAnalysisServiceMock = {
-            generateExport: jest.fn().mockReturnValue(of(new Blob())),
-        } as unknown as jest.Mocked<DataAnalysisService>;
+            generateExport: vi.fn().mockReturnValue(of(new Blob())),
+        } as unknown as Mocked<DataAnalysisService>;
 
         interceptorEventsMock = {
-            deactivateSpinnerOnNextAPICalls: jest.fn(),
-            deactivateNotificationOnNextAPICalls: jest.fn(),
-        } as unknown as jest.Mocked<ObHttpApiInterceptorEvents>;
+            deactivateSpinnerOnNextAPICalls: vi.fn(),
+            deactivateNotificationOnNextAPICalls: vi.fn(),
+        } as unknown as Mocked<ObHttpApiInterceptorEvents>;
 
         notificationServiceMock = {
-            info: jest.fn(),
-            success: jest.fn(),
-            error: jest.fn(),
-        } as unknown as jest.Mocked<ObNotificationService>;
+            info: vi.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
+        } as unknown as Mocked<ObNotificationService>;
 
         await TestBed.configureTestingModule({
             imports: [
@@ -76,7 +76,7 @@ describe('DataAnalysisComponent', () => {
         const exportType = 'committee-types';
         const analysisDate = new Date(2024, 0, 1);
         component.dataAnalysisForm.controls.analysisDate.setValue(analysisDate);
-        dataAnalysisServiceMock.generateExport = jest.fn().mockReturnValue(of(new Blob()));
+        dataAnalysisServiceMock.generateExport = vi.fn().mockReturnValue(of(new Blob()));
 
         component.generateExport(exportType);
 
@@ -108,8 +108,8 @@ describe('DataAnalysisComponent', () => {
         expect(component.successfulExports()).toContain(exportType);
     });
 
-    it('should call downloadFileFromHttpResponse on success', () => {
-        const downloadSpy = jest.spyOn(fileUtil, 'downloadFileFromHttpResponse').mockImplementation(() => {});
+    it('should download the file on success', () => {
+        const downloadSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
         component.generateExport('committee-types');
 
@@ -120,7 +120,7 @@ describe('DataAnalysisComponent', () => {
     it('should show error notification and update failed exports on error', () => {
         const exportType = 'committee-types';
 
-        dataAnalysisServiceMock.generateExport = jest.fn().mockReturnValue(throwError(() => new Error('fail')));
+        dataAnalysisServiceMock.generateExport = vi.fn().mockReturnValue(throwError(() => new Error('fail')));
 
         component.generateExport(exportType);
 

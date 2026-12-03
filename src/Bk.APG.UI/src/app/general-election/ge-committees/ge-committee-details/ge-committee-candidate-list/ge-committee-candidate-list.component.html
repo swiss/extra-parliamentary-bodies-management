@@ -9,7 +9,7 @@
 
     @if (generalElectionCommittee()?.isReadyForProposalForCurrentRole && !this.isAdmin()) {
         <ob-alert type="warning">{{ 'candidateList.isReadyForProposalHint' | translate }}</ob-alert>
-    } @else if (generalElectionCommittee()?.isCandidateListValidated && !validated && !this.isAdmin() && !this.isDepartment()) {
+    } @else if (generalElectionCommittee()?.isCandidateListValidated && !validated() && !this.isAdmin() && !this.isDepartment()) {
         <ob-alert type="warning">{{ 'candidateList.validatedHint' | translate }}</ob-alert>
     }
 
@@ -120,7 +120,7 @@
             <mat-card-content>
                 <strong>{{ 'person.create.validate.warning' | translate }}</strong>
                 <ul>
-                    @for (duplicate of personDuplicates(); track duplicate) {
+                    @for (duplicate of personDuplicates(); track duplicate.membershipCandidateToCheck.id) {
                         <li>
                             {{ 'generalElection.committee.candidateList.duplicate.recorded' | translate }} {{ duplicate.membershipCandidateToCheck.surname }}
                             {{ duplicate.membershipCandidateToCheck.givenName }} ({{ duplicate.membershipCandidateToCheck.birthYear }},
@@ -224,40 +224,31 @@
         @if (generalElectionCommittee()?.quotas) {
             <apg-members-quotas [membersQuotas]="generalElectionCommittee()!.quotas!" />
         }
-        @if (!isObserver()) {
-            <div class="vacancies ob-form-sm">
-                <mat-icon class="info" matIconPrefix matTooltip="{{ 'committee.details.vacancies.hint' | translate }}" svgIcon="info_circle" />
-                <mat-form-field subscriptSizing="dynamic" appearance="outline" [formGroup]="vacanciesForm">
-                    @if (savedVacancies()) {
-                        <mat-label>{{ 'membershipCandidate.vacanciesGeneralElection' | translate }}</mat-label>
-                    }
-                    @if (!savedVacancies()) {
-                        <mat-label>{{ 'membershipCandidate.calculatedVacancies' | translate }}</mat-label>
-                    }
+        <div class="vacancies ob-form-sm">
+            <mat-icon class="info" matIconPrefix matTooltip="{{ 'committee.details.vacancies.hint' | translate }}" svgIcon="info_circle" />
+            <mat-form-field subscriptSizing="dynamic" appearance="outline" [formGroup]="vacanciesForm">
+                @if (savedVacancies()) {
+                    <mat-label>{{ 'membershipCandidate.vacanciesGeneralElection' | translate }}</mat-label>
+                }
+                @if (!savedVacancies()) {
+                    <mat-label>{{ 'membershipCandidate.calculatedVacancies' | translate }}</mat-label>
+                }
 
-                    <input
-                        matInput
-                        type="number"
-                        min="0"
-                        max="99"
-                        formControlName="vacancies"
-                        [ngClass]="savedVacancies() ? 'saved-value' : 'calculated-value'"
-                    />
+                <input matInput type="number" min="0" max="99" formControlName="vacancies" [class]="savedVacancies() ? 'saved-value' : 'calculated-value'" />
 
-                    <button
-                        matSuffix
-                        type="button"
-                        mat-icon-button
-                        obButton="tertiary"
-                        (click)="saveVacancies()"
-                        [matTooltip]="'generalElection.vacancies.saveChanges' | translate"
-                        [disabled]="!vacanciesForm.dirty || !vacanciesForm.valid"
-                    >
-                        <mat-icon svgIcon="save" />
-                    </button>
-                </mat-form-field>
-            </div>
-        }
+                <button
+                    matSuffix
+                    type="button"
+                    mat-icon-button
+                    obButton="tertiary"
+                    (click)="saveVacancies()"
+                    [matTooltip]="'generalElection.vacancies.saveChanges' | translate"
+                    [disabled]="!vacanciesForm.dirty || !vacanciesForm.valid"
+                >
+                    <mat-icon svgIcon="save" />
+                </button>
+            </mat-form-field>
+        </div>
         @if (generalElectionCommittee()?.canSaveCandidateList) {
             <button mat-button [obButton]="selectionChanged() ? 'primary' : 'secondary'" type="button" (click)="saveSelectedIds()">
                 {{ 'generalElection.candidateList.save' | translate }}
@@ -597,7 +588,7 @@
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumnsWithPermissions()" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumnsWithPermissions()" mat-row [class.highlighted]="row.id === highlightedCandidateId"></tr>
+    <tr *matRowDef="let row; columns: displayedColumnsWithPermissions()" mat-row [class.highlighted]="row.id === highlightedCandidateId()"></tr>
     @if (isAllowed()) {
         <tr *matFooterRowDef="displayedColumnsWithPermissions()" mat-footer-row></tr>
     }

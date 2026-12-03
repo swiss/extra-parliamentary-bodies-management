@@ -44,7 +44,7 @@ describe('CommitteeDataFormComponent', () => {
         levels: signal([{id: '1'}] as Level[]),
         offices: signal([] as Office[]),
         membershipAdditions: signal([] as MembershipAddition[]),
-        departments: jest.fn(),
+        departments: vi.fn(),
         committeeTypes: signal([
             {id: '1', uri: 'www.todo.uri.Behördenkommissionen'},
             {id: '2', uri: 'www.todo.uri.Verwaltungskommissionen'},
@@ -52,12 +52,12 @@ describe('CommitteeDataFormComponent', () => {
             {id: '4', uri: 'www.todo.uri.Vertretungen des Bundes'},
             {id: '5', uri: 'www.todo.uri.Vertretungen des Bundes in grenzüberschreitenden Gremien'},
         ] as CommitteeType[]),
-        legalForms: jest.fn(),
-        terms: jest.fn(),
+        legalForms: vi.fn(),
+        terms: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -127,7 +127,7 @@ describe('CommitteeDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
 
         updateFixture.destroy();
         createFixture.destroy();

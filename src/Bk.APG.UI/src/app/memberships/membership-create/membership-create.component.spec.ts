@@ -9,14 +9,15 @@ import {MatSelect} from '@angular/material/select';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
-import {MembershipCreate} from '@api/MembershipCreate';
+import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValidationResult';
 import {PersonDetails} from '@api/PersonDetails';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
+import {MockComponents, MockDirectives, MockModule, MockPipe, ngMocks} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {CommitteeOverviewBasicDataComponent} from '../../committees/committee-details/committee-overview/committee-overview-basic-data/committee-overview-basic-data.component';
 import {CommitteesService} from '../../committees/committees.service';
 import {PersonsService} from '../../persons/persons.service';
@@ -39,10 +40,16 @@ describe('MembershipCreateComponent', () => {
     const selectedCommittee = {id: '200', extraParliamentaryCommission: true} as CommitteeDetails;
 
     const translateServiceMock = {
-        instant: jest.fn(),
+        instant: vi.fn(),
     };
 
     beforeEach(async () => {
+        // The mocked form component has no class field initializers, so provide the signals the template reads.
+        ngMocks.defaultMock(MembershipDataFormComponent, () => ({
+            validationResults: signal({hasErrors: false} as CommitteeMembershipValidationResult),
+            formEvent: signal(undefined),
+        }));
+
         activatedRouteMock = {
             snapshot: {
                 params: {id: '123'},
@@ -61,38 +68,38 @@ describe('MembershipCreateComponent', () => {
                 {id: 'id1', text: 'function1', description: 'desc1', isDeleted: false},
                 {id: 'id2', text: 'function2', description: 'desc2', isDeleted: true},
             ]),
-            committeeTypes: jest.fn(),
-            terms: jest.fn(),
-            membershipAdditions: jest.fn(),
+            committeeTypes: vi.fn(),
+            terms: vi.fn(),
+            membershipAdditions: vi.fn(),
         } as unknown as Partial<MasterDataService>;
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         reloadSubject = new BehaviorSubject<void>(undefined);
 
         committeesServiceMock = {
-            createMember: jest.fn(),
-            validateMembership: jest
+            createMember: vi.fn(),
+            validateMembership: vi
                 .fn()
                 .mockReturnValue(of({hasErrors: false, tooManyMembers: false, maximumDurationExceeded: false, isAlreadyActiveMember: false})),
             reload$: reloadSubject,
         };
 
         const errorServiceMock = {
-            getControlError: jest.fn(),
+            getControlError: vi.fn(),
         };
 
-        routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+        routerMock = {navigate: vi.fn().mockResolvedValue(true)};
 
         const personsServiceMock: Partial<PersonsService> = {
-            getPersonsByName: jest.fn(),
+            getPersonsByName: vi.fn(),
         };
 
         const membershipsServiceMock: Partial<MembershipsService> = {
-            getMembershipForUpdate: jest.fn().mockReturnValue(of({})),
+            getMembershipForUpdate: vi.fn().mockReturnValue(of({})),
         };
 
         await TestBed.configureTestingModule({
@@ -129,21 +136,18 @@ describe('MembershipCreateComponent', () => {
         fixture = TestBed.createComponent(MembershipCreateComponent);
         component = fixture.componentInstance;
 
-        component.membershipToCreate = signal({} as unknown as MembershipCreate);
-        component.committeeEntity = signal({} as unknown as CommitteeDetails);
-        component.personEntity = signal({} as unknown as PersonDetails);
         // @ts-ignore
         component.form = signal({
             pristine: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
         fixture.detectChanges();
     });
 
     it('should handle form validation errors without save', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-        (committeesServiceMock.createMember as jest.Mock).mockReturnValue(of({id: '1'}));
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+        (committeesServiceMock.createMember as Mock).mockReturnValue(of({id: '1'}));
         component.isForCommittee = true;
         component.committeeEntity.set(committeeDetails);
 
@@ -151,8 +155,8 @@ describe('MembershipCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: false,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
         component.save();
         await fixture.whenStable();
@@ -162,8 +166,8 @@ describe('MembershipCreateComponent', () => {
     });
 
     it('should handle missing person selection without save', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-        (committeesServiceMock.createMember as jest.Mock).mockReturnValue(of({id: '1'}));
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+        (committeesServiceMock.createMember as Mock).mockReturnValue(of({id: '1'}));
         component.isForCommittee = true;
 
         const committeeDetails = {id: '1'} as CommitteeDetails;
@@ -173,8 +177,8 @@ describe('MembershipCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -185,8 +189,8 @@ describe('MembershipCreateComponent', () => {
     });
 
     it('should handle missing committee selection without save', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-        (committeesServiceMock.createMember as jest.Mock).mockReturnValue(of({id: '1'}));
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+        (committeesServiceMock.createMember as Mock).mockReturnValue(of({id: '1'}));
         component.isForPerson = true;
 
         component.personEntity.set(personDetails);
@@ -195,8 +199,8 @@ describe('MembershipCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -207,8 +211,8 @@ describe('MembershipCreateComponent', () => {
     });
 
     it('should handle error at save and show message', async () => {
-        const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-        (committeesServiceMock.createMember as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+        const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+        (committeesServiceMock.createMember as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
         component.isForPerson = true;
 
         component.personEntity.set(personDetails);
@@ -217,8 +221,8 @@ describe('MembershipCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -230,7 +234,7 @@ describe('MembershipCreateComponent', () => {
     });
 
     it('should save membership for committee and handle success', async () => {
-        (committeesServiceMock.createMember as jest.Mock).mockReturnValue(of({id: '1'}));
+        (committeesServiceMock.createMember as Mock).mockReturnValue(of({id: '1'}));
         component.isForCommittee = true;
 
         const committeeDetails = {id: '1'} as CommitteeDetails;
@@ -240,8 +244,8 @@ describe('MembershipCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();
@@ -251,7 +255,7 @@ describe('MembershipCreateComponent', () => {
     });
 
     it('should save membership for person and handle success', async () => {
-        (committeesServiceMock.createMember as jest.Mock).mockReturnValue(of({id: '1'}));
+        (committeesServiceMock.createMember as Mock).mockReturnValue(of({id: '1'}));
         component.isForPerson = true;
 
         component.committeeSelected = signal(signal(selectedCommittee));
@@ -259,8 +263,8 @@ describe('MembershipCreateComponent', () => {
         // @ts-ignore
         component.form = signal({
             valid: true,
-            markAsTouched: jest.fn(),
-            reset: jest.fn(),
+            markAsTouched: vi.fn(),
+            reset: vi.fn(),
         });
 
         component.save();

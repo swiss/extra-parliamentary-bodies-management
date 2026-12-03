@@ -2,17 +2,18 @@ import {HttpClient} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {RecipientsFilterParameters} from '@api/RecipientsFilterParameters';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {RecipientsService} from './recipients.service';
 
 describe('RecipientsService', () => {
     let service: RecipientsService;
-    let httpClientMock: jest.Mocked<HttpClient>;
+    let httpClientMock: Mocked<HttpClient>;
 
     beforeEach(() => {
         httpClientMock = {
-            get: jest.fn(),
-            post: jest.fn(),
-        } as unknown as jest.Mocked<HttpClient>;
+            get: vi.fn(),
+            post: vi.fn(),
+        } as unknown as Mocked<HttpClient>;
 
         TestBed.configureTestingModule({
             providers: [RecipientsService, {provide: HttpClient, useValue: httpClientMock}],

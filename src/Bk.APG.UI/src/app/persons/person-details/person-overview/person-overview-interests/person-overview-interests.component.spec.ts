@@ -1,7 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatTableModule} from '@angular/material/table';
-import {TranslateModule} from '@ngx-translate/core';
-import {MockModule} from 'ng-mocks';
+import {TranslatePipe} from '@ngx-translate/core';
+import {MockModule, MockPipe} from 'ng-mocks';
 import {PersonOverviewInterestsComponent} from './person-overview-interests.component';
 
 describe('PersonsInterestComponent', () => {
@@ -10,7 +10,7 @@ describe('PersonsInterestComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [PersonOverviewInterestsComponent, MockModule(TranslateModule), MockModule(MatTableModule), PersonOverviewInterestsComponent],
+            imports: [PersonOverviewInterestsComponent, MockPipe(TranslatePipe), MockModule(MatTableModule), PersonOverviewInterestsComponent],
             providers: [],
         }).compileComponents();
 

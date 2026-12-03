@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonToggleGroup, MatButtonToggle, MatButtonToggleChange} from '@angular/material/button-toggle';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
@@ -15,33 +15,33 @@ describe('OnlinePublicationComponent', () => {
     let fixture: ComponentFixture<OnlinePublicationComponent>;
 
     const mockOnlinePublicationService = {
-        getOgdExportSetting: jest.fn().mockReturnValue(of(true)),
-        setOgdExportSetting: jest.fn().mockReturnValue(of({})),
-        triggerPublication: jest.fn().mockReturnValue(of({})),
+        getOgdExportSetting: vi.fn().mockReturnValue(of(true)),
+        setOgdExportSetting: vi.fn().mockReturnValue(of({})),
+        triggerPublication: vi.fn().mockReturnValue(of({})),
     };
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'en'),
+        getCurrentLang: vi.fn(() => 'en'),
         onLangChange: new Subject(),
-        instant: jest.fn((key: string) => key),
+        instant: vi.fn((key: string) => key),
     };
     const mockNotificationService = {
-        success: jest.fn(),
-        error: jest.fn(),
-        info: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
+        info: vi.fn(),
     };
     const mockHttpApiInterceptorEvents = {
-        deactivateNotificationOnNextAPICalls: jest.fn(),
-        deactivateSpinnerOnNextAPICalls: jest.fn(),
+        deactivateNotificationOnNextAPICalls: vi.fn(),
+        deactivateSpinnerOnNextAPICalls: vi.fn(),
     };
     const mockSpinnerService = {
-        forceDeactivate: jest.fn(),
-        deactivate: jest.fn(),
-        activate: jest.fn(),
+        forceDeactivate: vi.fn(),
+        deactivate: vi.fn(),
+        activate: vi.fn(),
     };
     const dialogAfterClosedSubject = new Subject<boolean>();
     const mockDialog = {
-        open: jest.fn().mockReturnValue({
-            afterClosed: jest.fn().mockReturnValue(dialogAfterClosedSubject.asObservable()),
+        open: vi.fn().mockReturnValue({
+            afterClosed: vi.fn().mockReturnValue(dialogAfterClosedSubject.asObservable()),
         } as Partial<MatDialogRef<ConfirmDialogComponent>>),
     };
 
@@ -61,7 +61,7 @@ describe('OnlinePublicationComponent', () => {
                 {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
                 {provide: ObSpinnerService, useValue: mockSpinnerService},
                 {provide: MatDialog, useValue: mockDialog},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         }).compileComponents();
 
@@ -71,7 +71,7 @@ describe('OnlinePublicationComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

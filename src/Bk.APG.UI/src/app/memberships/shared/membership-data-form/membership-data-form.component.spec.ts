@@ -13,7 +13,7 @@ import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValid
 import {MembershipCreate} from '@api/MembershipCreate';
 import {MembershipUpdate} from '@api/MembershipUpdate';
 import {PersonDetails} from '@api/PersonDetails';
-import {TranslateModule, TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
@@ -42,7 +42,7 @@ describe('MembershipDataFormComponent', () => {
     let reloadSubject: BehaviorSubject<void>;
 
     const translateServiceMock = {
-        instant: jest.fn(),
+        instant: vi.fn(),
     };
 
     const roles: Role[] = [];
@@ -76,28 +76,28 @@ describe('MembershipDataFormComponent', () => {
                 {id: 'id1', text: 'function1', description: 'desc1', isDeleted: false},
                 {id: 'id2', text: 'function2', description: 'desc2', isDeleted: true},
             ]),
-            committeeTypes: jest.fn(),
-            terms: jest.fn(),
+            committeeTypes: vi.fn(),
+            terms: vi.fn(),
             membershipAdditions: membershipAdditionsSignal,
         } as unknown as Partial<MasterDataService>;
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         reloadSubject = new BehaviorSubject<void>(undefined);
 
         committeesServiceMock = {
-            createMember: jest.fn(),
-            validateMembership: jest
+            createMember: vi.fn(),
+            validateMembership: vi
                 .fn()
                 .mockReturnValue(of({hasErrors: false, tooManyMembers: false, maximumDurationExceeded: false, isAlreadyActiveMember: false})),
             reload$: reloadSubject,
         };
 
         const errorServiceMock = {
-            getControlError: jest.fn(),
+            getControlError: vi.fn(),
         };
 
         const configsServiceMock = {
@@ -126,10 +126,10 @@ describe('MembershipDataFormComponent', () => {
             },
         };
 
-        routerMock = {navigate: jest.fn().mockResolvedValue(true)};
+        routerMock = {navigate: vi.fn().mockResolvedValue(true)};
 
         const personsServiceMock: Partial<PersonsService> = {
-            getPersonsByName: jest.fn(),
+            getPersonsByName: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -140,7 +140,6 @@ describe('MembershipDataFormComponent', () => {
                 MockModule(MatFormFieldModule),
                 MockModule(MatDatepickerModule),
                 MockModule(MatTooltipModule),
-                MockModule(TranslateModule),
                 MockComponents(
                     MatFormField,
                     MatOption,
@@ -182,7 +181,7 @@ describe('MembershipDataFormComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

@@ -1,4 +1,4 @@
-import {Component, DestroyRef, inject, OnDestroy, signal} from '@angular/core';
+import {Component, DestroyRef, inject, OnDestroy, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton} from '@angular/material/button';
 import {MatButtonToggleGroup, MatButtonToggle, MatButtonToggleChange} from '@angular/material/button-toggle';
@@ -13,6 +13,7 @@ import {OnlinePublicationService} from './online-publication.service';
     selector: 'apg-online-publication',
     imports: [MatButton, MatButtonToggleGroup, MatButtonToggle, ObButtonDirective, ObSpinnerComponent, TranslatePipe],
     templateUrl: './online-publication.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './online-publication.component.scss',
 })
 export class OnlinePublicationComponent implements OnDestroy {

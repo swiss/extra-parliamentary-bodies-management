@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
@@ -33,6 +33,7 @@ export type FormLettersSenderColumns = 'description' | 'surname' | 'givenName' |
     selector: 'apg-form-letters-sender',
     templateUrl: './form-letters-sender.component.html',
     styleUrl: './form-letters-sender.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTable,
         MatColumnDef,

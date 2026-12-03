@@ -1,23 +1,17 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {BehaviorSubject} from 'rxjs';
-import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionCommitteeDetailsComponent} from './ge-committee-details.component';
 
 describe('GeCommitteeDetailsComponent', () => {
     let component: GeneralElectionCommitteeDetailsComponent;
     let fixture: ComponentFixture<GeneralElectionCommitteeDetailsComponent>;
-    const mockRouter = {navigate: jest.fn()} as unknown as Router;
+    const mockRouter = {navigate: vi.fn()} as unknown as Router;
     let mockActivatedRoute: Partial<ActivatedRoute>;
     let queryParamsSubject: BehaviorSubject<Params>;
-
-    const isObserverSubject = new BehaviorSubject(false);
-    const authServiceMock = {
-        isObserver$: isObserverSubject.asObservable(),
-    };
 
     beforeEach(async () => {
         queryParamsSubject = new BehaviorSubject<Params>({tab: 'overview'});
@@ -31,8 +25,7 @@ describe('GeCommitteeDetailsComponent', () => {
             providers: [
                 {provide: Router, useValue: mockRouter},
                 {provide: ActivatedRoute, useValue: mockActivatedRoute},
-                {provide: AuthService, useValue: authServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],
@@ -45,7 +38,7 @@ describe('GeCommitteeDetailsComponent', () => {
         fixture.detectChanges();
     });
 
-    afterEach(() => jest.clearAllMocks());
+    afterEach(() => vi.clearAllMocks());
 
     it('should create the component', () => {
         expect(component).toBeTruthy();

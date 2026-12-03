@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {OidcSecurityService} from 'angular-auth-oidc-client';
-import {BehaviorSubject, of} from 'rxjs';
+import {BehaviorSubject, firstValueFrom, of} from 'rxjs';
 import {ConfigsService} from '../configs.service';
 import {AuthService} from './auth.service';
 import {Role} from './Role';
@@ -20,8 +20,8 @@ describe('AuthService', () => {
     const oidcSecurityServiceMock = {
         userData$: userData$.asObservable(),
         isAuthenticated$: authResult$.asObservable(),
-        logoff: jest.fn(),
-        authorize: jest.fn(),
+        logoff: vi.fn(),
+        authorize: vi.fn(),
     };
 
     const configsServiceMock = {
@@ -47,26 +47,25 @@ describe('AuthService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should set userinfo correctly from userdata', done => {
+    it('should set userinfo correctly from userdata', async () => {
         const localUserDataResult = {
             userData: {given_name: 'Boogie', family_name: 'Man', email: 'boogie@man.org', role: ['boogie', 'man']},
         };
         userData$.next(localUserDataResult);
 
-        service.userInfo$.subscribe(result => {
-            expect(result.roles).toBe(localUserDataResult.userData.role);
-            expect(result.email).toBe(localUserDataResult.userData.email);
-            expect(result.firstName).toBe(localUserDataResult.userData.given_name);
-            expect(result.lastName).toBe(localUserDataResult.userData.family_name);
-            done();
-        });
+        const result = await firstValueFrom(service.userInfo$);
+
+        expect(result.roles).toBe(localUserDataResult.userData.role);
+        expect(result.email).toBe(localUserDataResult.userData.email);
+        expect(result.firstName).toBe(localUserDataResult.userData.given_name);
+        expect(result.lastName).toBe(localUserDataResult.userData.family_name);
     });
 
     it.each([
@@ -74,18 +73,16 @@ describe('AuthService', () => {
         ['Department', Role.Department],
         ['Office', Role.Office],
         ['Secretariat', Role.Secretariat],
-        ['Spectator', Role.Observer],
-    ])('should set roles correctly', (role: string, expectedRole: number) => {
+        ['Observer', Role.Observer],
+    ])('should set roles correctly', async (role: string, expectedRole: number) => {
         const localUserDataResult = {
             userData: {given_name: 'Boogie', family_name: 'Man', email: 'boogie@man.org', role: ['Allow', role]},
         };
         userData$.next(localUserDataResult);
 
-        expect(
-            service.roles$.subscribe(result => {
-                expect(result).toEqual([Role.Allow, expectedRole]);
-            })
-        );
+        const result = await firstValueFrom(service.roles$);
+
+        expect(result).toEqual([Role.Allow, expectedRole]);
     });
 
     it(`should call logoff on logout`, () => {

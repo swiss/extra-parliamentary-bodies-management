@@ -2,27 +2,28 @@ import {TestBed} from '@angular/core/testing';
 import {ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
 import {SESSION_STORAGE} from '@shared/injection.tokens';
 import {LoginResponse, OidcSecurityService} from 'angular-auth-oidc-client';
-import {first, Observable, of} from 'rxjs';
+import {first, Observable, of, throwError} from 'rxjs';
 import {AuthGuard} from './auth.guard';
 
 describe('AuthGuard', () => {
     let guard: AuthGuard;
 
     const oidcSecurityServiceMock = {
-        checkAuth: jest.fn(),
-        logoffAndRevokeTokens: jest.fn(),
-        authorize: jest.fn(),
+        checkAuth: vi.fn(),
+        forceRefreshSession: vi.fn(),
+        logoffAndRevokeTokens: vi.fn().mockReturnValue(of(null)),
+        authorize: vi.fn(),
     };
 
     const routerMock = {
-        navigate: jest.fn(),
-        navigateByUrl: jest.fn(),
+        navigate: vi.fn(),
+        navigateByUrl: vi.fn(),
     };
 
     const sessionStorageMock = {
-        getItem: jest.fn(),
-        setItem: jest.fn(),
-        removeItem: jest.fn().mockImplementation(() => {}),
+        getItem: vi.fn(),
+        setItem: vi.fn(),
+        removeItem: vi.fn().mockImplementation(() => {}),
     };
 
     const routeMock = {} as ActivatedRouteSnapshot;
@@ -41,7 +42,7 @@ describe('AuthGuard', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
@@ -131,24 +132,51 @@ describe('AuthGuard', () => {
         expect(oidcSecurityServiceMock.authorize).toHaveBeenCalledTimes(1);
     });
 
-    it('should log off when not authenticated but has stale token', () => {
-        const loginRespone: LoginResponse = {
+    describe('with an expired token', () => {
+        const expired: LoginResponse = {
             accessToken: 'token',
             isAuthenticated: false,
             userData: '',
             configId: '1',
             idToken: 'idToken',
         };
-        oidcSecurityServiceMock.checkAuth.mockReturnValue(of(loginRespone));
 
-        const obs = guard.canActivate(routeMock, stateMock) as Observable<boolean | UrlTree>;
-        let obsResult = null;
-        obs.pipe(first()).subscribe(result => {
-            obsResult = result;
-            expect(obsResult).toEqual(false);
+        const canActivate = () => {
+            let result: boolean | UrlTree | null = null;
+            (guard.canActivate(routeMock, stateMock) as Observable<boolean | UrlTree>).pipe(first()).subscribe(value => (result = value));
+            return result;
+        };
+
+        beforeEach(() => {
+            oidcSecurityServiceMock.checkAuth.mockReturnValue(of(expired));
         });
 
-        expect(oidcSecurityServiceMock.authorize).not.toHaveBeenCalled();
-        expect(oidcSecurityServiceMock.logoffAndRevokeTokens).toHaveBeenCalledTimes(1);
+        it('should continue when the refresh token renews the session', () => {
+            const renewed = {...expired, accessToken: 'new token', isAuthenticated: true};
+            oidcSecurityServiceMock.forceRefreshSession.mockReturnValue(of(renewed));
+            // the second check publishes the user data of the renewed session
+            oidcSecurityServiceMock.checkAuth.mockReturnValueOnce(of(expired)).mockReturnValueOnce(of(renewed));
+
+            expect(canActivate()).toEqual(true);
+            expect(oidcSecurityServiceMock.checkAuth).toHaveBeenCalledTimes(2);
+            expect(oidcSecurityServiceMock.authorize).not.toHaveBeenCalled();
+            expect(oidcSecurityServiceMock.logoffAndRevokeTokens).not.toHaveBeenCalled();
+        });
+
+        it('should log off when the refresh does not authenticate', () => {
+            oidcSecurityServiceMock.forceRefreshSession.mockReturnValue(of(expired));
+
+            expect(canActivate()).toEqual(false);
+            expect(oidcSecurityServiceMock.authorize).not.toHaveBeenCalled();
+            expect(oidcSecurityServiceMock.logoffAndRevokeTokens).toHaveBeenCalledTimes(1);
+            expect(routerMock.navigate).toHaveBeenCalledWith(['/logout'], {queryParams: {reason: 'SessionExpired'}});
+        });
+
+        it('should log off when the refresh fails', () => {
+            oidcSecurityServiceMock.forceRefreshSession.mockReturnValue(throwError(() => new Error('refresh failed')));
+
+            expect(canActivate()).toEqual(false);
+            expect(oidcSecurityServiceMock.logoffAndRevokeTokens).toHaveBeenCalledTimes(1);
+        });
     });
 });

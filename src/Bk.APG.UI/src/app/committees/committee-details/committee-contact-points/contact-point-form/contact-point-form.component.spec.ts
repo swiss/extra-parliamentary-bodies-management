@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
@@ -28,17 +28,17 @@ describe('ContactPointFormComponent', () => {
     let fixture: ComponentFixture<ContactPointFormComponent>;
 
     const masterDataServiceMock = {
-        getOfficeByName: jest.fn(),
-        languages: jest.fn(),
-        genders: jest.fn(),
+        getOfficeByName: vi.fn(),
+        languages: vi.fn(),
+        genders: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -61,7 +61,7 @@ describe('ContactPointFormComponent', () => {
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: Router, useValue: routerMock},
                 {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
         }).compileComponents();

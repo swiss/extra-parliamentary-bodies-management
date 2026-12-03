@@ -6,12 +6,12 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import {MatFormField, MatSelectModule} from '@angular/material/select';
 import {Office} from '@api/Office';
-import {LangChangeEvent, TranslateModule, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponents, MockDirective, MockModule, MockService} from 'ng-mocks';
+import {MockComponents, MockDirective, MockModule, MockPipe, MockService} from 'ng-mocks';
 import {of, Subject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {WorklistFilterComponent} from './worklist-filter.component';
@@ -21,12 +21,12 @@ describe('WorklistFilterComponent', () => {
     let fixture: ComponentFixture<WorklistFilterComponent>;
 
     const masterDataServiceMock = {
-        permittedDepartments: jest.fn(),
+        permittedDepartments: vi.fn(),
         permittedOffices: signal([
             {id: 'off1', text: 'Office 1', description: 'Office 1'},
             {id: 'off2', text: 'Office 2', description: 'Office 2'},
         ] as Office[]),
-        committeeTypes: jest.fn(),
+        committeeTypes: vi.fn(),
         worklistTaskTypes: signal([
             {id: 'id1', text: 'type1', description: 'desc1', canBeCreatedManually: true},
             {id: 'id2', text: 'type2', description: 'desc2', canBeCreatedManually: false},
@@ -40,15 +40,15 @@ describe('WorklistFilterComponent', () => {
     const langChangeSubject = new Subject<LangChangeEvent>();
 
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'en'),
+        getCurrentLang: vi.fn(() => 'en'),
         onLangChange: langChangeSubject,
-        get: jest.fn(),
+        get: vi.fn(),
     };
 
     const searchStorageServiceMock = {
-        getParams: jest.fn(),
-        setParams: jest.fn(),
-        removeParams: jest.fn(),
+        getParams: vi.fn(),
+        setParams: vi.fn(),
+        removeParams: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -56,7 +56,7 @@ describe('WorklistFilterComponent', () => {
             imports: [
                 WorklistFilterComponent,
                 MockModule(MatDatepickerModule),
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(MatFormFieldModule),
                 MockModule(MatSelectModule),
                 MockModule(MatButtonModule),

@@ -1,5 +1,5 @@
 import {DatePipe} from '@angular/common';
-import {Component, effect, input, signal} from '@angular/core';
+import {Component, effect, input, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatPaginator, PageEvent} from '@angular/material/paginator';
 import {MatSort, MatSortHeader, Sort} from '@angular/material/sort';
@@ -45,6 +45,7 @@ export type EntityAuditLogColumns = 'auditUser' | 'auditDate' | 'entityType' | '
         TranslatePipe,
     ],
     templateUrl: './entity-audit-log.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './entity-audit-log.component.scss',
 })
 export class EntityAuditLogComponent {

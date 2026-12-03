@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, OnInit, signal} from '@angular/core';
+import {Component, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
@@ -42,11 +42,12 @@ import {WorklistService} from '../worklist.service';
         WorklistTaskForwardComponent,
     ],
     templateUrl: './worklist-task-edit.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './worklist-task-edit.component.scss',
 })
 export class WorklistTaskEditComponent implements OnInit {
     form = this.buildForm();
-    minDueDate = new Date(new Date().setHours(0, 0, 0, 0));
+    readonly minDueDate = signal(new Date(new Date().setHours(0, 0, 0, 0)));
     protected worklistTask = signal<WorklistTaskUpdate | undefined>(undefined);
     protected readonly taskId: string;
 
@@ -71,8 +72,9 @@ export class WorklistTaskEditComponent implements OnInit {
             .subscribe(task => {
                 this.worklistTask.set(task);
                 if (task.created) {
-                    this.minDueDate = new Date(task.created);
-                    this.minDueDate.setHours(0, 0, 0, 0);
+                    const minDueDate = new Date(task.created);
+                    minDueDate.setHours(0, 0, 0, 0);
+                    this.minDueDate.set(minDueDate);
                 }
                 if (!task.canEdit) {
                     this.form.disable();

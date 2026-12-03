@@ -25,9 +25,6 @@
             "outputPath": "dist/bk.apg.ui",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -103,20 +100,11 @@
           }
         },
         "test": {
-          "builder": "@angular-builders/jest:run",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "configPath": "tests/jest.config.js",
             "tsConfig": "tsconfig.spec.json",
-            "no-cache": [
-              "true"
-            ],
+            "setupFiles": ["tests/global-mocks.ts"],
             "watch": false
-          },
-          "configurations": {
-            "production": {
-              "watch": false,
-              "verbose": false
-            }
           }
         },
         "lint": {

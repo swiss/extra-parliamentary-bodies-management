@@ -1,14 +1,15 @@
 import {HttpClient} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {EiamAssignmentService} from './eiam-assignment.service';
 
 describe('EiamAssignmentService', () => {
     let service: EiamAssignmentService;
 
     const httpClientMock = {
-        get: jest.fn(() => of([])),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of([])),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -18,7 +19,7 @@ describe('EiamAssignmentService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

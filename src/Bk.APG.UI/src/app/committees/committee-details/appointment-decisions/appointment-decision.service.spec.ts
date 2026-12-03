@@ -1,23 +1,24 @@
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {of, firstValueFrom} from 'rxjs';
+import {Mock, Mocked} from 'vitest';
 import {AppointmentDecisionService} from './appointment-decision.service';
 
 describe('AppointmentDecisionService', () => {
     let service: AppointmentDecisionService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-        post: jest.fn(),
-        put: jest.fn(),
-        delete: jest.fn(),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+        post: vi.fn(),
+        put: vi.fn(),
+        delete: vi.fn(),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new AppointmentDecisionService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {
@@ -63,7 +64,7 @@ describe('AppointmentDecisionService', () => {
 
         expect(httpClientMock.post).toHaveBeenCalledWith('/api/appointment-decisions', expect.any(FormData));
 
-        const [url, body] = (httpClientMock.post as jest.Mock).mock.calls[0];
+        const [url, body] = (httpClientMock.post as Mock).mock.calls[0];
 
         expect(url).toBe('/api/appointment-decisions');
         expect(body instanceof FormData).toBe(true);
@@ -109,7 +110,7 @@ describe('AppointmentDecisionService', () => {
 
         expect(httpClientMock.put).toHaveBeenCalledWith('/api/appointment-decisions/1', expect.any(FormData));
 
-        const [url, body] = (httpClientMock.put as jest.Mock).mock.calls[0];
+        const [url, body] = (httpClientMock.put as Mock).mock.calls[0];
 
         expect(url).toBe('/api/appointment-decisions/1');
         expect(body instanceof FormData).toBe(true);

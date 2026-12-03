@@ -1,5 +1,5 @@
 import {HttpClient} from '@angular/common/http';
-import {Injectable} from '@angular/core';
+import {Injectable, signal} from '@angular/core';
 import {VersionDto} from '@api/VersionDto';
 import {first} from 'rxjs';
 
@@ -7,7 +7,7 @@ import {first} from 'rxjs';
     providedIn: 'root',
 })
 export class InformationService {
-    applicationVersion?: string;
+    readonly applicationVersion = signal<string | undefined>(undefined);
 
     constructor(private readonly http: HttpClient) {}
 
@@ -15,6 +15,6 @@ export class InformationService {
         this.http
             .get<VersionDto>('/api/information/version')
             .pipe(first())
-            .subscribe(v => (this.applicationVersion = v.applicationVersion));
+            .subscribe(v => this.applicationVersion.set(v.applicationVersion));
     }
 }

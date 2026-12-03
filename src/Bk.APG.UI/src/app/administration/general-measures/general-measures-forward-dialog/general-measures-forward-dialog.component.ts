@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatOption} from '@angular/material/core';
@@ -41,6 +41,7 @@ export interface GeneralMeasuresForwardDialogResult {
         CdkTextareaAutosize,
     ],
     templateUrl: './general-measures-forward-dialog.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './general-measures-forward-dialog.component.scss',
 })
 export class GeneralMeasuresForwardDialogComponent {
