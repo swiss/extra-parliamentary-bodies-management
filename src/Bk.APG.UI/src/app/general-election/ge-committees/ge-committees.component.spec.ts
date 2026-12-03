@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Sort} from '@angular/material/sort';
@@ -6,6 +6,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MockPipe, MockService} from 'ng-mocks';
 import {Subject, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {AuthService} from '../../auth/auth.service';
 import {GeneralElectionCommitteesComponent} from './ge-committees.component';
 import {GeneralElectionCommitteesService} from './ge-committees.service';
@@ -18,23 +19,23 @@ describe('GeneralElectionCommitteesComponent', () => {
     let component: GeneralElectionCommitteesComponent;
     let fixture: ComponentFixture<GeneralElectionCommitteesComponent>;
     let routeMock: Partial<ActivatedRoute>;
-    let routerMock: jest.Mocked<MockRouter>;
+    let routerMock: Mocked<MockRouter>;
 
     beforeEach(async () => {
         const routerEventsSubject = new Subject();
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'en'),
+            getCurrentLang: vi.fn(() => 'en'),
             onLangChange: new Subject(),
         };
         routeMock = {};
         routerMock = {
             url: '/some-path',
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
             events: routerEventsSubject.asObservable(),
         } as any;
 
         const generalElectionCommitteesServiceMock = {
-            getGeneralElectionCommitteeList: jest.fn(),
+            getGeneralElectionCommitteeList: vi.fn(),
         };
 
         await TestBed.configureTestingModule({
@@ -45,7 +46,7 @@ describe('GeneralElectionCommitteesComponent', () => {
                 {provide: AuthService, useValue: MockService(AuthService, {isAdmin$: of(true), isDepartmentUser$: of(false), isAuthenticated$: of(true)})},
                 {provide: ActivatedRoute, useValue: routeMock},
                 {provide: Router, useValue: routerMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
             schemas: [NO_ERRORS_SCHEMA],
         })
@@ -60,7 +61,7 @@ describe('GeneralElectionCommitteesComponent', () => {
 
     describe('onPageChange', () => {
         it('should update pagingParams and trigger reload$', () => {
-            const reloadSpy = jest.spyOn(component.reload$, 'next');
+            const reloadSpy = vi.spyOn(component.reload$, 'next');
             const pageEvent = {pageSize: 100, pageIndex: 2, length: 200};
 
             component.onPageChange(pageEvent);
@@ -73,7 +74,7 @@ describe('GeneralElectionCommitteesComponent', () => {
 
     describe('onSort', () => {
         it('should update currentSort and trigger reload$', () => {
-            const reloadSpy = jest.spyOn(component.reload$, 'next');
+            const reloadSpy = vi.spyOn(component.reload$, 'next');
             const sortEvent = {active: 'committeeId', direction: 'desc'};
 
             component.onSort(sortEvent as Sort);
@@ -86,7 +87,7 @@ describe('GeneralElectionCommitteesComponent', () => {
 
     describe('onFilter', () => {
         it('should update filterValue and trigger reload$', () => {
-            const reloadSpy = jest.spyOn(component.reload$, 'next');
+            const reloadSpy = vi.spyOn(component.reload$, 'next');
             const filterParams = {
                 freeText: 'test',
                 hasActiveMembership: [true],

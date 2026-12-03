@@ -1,5 +1,5 @@
 import {DecimalPipe, NgClass} from '@angular/common';
-import {Component, computed, input, SecurityContext} from '@angular/core';
+import {Component, computed, input, SecurityContext, ChangeDetectionStrategy} from '@angular/core';
 import {MatCard, MatCardContent} from '@angular/material/card';
 import {DomSanitizer} from '@angular/platform-browser';
 import {CommitteeDetails} from '@api/CommitteeDetails';
@@ -9,6 +9,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
     selector: 'apg-committee-justifications-overview',
     templateUrl: './committee-justifications-overview.component.html',
     styleUrl: './committee-justifications-overview.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, MatCardContent, NgClass, DecimalPipe, TranslatePipe],
 })
 export class CommitteeJustificationsOverviewComponent {

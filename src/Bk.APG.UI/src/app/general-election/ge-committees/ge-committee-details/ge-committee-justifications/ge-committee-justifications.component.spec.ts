@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -34,12 +34,12 @@ describe('GeCommitteeJustificationsComponent', () => {
     const reloadSubject = new Subject<void>();
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const generalElectionCommitteesServiceMock = {
-        getGeneralElectionCommitteeJustificationForUpdate: jest.fn(() => of()),
-        updateGeneralElectionCommitteeJustification: jest.fn(),
+        getGeneralElectionCommitteeJustificationForUpdate: vi.fn(() => of()),
+        updateGeneralElectionCommitteeJustification: vi.fn(),
     };
 
     const generalElectionCommitteeDetailsServiceMock = {
@@ -53,12 +53,12 @@ describe('GeCommitteeJustificationsComponent', () => {
     };
 
     const notificationServiceMock: Partial<ObNotificationService> = {
-        success: jest.fn(),
-        error: jest.fn(),
+        success: vi.fn(),
+        error: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const reloadEntityAuditLogSubject = new Subject<void>();
@@ -91,7 +91,7 @@ describe('GeCommitteeJustificationsComponent', () => {
                 {provide: ObNotificationService, useValue: notificationServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
                 {provide: EntityAuditLogService, useValue: entityAuditLogServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
         })
@@ -109,8 +109,8 @@ describe('GeCommitteeJustificationsComponent', () => {
 
     describe('save', () => {
         it('should handle updateGeneralElectionCommitteeJustification error', () => {
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
-            const reloadEntityAuditLogNextSpy = jest.spyOn(reloadEntityAuditLogSubject, 'next');
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
+            const reloadEntityAuditLogNextSpy = vi.spyOn(reloadEntityAuditLogSubject, 'next');
             generalElectionCommitteesServiceMock.updateGeneralElectionCommitteeJustification.mockReturnValue(throwError(() => new Error('Create failed')));
 
             component.save();

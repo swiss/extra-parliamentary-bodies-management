@@ -6,6 +6,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {ObAlertComponent, ObMatErrorDirective, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {MockComponents, MockDirectives, MockPipes} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {WorklistService} from '../worklist.service';
 import {WorklistTaskForwardComponent} from './worklist-task-forward.component';
 
@@ -18,16 +19,16 @@ describe('WorklistTaskForwardComponent', () => {
 
     beforeEach(async () => {
         const worklistServiceMock = {
-            forward: jest.fn(),
+            forward: vi.fn(),
         } as Partial<WorklistService>;
 
         const notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         } as Partial<ObNotificationService>;
 
         const routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         } as Partial<Router>;
 
         await TestBed.configureTestingModule({
@@ -60,7 +61,7 @@ describe('WorklistTaskForwardComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -69,7 +70,7 @@ describe('WorklistTaskForwardComponent', () => {
 
     describe('forward', () => {
         it('should call markAllAsTouched and return early when form is invalid', () => {
-            const markAllAsTouchedSpy = jest.spyOn(component.form, 'markAllAsTouched');
+            const markAllAsTouchedSpy = vi.spyOn(component.form, 'markAllAsTouched');
 
             component.forward();
 
@@ -86,8 +87,8 @@ describe('WorklistTaskForwardComponent', () => {
             };
 
             component.form.patchValue(formValue);
-            (worklistService.forward as jest.Mock).mockReturnValue(of({}));
-            const markAsPristineSpy = jest.spyOn(component.form, 'markAsPristine');
+            (worklistService.forward as Mock).mockReturnValue(of({}));
+            const markAsPristineSpy = vi.spyOn(component.form, 'markAsPristine');
 
             component.forward();
 
@@ -106,7 +107,7 @@ describe('WorklistTaskForwardComponent', () => {
             };
 
             component.form.patchValue(formValue);
-            (worklistService.forward as jest.Mock).mockReturnValue(throwError(() => new Error('Service error')));
+            (worklistService.forward as Mock).mockReturnValue(throwError(() => new Error('Service error')));
 
             component.forward();
 

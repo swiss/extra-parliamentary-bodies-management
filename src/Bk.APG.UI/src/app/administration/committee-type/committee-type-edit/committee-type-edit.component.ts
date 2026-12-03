@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {CommitteeTypeUpdate} from '@api/CommitteeTypeUpdate';
@@ -12,16 +12,17 @@ import {CommitteeTypeService} from '../committee-type.service';
     templateUrl: './committee-type-edit.component.html',
     styleUrl: './committee-type-edit.component.scss',
     providers: [],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, CommitteeTypeFormComponent, TranslatePipe],
 })
 export class CommitteeTypeEditComponent {
-    committeeTypeToUpdate!: WritableSignal<CommitteeTypeUpdate>;
+    readonly committeeTypeToUpdate = signal<CommitteeTypeUpdate | undefined>(undefined);
     formComponent = viewChild.required(CommitteeTypeFormComponent);
     form = computed(() => this.formComponent().committeeTypeForm);
 
     isUpdateMode = true;
     isCopyMode = false;
-    committeeTypeName = '';
+    readonly committeeTypeName = signal('');
 
     unmodifiedCommitteeType!: CommitteeTypeUpdate;
 
@@ -38,22 +39,24 @@ export class CommitteeTypeEditComponent {
         }
 
         this.committeeTypeService.getCommitteeTypeForUpdate(this.route.snapshot.params.id).subscribe(committeeTypeToUpdate => {
-            this.committeeTypeToUpdate = signal(committeeTypeToUpdate);
+            this.committeeTypeToUpdate.set(committeeTypeToUpdate);
             this.unmodifiedCommitteeType = committeeTypeToUpdate;
-            this.committeeTypeName = this.committeeTypeToUpdate().text;
+            this.committeeTypeName.set(committeeTypeToUpdate.text);
         });
     }
 
     save() {
+        this.committeeTypeToUpdate.set(this.formComponent().buildCommitteeTypeModification());
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;
         }
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
-        this.committeeTypeService.updateCommitteeType(this.committeeTypeToUpdate()).subscribe({
+        const committeeTypeToUpdate = this.committeeTypeToUpdate()!;
+        this.committeeTypeService.updateCommitteeType(committeeTypeToUpdate).subscribe({
             next: async () => {
-                this.form().reset(this.committeeTypeToUpdate(), {emitEvent: false});
-                this.unmodifiedCommitteeType = this.committeeTypeToUpdate();
+                this.form().reset(committeeTypeToUpdate, {emitEvent: false});
+                this.unmodifiedCommitteeType = committeeTypeToUpdate;
                 await this.router.navigate(['administration/committeeTypes']);
                 return this.notificationService.success('committeeType.save.success');
             },

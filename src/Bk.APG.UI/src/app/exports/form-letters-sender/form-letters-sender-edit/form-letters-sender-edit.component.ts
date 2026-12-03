@@ -1,4 +1,4 @@
-import {Component, computed, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormLettersSenderUpdate} from '@api/FormLettersSenderUpdate';
@@ -12,11 +12,12 @@ import {FormLettersSenderDataFormComponent} from '../shared/form-letters-sender-
     selector: 'apg-form-letters-sender-edit',
     templateUrl: './form-letters-sender-edit.component.html',
     styleUrl: './form-letters-sender-edit.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, FormLettersSenderDataFormComponent, TranslatePipe],
 })
 export class FormLettersSenderEditComponent {
     senderId = '';
-    senderToUpdate!: WritableSignal<FormLettersSenderUpdate>;
+    readonly senderToUpdate = signal<FormLettersSenderUpdate | undefined>(undefined);
 
     formComponent = viewChild.required(FormLettersSenderDataFormComponent);
     form = computed(() => this.formComponent().senderForm);
@@ -32,7 +33,7 @@ export class FormLettersSenderEditComponent {
         private readonly httpApiInterceptorEvents: ObHttpApiInterceptorEvents
     ) {
         this.senderId = this.route.snapshot.params.id;
-        this.formLettersSenderService.getFormLettersSenderForUpdate(this.senderId).subscribe(sender => (this.senderToUpdate = signal(sender)));
+        this.formLettersSenderService.getFormLettersSenderForUpdate(this.senderId).subscribe(sender => this.senderToUpdate.set(sender));
     }
 
     close() {

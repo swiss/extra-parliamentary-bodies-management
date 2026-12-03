@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormGroup, ReactiveFormsModule} from '@angular/forms';
@@ -16,11 +16,11 @@ describe('CommitteeTypeFormComponent', () => {
     let fixture: ComponentFixture<CommitteeTypeFormComponent>;
 
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -37,7 +37,7 @@ describe('CommitteeTypeFormComponent', () => {
             providers: [
                 {provide: Router, useValue: routerMock},
                 {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
         }).compileComponents();
@@ -49,6 +49,14 @@ describe('CommitteeTypeFormComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('should build the modification from the current form values without waiting for the model synchronization', () => {
+        component.committeeTypeModification.set({id: '1', text: 'type', femaleThreshold: 40});
+        component.committeeTypeForm.controls.femaleThreshold.setValue(41);
+
+        expect(component.buildCommitteeTypeModification()).toEqual(expect.objectContaining({id: '1', text: 'type', femaleThreshold: 41}));
+        expect(component.committeeTypeModification()?.femaleThreshold).toBe(40);
     });
 
     describe('Form Initialization', () => {

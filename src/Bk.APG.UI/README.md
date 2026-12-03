@@ -16,18 +16,24 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 
 ## Running unit tests
 
-Run `npm test` to execute the unit tests via Jest.
+Run `npm test` to execute the unit tests via Vitest.
 
 Run a specific spec file:
 
 ```shell
-npm test -- --test-path-pattern=src\\app\\auth\\auth.service.spec.ts
+npm test -- --include src/app/auth/auth.service.spec.ts
 ```
 
-Run a specific test by name:
+Run the tests whose suite or test name matches a regular expression:
 
 ```shell
-npm test -- --test-path-pattern=src\\app\\auth\\auth.service.spec.ts -t "should be created"
+npm test -- --include src/app/auth/auth.service.spec.ts --filter "should call logoff"
+```
+
+Run the tests in watch mode while developing:
+
+```shell
+npm test -- --watch
 ```
 
 List tests:

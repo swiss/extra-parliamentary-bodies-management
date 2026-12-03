@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import {FormLettersSenderList} from '@api/FormLettersSenderList';
 import {TranslateService} from '@ngx-translate/core';
 import {of, Subject} from 'rxjs';
+import {Mocked} from 'vitest';
 import {FormLettersSenderComponent} from './form-letters-sender.component';
 import {FormLettersSenderService} from './form-letters-sender.service';
 
@@ -27,23 +28,23 @@ describe('FormLettersSenderComponent', () => {
 
     const formLettersSenderServiceMock = {
         reload$: reloadSubject,
-        getFormLettersSenderList: jest.fn().mockReturnValue(of(senders)),
-        deleteFormLettersSender: jest.fn().mockReturnValue(of(undefined)),
-    } as unknown as jest.Mocked<FormLettersSenderService>;
+        getFormLettersSenderList: vi.fn().mockReturnValue(of(senders)),
+        deleteFormLettersSender: vi.fn().mockReturnValue(of(undefined)),
+    } as unknown as Mocked<FormLettersSenderService>;
 
     const translateServiceMock = {
         onLangChange: languageChangeSubject,
-        getCurrentLang: jest.fn().mockReturnValue('de'),
-        instant: jest.fn().mockReturnValue('Delete message'),
-    } as unknown as jest.Mocked<TranslateService>;
+        getCurrentLang: vi.fn().mockReturnValue('de'),
+        instant: vi.fn().mockReturnValue('Delete message'),
+    } as unknown as Mocked<TranslateService>;
 
     const routerMock = {
-        navigate: jest.fn().mockResolvedValue(true),
-    } as unknown as jest.Mocked<Router>;
+        navigate: vi.fn().mockResolvedValue(true),
+    } as unknown as Mocked<Router>;
 
     const dialogMock = {
-        open: jest.fn(),
-    } as unknown as jest.Mocked<MatDialog>;
+        open: vi.fn(),
+    } as unknown as Mocked<MatDialog>;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -68,7 +69,7 @@ describe('FormLettersSenderComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {
@@ -101,7 +102,7 @@ describe('FormLettersSenderComponent', () => {
 
     it('should delete sender and trigger reload when confirmed', () => {
         const sender = senders[0];
-        const reloadNextSpy = jest.spyOn(formLettersSenderServiceMock.reload$, 'next');
+        const reloadNextSpy = vi.spyOn(formLettersSenderServiceMock.reload$, 'next');
         dialogMock.open.mockReturnValue({afterClosed: () => of(true)} as never);
 
         component.deleteSender(sender);

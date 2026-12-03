@@ -1,7 +1,7 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA} from '@angular/core';
-import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {UntypedFormControl, UntypedFormGroup} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatOption} from '@angular/material/autocomplete';
 import {MatDatepickerModule, MatDatepicker, MatDatepickerToggle} from '@angular/material/datepicker';
@@ -20,18 +20,18 @@ describe('InterestsEditFormDetailComponent', () => {
     let fixture: ComponentFixture<InterestsEditFormDetailComponent>;
 
     const personInterestsServiceMock = {
-        getUidOrganizations: jest.fn(),
+        getUidOrganizations: vi.fn(),
     };
 
     const errorServiceMock = {
-        getControlError: jest.fn(),
+        getControlError: vi.fn(),
     };
 
     const masterDataServiceMock = {
-        interestCommittees: jest.fn(),
-        interestFunctions: jest.fn(),
-        interestLegalForms: jest.fn(),
-        legalForms: jest.fn(),
+        interestCommittees: vi.fn(),
+        interestFunctions: vi.fn(),
+        interestLegalForms: vi.fn(),
+        legalForms: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
     beforeEach(async () => {
@@ -47,7 +47,7 @@ describe('InterestsEditFormDetailComponent', () => {
                 {provide: PersonInterestsService, useValue: personInterestsServiceMock},
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],
@@ -73,18 +73,24 @@ describe('InterestsEditFormDetailComponent', () => {
         });
     });
 
-    describe('ngAfterViewInit', () => {
-        it('should not call getUidOrganizations if input text is shorter than min length', fakeAsync(() => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    describe('ngOnInit', () => {
+        it('should not call getUidOrganizations if input text is shorter than min length', () => {
+            vi.useFakeTimers();
             personInterestsServiceMock.getUidOrganizations.mockClear();
 
             component.formGroup.controls.text.setValue('ab');
             fixture.detectChanges();
-            tick(500);
+            vi.advanceTimersByTime(500);
 
             expect(personInterestsServiceMock.getUidOrganizations).not.toHaveBeenCalled();
-        }));
+        });
 
-        it('should call getUidOrganizations and set cleanOrganizations if input text meets min length', fakeAsync(() => {
+        it('should call getUidOrganizations and set cleanOrganizations if input text meets min length', () => {
+            vi.useFakeTimers();
             const dummyResponse = [
                 {
                     organizationName: 'Org1',
@@ -99,7 +105,7 @@ describe('InterestsEditFormDetailComponent', () => {
 
             fixture.detectChanges();
             component.formGroup.controls.interestText.setValue('Org');
-            tick(500);
+            vi.advanceTimersByTime(500);
 
             expect(personInterestsServiceMock.getUidOrganizations).toHaveBeenCalledWith('Org');
             expect(component.cleanOrganizations()).toEqual([
@@ -112,7 +118,7 @@ describe('InterestsEditFormDetailComponent', () => {
                     id: '123;Org1;L1',
                 },
             ]);
-        }));
+        });
     });
 
     describe('setOrganization', () => {
@@ -131,7 +137,7 @@ describe('InterestsEditFormDetailComponent', () => {
 
     describe('remove', () => {
         it('should emit when remove is called', () => {
-            jest.spyOn(component.interestRemoved, 'emit');
+            vi.spyOn(component.interestRemoved, 'emit');
             component.remove();
             expect(component.interestRemoved.emit).toHaveBeenCalledTimes(1);
         });

@@ -1,21 +1,22 @@
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom, of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {CommitteeTypeService} from './committee-type.service';
 
 describe('CommitteeTypeService', () => {
     let service: CommitteeTypeService;
 
     const httpClientMock = {
-        get: jest.fn(() => of()),
-        put: jest.fn(() => of()),
-    } as unknown as jest.Mocked<HttpClient>;
+        get: vi.fn(() => of()),
+        put: vi.fn(() => of()),
+    } as unknown as Mocked<HttpClient>;
 
     beforeEach(() => {
         service = new CommitteeTypeService(httpClientMock);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should be created', () => {

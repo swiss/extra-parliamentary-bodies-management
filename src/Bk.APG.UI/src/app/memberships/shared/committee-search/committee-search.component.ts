@@ -1,4 +1,4 @@
-import {Component, EventEmitter, Output, model, signal} from '@angular/core';
+import {Component, EventEmitter, Output, model, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatAutocomplete} from '@angular/material/autocomplete';
@@ -15,6 +15,7 @@ import {CommitteesService} from '../../../committees/committees.service';
     selector: 'apg-committee-search',
     templateUrl: './committee-search.component.html',
     styleUrl: './committee-search.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         MatFormField,

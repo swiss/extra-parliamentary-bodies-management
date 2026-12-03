@@ -1,27 +1,23 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
 import {InterestUpdate} from '@api/InterestUpdate';
-import {ObHttpApiInterceptorEvents} from '@oblique/oblique';
+import {NO_SPINNER} from '../../../interceptor/no-spinner.interceptor';
 import {PersonInterestsService} from './person-interests.service';
 
 describe('PersonInterestsService', () => {
     let service: PersonInterestsService;
     let httpMock: HttpTestingController;
-    const interceptorMock = {
-        deactivateSpinnerOnNextAPICalls: jest.fn(),
-    };
-
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [provideHttpClient(), provideHttpClientTesting(), {provide: ObHttpApiInterceptorEvents, useValue: interceptorMock}],
+            providers: [provideHttpClient(withXhr()), provideHttpClientTesting()],
         });
         service = TestBed.inject(PersonInterestsService);
         httpMock = TestBed.inject(HttpTestingController);
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         httpMock.verify();
     });
 
@@ -74,8 +70,8 @@ describe('PersonInterestsService', () => {
 
         service.getUidOrganizations('mySearchText').subscribe(value => (response = value));
 
-        expect(interceptorMock.deactivateSpinnerOnNextAPICalls).toHaveBeenCalledWith(1);
         const req = httpMock.expectOne(`/api/uid/search?organizationName=mySearchText`);
+        expect(req.request.context.get(NO_SPINNER)).toBe(true);
         expect(req.request.method).toEqual('GET');
         req.flush([]);
 
