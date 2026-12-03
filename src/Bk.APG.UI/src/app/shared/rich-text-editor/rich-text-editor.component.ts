@@ -20,7 +20,7 @@ import {
     ChangeDetectionStrategy,
 } from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
-import {ControlContainer, FormGroupDirective, ReactiveFormsModule, StatusChangeEvent} from '@angular/forms';
+import {ControlContainer, FormGroupDirective, PristineChangeEvent, ReactiveFormsModule, StatusChangeEvent} from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
 import {FroalaPlugin, FroalaService} from '@shared/froala.service';
 import {FroalaEditorDirective, FroalaEditorModule} from 'angular-froala-wysiwyg';
@@ -35,6 +35,9 @@ import 'froala-editor/js/languages/it.js';
 import 'froala-editor/js/plugins/colors.min.js';
 import 'froala-editor/js/plugins/lists.min.js';
 import 'froala-editor/js/plugins/table.min.js';
+
+// Events through which the user changes the content, in the editor, its toolbar or the Lance comments.
+const userInteractionEvents = ['beforeinput', 'keydown', 'pointerdown', 'paste', 'cut', 'drop'];
 
 @Component({
     selector: 'apg-rich-text-editor',
@@ -133,7 +136,11 @@ export class RichTextEditorComponent implements OnInit {
                 initialized: () => {
                     if (!(this.elementRef.nativeElement as HTMLElement).querySelector('.fr-element')) {
                         this.recreateEditor();
+                        return;
                     }
+
+                    // Froala creates the editor asynchronously, so the status effect may have run before it existed.
+                    this.applyDisabledState();
                 },
                 'flite:init': async (event: any) => {
                     event.flite.addDictionary('it', {});
@@ -179,7 +186,33 @@ export class RichTextEditorComponent implements OnInit {
             this.reloadEditor();
             this.monitorControlStatus();
             this.enableOrDisableEditor();
+            this.ignoreChangesWithoutUserInteraction();
         });
+    }
+
+    // Froala and its plugins rewrite content when they load it, for example Lance renumbers the annotation ids.
+    // The directive reports such rewrites as user edits, so keep the control pristine until the user interacts with the editor.
+    private ignoreChangesWithoutUserInteraction() {
+        const control = this.form.control.get(this.controlName())!;
+        const host = this.elementRef.nativeElement as HTMLElement;
+        let userInteracted = false;
+
+        const onUserInteraction = () => (userInteracted = true);
+        userInteractionEvents.forEach(type => host.addEventListener(type, onUserInteraction, true));
+        this.dr.onDestroy(() => userInteractionEvents.forEach(type => host.removeEventListener(type, onUserInteraction, true)));
+
+        control.events
+            .pipe(
+                filter(event => event instanceof PristineChangeEvent),
+                takeUntilDestroyed(this.dr)
+            )
+            .subscribe(event => {
+                if (event.pristine) {
+                    userInteracted = false;
+                } else if (!userInteracted) {
+                    control.markAsPristine();
+                }
+            });
     }
 
     private monitorControlStatus() {
@@ -215,16 +248,20 @@ export class RichTextEditorComponent implements OnInit {
 
     private enableOrDisableEditor() {
         effect(() => {
-            const status = this.controlStatus();
-
-            if (status?.status === 'DISABLED') {
-                this.editorDirective()?._editor?.edit?.off();
-            } else {
-                this.editorDirective()?._editor?.edit?.on();
-            }
+            this.controlStatus();
+            this.applyDisabledState();
 
             this.form.control.get(this.controlName())!.updateValueAndValidity();
         });
+    }
+
+    private applyDisabledState() {
+        const edit = this.editorDirective()?._editor?.edit;
+        if (this.form.control.get(this.controlName())!.disabled) {
+            edit?.off();
+        } else {
+            edit?.on();
+        }
     }
 
     private refreshToolbar() {
