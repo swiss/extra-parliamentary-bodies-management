@@ -47,12 +47,19 @@ internal class ElectoralListServiceTests
         var committeeDetail = CreateGeneralElectionCommittee();
         using var documentStream = new MemoryStream();
 
-        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto).Returns([committeeDetail]);
+        _eiamAssignmentService.GetPermittedIds()
+           .Returns((
+               Guid.Empty,
+               Guid.Empty,
+               Guid.Empty
+           ));
+
+        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns([committeeDetail]);
         _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
 
         var (fileName, content) = await _electoralListService.GenerateDocument(_filterDto, listType);
 
-        await _generalElectionCommitteeRepository.Received(1).GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto);
+        await _generalElectionCommitteeRepository.Received(1).GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true);
 
         await _documentService.Received(1).CreateWordFromTemplate(
             $"Templates/{listType}.docx",
@@ -78,13 +85,13 @@ internal class ElectoralListServiceTests
         var person = committeeDetail.MembershipCandidates.First().Person!;
         person.NoInterest = false;
         var interest = new InterestBuilder()
-            .WithLegalForm(new LegalFormBuilder().Build())
+            .WithInterestLegalForm(new InterestLegalFormBuilder().Build())
             .WithInterestCommittee(new InterestCommitteeBuilder().Build())
             .Build();
         person.Interests = [interest];
         using var documentStream = new MemoryStream();
 
-        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto).Returns([committeeDetail]);
+        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns([committeeDetail]);
         _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
 
         ElectoralListDto? capturedData = null!;
@@ -94,7 +101,7 @@ internal class ElectoralListServiceTests
 
         var member = capturedData.Departments.First().Committees.First().Functions.First().Members.First();
         var interests = member.Interests;
-        Assert.That(interests, Is.EqualTo($"[ {interest.Text} | {interest.LegalForm!.GetText()} | {interest.InterestCommittee!.GetText()} | - ]"));
+        Assert.That(interests, Is.EqualTo($"[ {interest.Text} | {interest.InterestLegalForm!.GetText()} | {interest.InterestCommittee!.GetText()} | - ]"));
     }
 
     [Test]
@@ -106,7 +113,7 @@ internal class ElectoralListServiceTests
         person.Interests = new List<Interest>();
         using var documentStream = new MemoryStream();
 
-        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto).Returns([committeeDetail]);
+        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns([committeeDetail]);
         _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
 
         ElectoralListDto? capturedData = null!;
@@ -128,7 +135,7 @@ internal class ElectoralListServiceTests
 
         _committeeRepository.GetAll().Returns(new List<Committee> { secondCommittee });
 
-        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto).Returns([committeeDetail]);
+        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns([committeeDetail]);
         using var documentStream = new MemoryStream();
         _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
 
@@ -243,7 +250,7 @@ internal class ElectoralListServiceTests
 
     private async Task<List<ElectoralListMemberDto>> GenerateAndGetMembers(params GeneralElectionCommittee[] generalElectionCommittees)
     {
-        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto).Returns(generalElectionCommittees);
+        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns(generalElectionCommittees);
         using var documentStream = new MemoryStream();
         _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
 
