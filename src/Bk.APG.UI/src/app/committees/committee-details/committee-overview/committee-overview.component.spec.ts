@@ -2,10 +2,11 @@ import {NO_ERRORS_SCHEMA, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
-import {LangChangeEvent, TranslateModule, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObAlertModule} from '@oblique/oblique';
-import {MockComponents, MockModule} from 'ng-mocks';
+import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject} from 'rxjs';
+import {Mock} from 'vitest';
 import {ConfigsService} from '../../../configs.service';
 import {CommitteesService} from '../../committees.service';
 import {CommitteeJustificationsOverviewComponent} from '../../shared/committee-justifications-overview/committee-justifications-overview.component';
@@ -37,13 +38,13 @@ describe('CommitteeOverviewComponent', () => {
 
         onLangChangeSubject = new Subject<LangChangeEvent>();
         const translateServiceMock = {
-            getCurrentLang: jest.fn(() => 'de'),
+            getCurrentLang: vi.fn(() => 'de'),
             onLangChange: onLangChangeSubject.asObservable(),
-            get: jest.fn(),
+            get: vi.fn(),
         };
 
         committeesServiceMock = {
-            getCommitteeDetails: jest.fn().mockReturnValue(of({id: '123', description: 'foo'})),
+            getCommitteeDetails: vi.fn().mockReturnValue(of({id: '123', description: 'foo'})),
             reload$: reloadSubject,
         };
 
@@ -64,7 +65,7 @@ describe('CommitteeOverviewComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [
-                MockModule(TranslateModule),
+                MockPipe(TranslatePipe),
                 MockModule(ObAlertModule),
                 MockComponents(ContactPointsComponent, CommitteeJustificationsOverviewComponent, CommitteeOverviewBasicDataComponent),
                 CommitteeOverviewComponent,
@@ -86,7 +87,7 @@ describe('CommitteeOverviewComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create the component', () => {
@@ -102,7 +103,7 @@ describe('CommitteeOverviewComponent', () => {
     });
 
     it('should update committeeDetails when reload is triggered', () => {
-        (committeesServiceMock.getCommitteeDetails as jest.Mock).mockReturnValueOnce(of({id: '123', description: 'foo'} as unknown as CommitteeDetails));
+        (committeesServiceMock.getCommitteeDetails as Mock).mockReturnValueOnce(of({id: '123', description: 'foo'} as unknown as CommitteeDetails));
 
         reloadSubject.next();
         fixture.detectChanges();
@@ -111,9 +112,9 @@ describe('CommitteeOverviewComponent', () => {
     });
 
     it('should update committeeId when route param changes', () => {
-        routeMock.snapshot!.paramMap.get = jest.fn().mockReturnValue('456');
+        routeMock.snapshot!.paramMap.get = vi.fn().mockReturnValue('456');
         paramMapSubject.next({
-            get: jest.fn().mockReturnValue('456'),
+            get: vi.fn().mockReturnValue('456'),
         } as unknown as ParamMap);
 
         expect(component.committeeId).toBe('456');

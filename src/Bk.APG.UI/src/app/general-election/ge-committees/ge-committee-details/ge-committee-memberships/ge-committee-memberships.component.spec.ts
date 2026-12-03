@@ -3,10 +3,10 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ActivatedRoute, Router} from '@angular/router';
 import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDetails';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObGlobalEventsService} from '@oblique/oblique';
+import {ObGlobalEventsService, WINDOW} from '@oblique/oblique';
 import {MembersQuotasComponent} from '@shared/members-quotas/members-quotas.component';
 import {MockPipe, MockService} from 'ng-mocks';
-import {of} from 'rxjs';
+import {of, Subject} from 'rxjs';
 import {GeneralElectionCommitteesService} from '../../ge-committees.service';
 import {GeneralElectionCommitteeCandidateListService} from '../ge-committee-candidate-list/ge-committee-candidate-list.service';
 import {GeneralElectionCommitteeDetailsService} from '../ge-committee-details.service';
@@ -18,15 +18,15 @@ describe('GeneralElectionCommitteeMembershipsComponent', () => {
 
     const activatedRouteMock = {snapshot: {params: {id: '123'}}};
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'en'),
+        getCurrentLang: vi.fn(() => 'en'),
         onLangChange: of({lang: 'en'}),
-        instant: jest.fn().mockReturnValue('Bis 10%'),
+        instant: vi.fn().mockReturnValue('Bis 10%'),
     };
     const routerMock = {
-        navigate: jest.fn(),
+        navigate: vi.fn(),
     };
     const generalElectionCommitteesServiceMock = {
-        getGeneralElectionCommitteeMembers: jest.fn().mockReturnValue(
+        getGeneralElectionCommitteeMembers: vi.fn().mockReturnValue(
             of({
                 committeeQuotas: {},
                 activeMemberships: [
@@ -39,6 +39,7 @@ describe('GeneralElectionCommitteeMembershipsComponent', () => {
     };
     const geCommitteeDetailsServiceMock = {
         committeeDetails: signal<GeneralElectionCommitteeDetails>({canEdit: true} as GeneralElectionCommitteeDetails),
+        reload$: new Subject<void>(),
     };
     const candidateListServiceMock = {
         reload$: of(null),
@@ -55,6 +56,7 @@ describe('GeneralElectionCommitteeMembershipsComponent', () => {
                 {provide: GeneralElectionCommitteeDetailsService, useValue: geCommitteeDetailsServiceMock},
                 {provide: GeneralElectionCommitteeCandidateListService, useValue: candidateListServiceMock},
                 {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
+                {provide: WINDOW, useValue: window},
             ],
         }).compileComponents();
 
@@ -64,7 +66,7 @@ describe('GeneralElectionCommitteeMembershipsComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create', () => {

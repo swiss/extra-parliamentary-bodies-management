@@ -1,4 +1,4 @@
-import {Component, computed, effect, Input, model, signal} from '@angular/core';
+import {Component, computed, effect, Input, model, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -52,6 +52,7 @@ interface ContactPointForm {
     selector: 'apg-contact-point-form',
     templateUrl: './contact-point-form.component.html',
     styleUrl: './contact-point-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,
@@ -123,13 +124,17 @@ export class ContactPointFormComponent {
             }
         });
 
-        this.contactPointForm.valueChanges.pipe(debounceTime(300), takeUntilDestroyed()).subscribe(() => {
-            const formValues = this.contactPointForm.getRawValue();
-            this.contactPointModification.update(value => ({...value, ...(formValues as unknown as ContactPointUpdate | ContactPointCreate)}));
-        });
+        this.contactPointForm.valueChanges
+            .pipe(debounceTime(300), takeUntilDestroyed())
+            .subscribe(() => this.contactPointModification.set(this.buildContactPointModification()));
 
         this.subscribeToAddressChanges();
         this.subscribeToCompanyChanges();
+    }
+
+    // Save with this instead of the model: the model is only synchronized 300ms after the last form change
+    buildContactPointModification(): ContactPointUpdate | ContactPointCreate {
+        return {...this.contactPointModification(), ...(this.contactPointForm.getRawValue() as unknown as ContactPointUpdate | ContactPointCreate)};
     }
 
     setStreet(event: MatAutocompleteSelectedEvent) {

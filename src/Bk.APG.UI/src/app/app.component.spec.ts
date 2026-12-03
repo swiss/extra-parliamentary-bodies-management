@@ -1,5 +1,6 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
+import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -22,15 +23,15 @@ describe('AppComponent', () => {
     const onLangChangeSubject = new Subject<{lang: string}>();
 
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'de'),
-        use: jest.fn(),
+        getCurrentLang: vi.fn(() => 'de'),
+        use: vi.fn(),
         onLangChange: onLangChangeSubject.asObservable(),
     };
     const isAuthenticated$ = new BehaviorSubject<boolean>(true);
     const userName$ = new BehaviorSubject<string>('test_name');
     const roles$Subject = new Subject<Role[]>();
     const authServiceMock = {
-        logout: jest.fn(),
+        logout: vi.fn(),
         isAuthenticated$: isAuthenticated$.asObservable(),
         userName$: userName$.asObservable(),
         roles$: roles$Subject.asObservable(),
@@ -44,15 +45,15 @@ describe('AppComponent', () => {
     };
 
     const generalElectionServiceMock = {
-        isGeneralElectionEnabled: jest.fn().mockReturnValue(false),
+        isGeneralElectionEnabled: vi.fn().mockReturnValue(false),
     };
 
     const informationServiceMock = {
-        applicationVersion: '1.0.0',
+        applicationVersion: signal('1.0.0'),
     };
 
     const froalaServiceMock = {
-        initializePlugins: jest.fn(),
+        initializePlugins: vi.fn(),
     };
 
     beforeEach(async () => {
@@ -72,7 +73,7 @@ describe('AppComponent', () => {
                 {provide: GeneralElectionService, useValue: generalElectionServiceMock},
                 {provide: InformationService, useValue: informationServiceMock},
                 {provide: FroalaService, useValue: froalaServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
         }).compileComponents();
@@ -84,7 +85,7 @@ describe('AppComponent', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should create the app', () => {

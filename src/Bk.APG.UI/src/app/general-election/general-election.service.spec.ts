@@ -1,8 +1,9 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
 import {TestBed} from '@angular/core/testing';
 import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 import {of, Subject} from 'rxjs';
+import {Mocked} from 'vitest';
 import {AuthService} from '../auth/auth.service';
 import {GeneralElectionService} from './general-election.service';
 
@@ -13,16 +14,16 @@ interface MockRouter extends Omit<Router, 'url'> {
 describe('GeneralElectionService', () => {
     let service: GeneralElectionService;
     let httpMock: HttpTestingController;
-    let mockRouter: jest.Mocked<MockRouter>;
-    let mockActivatedRoute: jest.Mocked<ActivatedRoute>;
-    let mockAuthService: jest.Mocked<AuthService>;
+    let mockRouter: Mocked<MockRouter>;
+    let mockActivatedRoute: Mocked<ActivatedRoute>;
+    let mockAuthService: Mocked<AuthService>;
     let routerEventsSubject: Subject<any>;
 
     beforeEach(() => {
         routerEventsSubject = new Subject();
         mockRouter = {
             url: '/some-path',
-            navigateByUrl: jest.fn().mockResolvedValue(true),
+            navigateByUrl: vi.fn().mockResolvedValue(true),
             events: routerEventsSubject.asObservable(),
         } as any;
         mockActivatedRoute = {} as any;
@@ -30,7 +31,7 @@ describe('GeneralElectionService', () => {
 
         TestBed.configureTestingModule({
             providers: [
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
                 {provide: Router, useValue: mockRouter},
                 {provide: ActivatedRoute, useValue: mockActivatedRoute},

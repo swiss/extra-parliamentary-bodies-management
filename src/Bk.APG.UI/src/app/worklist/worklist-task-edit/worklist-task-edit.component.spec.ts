@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -6,6 +6,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObMatErrorDirective, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {MockDirectives, MockPipe} from 'ng-mocks';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {WorklistService} from '../worklist.service';
 import {WorklistTaskEditComponent} from './worklist-task-edit.component';
 
@@ -13,27 +14,27 @@ describe('WorklistTaskEditComponent', () => {
     let component: WorklistTaskEditComponent;
     let fixture: ComponentFixture<WorklistTaskEditComponent>;
 
-    let routerSpy: jest.Mocked<Router>;
-    let notificationServiceSpy: jest.Mocked<ObNotificationService>;
-    let worklistServiceSpy: jest.Mocked<WorklistService>;
+    let routerSpy: Mocked<Router>;
+    let notificationServiceSpy: Mocked<ObNotificationService>;
+    let worklistServiceSpy: Mocked<WorklistService>;
     let activatedRouteSpy: Partial<ActivatedRoute>;
 
     const translateServiceMock = {
-        getCurrentLang: jest.fn(() => 'de'),
-        use: jest.fn(),
+        getCurrentLang: vi.fn(() => 'de'),
+        use: vi.fn(),
         onLangChange: of({lang: 'en'}),
     };
 
     beforeEach(async () => {
-        routerSpy = {navigate: jest.fn()} as unknown as jest.Mocked<Router>;
+        routerSpy = {navigate: vi.fn()} as unknown as Mocked<Router>;
         notificationServiceSpy = {
-            success: jest.fn(),
-            error: jest.fn(),
-        } as unknown as jest.Mocked<ObNotificationService>;
+            success: vi.fn(),
+            error: vi.fn(),
+        } as unknown as Mocked<ObNotificationService>;
         worklistServiceSpy = {
-            getWorklistTaskForUpdate: jest.fn().mockReturnValue(of()),
-            update: jest.fn().mockReturnValue(of({})),
-        } as unknown as jest.Mocked<WorklistService>;
+            getWorklistTaskForUpdate: vi.fn().mockReturnValue(of()),
+            update: vi.fn().mockReturnValue(of({})),
+        } as unknown as Mocked<WorklistService>;
         activatedRouteSpy = {
             snapshot: {
                 params: {
@@ -51,7 +52,7 @@ describe('WorklistTaskEditComponent', () => {
                 {provide: ActivatedRoute, useValue: activatedRouteSpy},
                 {provide: TranslateService, useValue: translateServiceMock},
                 provideNativeDateAdapter(),
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
             ],
         }).compileComponents();
 

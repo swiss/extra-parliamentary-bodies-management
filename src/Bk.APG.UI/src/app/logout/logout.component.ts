@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, inject, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {MatButton} from '@angular/material/button';
 import {ActivatedRoute} from '@angular/router';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -10,6 +10,7 @@ import {LogoutType} from './logout-type';
     selector: 'apg-logout',
     templateUrl: './logout.component.html',
     styleUrls: ['./logout.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, TranslatePipe],
 })
 export class LogoutComponent implements OnInit {

@@ -2,17 +2,18 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {TestBed} from '@angular/core/testing';
 import {RequestsAndReportsFilterParameters} from '@api/RequestsAndReportsFilterParameters';
 import {of} from 'rxjs';
+import {Mocked} from 'vitest';
 import {ReportType} from '../ReportType';
 import {RequestsAndReportsService} from './requests-and-reports.service';
 
 describe('RequestsAndReportsService', () => {
     let service: RequestsAndReportsService;
-    let httpClientMock: jest.Mocked<HttpClient>;
+    let httpClientMock: Mocked<HttpClient>;
 
     beforeEach(() => {
         httpClientMock = {
-            post: jest.fn(),
-        } as unknown as jest.Mocked<HttpClient>;
+            post: vi.fn(),
+        } as unknown as Mocked<HttpClient>;
 
         TestBed.configureTestingModule({providers: [RequestsAndReportsService, {provide: HttpClient, useValue: httpClientMock}]});
         service = TestBed.inject(RequestsAndReportsService);
@@ -23,7 +24,7 @@ describe('RequestsAndReportsService', () => {
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should call HttpClient.post with correct URL, headers, and options', () => {

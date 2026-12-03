@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, signal, viewChild, WritableSignal} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -16,17 +16,19 @@ import {ContactPointsService} from '../contact-points.service';
     templateUrl: './contact-point-edit.component.html',
     styleUrl: './contact-point-edit.component.scss',
     providers: [CommitteeDetailsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
 export class ContactPointEditComponent implements OnInit {
-    contactPointToUpdate!: WritableSignal<ContactPointUpdate>;
+    readonly contactPointToUpdate = signal<ContactPointUpdate | undefined>(undefined);
     formComponent = viewChild.required(ContactPointFormComponent);
     form = computed(() => this.formComponent().contactPointForm);
+    readonly isFormDirty = signal(false);
 
     isUpdateMode = true;
     isCopyMode = false;
     committeeId = '';
-    committeeName = '';
+    readonly committeeName = signal('');
 
     unmodifiedContactPoint!: ContactPointUpdate;
 
@@ -46,14 +48,14 @@ export class ContactPointEditComponent implements OnInit {
         }
 
         this.contactPointsService.getContactPointForUpdate(this.route.snapshot.params.id).subscribe(contactPointToUpdate => {
-            this.contactPointToUpdate = signal(contactPointToUpdate);
-            this.committeeId = this.contactPointToUpdate().committeeId;
-            this.unmodifiedContactPoint = contactPointToUpdate;
             if (this.isCopyMode) {
-                this.contactPointToUpdate().isCopy = true;
+                contactPointToUpdate.isCopy = true;
             }
+            this.contactPointToUpdate.set(contactPointToUpdate);
+            this.committeeId = contactPointToUpdate.committeeId;
+            this.unmodifiedContactPoint = contactPointToUpdate;
 
-            this.committeesService.getCommitteeDetails(this.committeeId).subscribe(committee => (this.committeeName = committee.description));
+            this.committeesService.getCommitteeDetails(this.committeeId).subscribe(committee => this.committeeName.set(committee.description));
         });
     }
 
@@ -63,24 +65,27 @@ export class ContactPointEditComponent implements OnInit {
             .subscribe(event => {
                 if (event instanceof PristineChangeEvent) {
                     this.committeeDetailsService.isContactsFormDirty.set(!event.pristine);
+                    this.isFormDirty.set(!event.pristine);
                 }
             });
     }
 
     save() {
+        this.contactPointToUpdate.set(this.formComponent().buildContactPointModification() as ContactPointUpdate);
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;
         }
 
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
-        this.contactPointsService.updateContactPoint(this.contactPointToUpdate()).subscribe({
+        this.contactPointsService.updateContactPoint(this.contactPointToUpdate()!).subscribe({
             next: async () => {
                 this.form().reset(this.contactPointToUpdate(), {emitEvent: false});
-                this.unmodifiedContactPoint = this.contactPointToUpdate();
+                this.isFormDirty.set(false);
+                this.unmodifiedContactPoint = this.contactPointToUpdate()!;
                 this.contactPointsService.reload$.next();
 
-                await this.router.navigate(['committees', this.contactPointToUpdate().committeeId], {replaceUrl: true, queryParams: {tab: 'contacts'}});
+                await this.router.navigate(['committees', this.contactPointToUpdate()!.committeeId], {replaceUrl: true, queryParams: {tab: 'contacts'}});
 
                 return this.notificationService.success('contactPoint.details.data.success');
             },
@@ -90,9 +95,10 @@ export class ContactPointEditComponent implements OnInit {
 
     reset() {
         this.form().reset(this.unmodifiedContactPoint, {emitEvent: false});
+        this.isFormDirty.set(false);
     }
 
     async back() {
-        await this.router.navigate(['committees', this.contactPointToUpdate().committeeId], {replaceUrl: true, queryParams: {tab: 'contacts'}});
+        await this.router.navigate(['committees', this.contactPointToUpdate()?.committeeId], {replaceUrl: true, queryParams: {tab: 'contacts'}});
     }
 }

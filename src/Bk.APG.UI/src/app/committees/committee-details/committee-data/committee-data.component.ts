@@ -1,4 +1,4 @@
-import {Component, computed, DestroyRef, OnInit, signal, viewChild} from '@angular/core';
+import {Component, computed, DestroyRef, OnInit, signal, viewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
@@ -20,6 +20,7 @@ import {CommitteeDetailsService} from '../committee-details.service';
     selector: 'apg-committee-data',
     templateUrl: './committee-data.component.html',
     styleUrl: './committee-data.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatButton, ObButtonDirective, CommitteeDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class CommitteeDataComponent implements OnInit {
@@ -69,6 +70,7 @@ export class CommitteeDataComponent implements OnInit {
     }
 
     save() {
+        this.committeeUpdate.set(this.formComponent().buildCommitteeModification() as CommitteeUpdate);
         if (!this.form().valid) {
             this.form().markAsTouched();
             return;

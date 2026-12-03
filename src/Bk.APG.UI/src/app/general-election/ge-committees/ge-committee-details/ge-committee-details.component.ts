@@ -1,4 +1,4 @@
-import {Component, effect, signal} from '@angular/core';
+import {Component, effect, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {MatTab, MatTabGroup, MatTabLabel} from '@angular/material/tabs';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -16,6 +16,7 @@ import {GeneralElectionCommitteeOverviewComponent} from './ge-committee-overview
     selector: 'apg-ge-committee-details',
     templateUrl: './ge-committee-details.component.html',
     styleUrl: './ge-committee-details.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         MatTabGroup,
         MatTab,

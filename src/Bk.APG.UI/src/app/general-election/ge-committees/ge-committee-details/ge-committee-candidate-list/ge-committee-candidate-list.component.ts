@@ -9,6 +9,7 @@ import {
     effect,
     Inject,
     signal,
+    untracked,
     ViewContainerRef,
     viewChild,
 } from '@angular/core';
@@ -150,7 +151,7 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
     membershipCandidateForms = new Map<string, FormGroup>(); // membershipCandidateId -> FormGroup
     newMembershipCandidateForm: FormGroup;
     vacanciesForm: FormGroup;
-    validated = false;
+    readonly validated = signal(false);
 
     selectedPerson = signal<PersonDetails | undefined>(undefined);
     allSelected = false;
@@ -165,13 +166,12 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
 
     duplicateCheckConfirmed = false;
     personSearchComponent = viewChild(PersonSearchComponent);
-    highlightedCandidateId: string | null = null;
+    readonly highlightedCandidateId = signal<string | null>(null);
 
     protected readonly isAdmin = toSignal(this.authService.isAdmin$, {initialValue: false});
     protected readonly isDepartment = toSignal(this.authService.isDepartmentUser$, {initialValue: false});
     protected readonly isSecretariat = toSignal(this.authService.isSecretariatUser$, {initialValue: false});
     protected readonly isOffice = toSignal(this.authService.isOfficeUser$, {initialValue: false});
-    protected readonly isObserver = toSignal(this.authService.isObserver$, {initialValue: false});
 
     protected readonly isAllowed = computed(() => this.isAdmin() || this.isSecretariat() || this.isDepartment() || this.isOffice());
 
@@ -258,28 +258,31 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
 
         effect(() => {
             const person = this.selectedPerson();
-            if (person) {
-                if (this.dataSource.data.some(membershipCandidate => membershipCandidate.personId === person.id)) {
-                    this.notificationService.error('generalElection.membershipCandidate.create.duplicatePerson');
-                    return;
+            // untracked: the notification and the form read and write signals, which would re-trigger this effect endlessly
+            untracked(() => {
+                if (person) {
+                    if (this.dataSource.data.some(membershipCandidate => membershipCandidate.personId === person.id)) {
+                        this.notificationService.error('generalElection.membershipCandidate.create.duplicatePerson');
+                        return;
+                    }
+
+                    this.newMembershipCandidateForm.patchValue({...person, personId: person.id});
+
+                    this.newMembershipCandidateForm.controls.surname.disable();
+                    this.newMembershipCandidateForm.controls.givenName.disable();
+                    this.newMembershipCandidateForm.controls.genderId.disable();
+                    this.newMembershipCandidateForm.controls.languageId.disable();
+                    this.newMembershipCandidateForm.controls.birthYear.disable();
+                } else {
+                    this.newMembershipCandidateForm.reset();
+
+                    this.newMembershipCandidateForm.controls.surname.enable();
+                    this.newMembershipCandidateForm.controls.givenName.enable();
+                    this.newMembershipCandidateForm.controls.genderId.enable();
+                    this.newMembershipCandidateForm.controls.languageId.enable();
+                    this.newMembershipCandidateForm.controls.birthYear.enable();
                 }
-
-                this.newMembershipCandidateForm.patchValue({...person, personId: person.id});
-
-                this.newMembershipCandidateForm.controls.surname.disable();
-                this.newMembershipCandidateForm.controls.givenName.disable();
-                this.newMembershipCandidateForm.controls.genderId.disable();
-                this.newMembershipCandidateForm.controls.languageId.disable();
-                this.newMembershipCandidateForm.controls.birthYear.disable();
-            } else {
-                this.newMembershipCandidateForm.reset();
-
-                this.newMembershipCandidateForm.controls.surname.enable();
-                this.newMembershipCandidateForm.controls.givenName.enable();
-                this.newMembershipCandidateForm.controls.genderId.enable();
-                this.newMembershipCandidateForm.controls.languageId.enable();
-                this.newMembershipCandidateForm.controls.birthYear.enable();
-            }
+            });
         });
 
         this.disableFormsIfCantEdit();
@@ -314,6 +317,8 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
         this.membershipCandidateListService.partialUpdateMembershipCandidate(element.id, membershipCandidatePartialUpdate).subscribe({
             next: () => {
                 form.markAsPristine();
+                // hasUnsavedFormChanges() reads form.dirty, which is no signal; re-render the rows (OnPush) after the async reset.
+                this.cdRef.markForCheck();
                 this.notificationService.success('generalElection.membershipCandidate.saveChanges.success');
             },
             error: () => this.notificationService.error('generalElection.membershipCandidate.saveChanges.error'),
@@ -354,12 +359,11 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
             .pipe(
                 switchMap(duplicateCandidate => {
                     if (duplicateCandidate) {
-                        this.highlightedCandidateId = duplicateCandidate.id;
-                        this.cdRef.detectChanges();
+                        this.highlightedCandidateId.set(duplicateCandidate.id);
                         this.notificationService.error('generalElection.membershipCandidate.create.duplicatePerson');
                         return EMPTY;
                     }
-                    this.highlightedCandidateId = null;
+                    this.highlightedCandidateId.set(null);
                     return this.membershipCandidateListService.createMembershipCandidate(membershipCandidateCreate);
                 })
             )
@@ -460,7 +464,7 @@ export class GeneralElectionCommitteeCandidateListComponent implements AfterView
     validateCandidateList() {
         this.membershipCandidateListService.validateCandidateList(this.route.snapshot.params.id, this.selectedIds, this.duplicateCheckConfirmed).subscribe({
             next: validationResult => {
-                this.validated = true;
+                this.validated.set(true);
                 this.validationResult.set(validationResult);
                 if (validationResult.isValid && this.personDuplicates().length === 0) {
                     this.generalElectionCommitteeDetailsService.reload$.next();

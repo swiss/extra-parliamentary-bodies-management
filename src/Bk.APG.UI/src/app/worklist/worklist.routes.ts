@@ -1,6 +1,7 @@
 import {Routes} from '@angular/router';
 import {ObUnsavedChangesGuard} from '@oblique/oblique';
 import {Role} from '../auth/Role';
+import {RoleGuard} from '../auth/role.guard';
 import {GeneralElectionCommitteesService} from '../general-election/ge-committees/ge-committees.service';
 
 export const worklistRoutes: Routes = [
@@ -8,6 +9,7 @@ export const worklistRoutes: Routes = [
     {
         path: 'create',
         loadComponent: () => import('./worklist-task-create/worklist-task-create.component').then(x => x.WorklistTaskCreateComponent),
+        canActivate: [RoleGuard],
         canDeactivate: [ObUnsavedChangesGuard],
         data: {
             allowedRoles: [Role.Admin],

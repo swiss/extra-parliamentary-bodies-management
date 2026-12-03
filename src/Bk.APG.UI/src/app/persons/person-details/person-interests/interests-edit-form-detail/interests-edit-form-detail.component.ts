@@ -1,5 +1,5 @@
 import {NgClass} from '@angular/common';
-import {AfterViewInit, ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, Output, signal} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, Input, OnInit, Output, signal, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ReactiveFormsModule, UntypedFormGroup} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -22,6 +22,7 @@ import {PersonInterestsService} from '../person-interests.service';
     selector: 'apg-interests-edit-form-detail',
     templateUrl: './interests-edit-form-detail.component.html',
     styleUrl: './interests-edit-form-detail.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         MatFormField,
@@ -46,7 +47,7 @@ import {PersonInterestsService} from '../person-interests.service';
         NgClass,
     ],
 })
-export class InterestsEditFormDetailComponent implements AfterViewInit {
+export class InterestsEditFormDetailComponent implements OnInit {
     @Input() formGroup!: UntypedFormGroup;
     @Output() readonly interestRemoved = new EventEmitter<void>();
 
@@ -63,11 +64,10 @@ export class InterestsEditFormDetailComponent implements AfterViewInit {
         protected readonly personInterestsService: PersonInterestsService,
         protected readonly masterDataService: MasterDataService,
         protected readonly errorService: ErrorService,
-        private readonly destroyRef: DestroyRef,
-        private readonly cd: ChangeDetectorRef
+        private readonly destroyRef: DestroyRef
     ) {}
 
-    ngAfterViewInit(): void {
+    ngOnInit(): void {
         const interest = this.formGroup.controls.interestText;
         interest.markAsTouched();
         interest.updateValueAndValidity();
@@ -106,7 +106,6 @@ export class InterestsEditFormDetailComponent implements AfterViewInit {
             });
         this.isInactiveRow = this.formGroup?.controls?.isInactiveRow?.value;
         this.isUidRow = this.formGroup?.controls?.isUidRow?.value;
-        this.cd.detectChanges();
     }
 
     remove(): void {

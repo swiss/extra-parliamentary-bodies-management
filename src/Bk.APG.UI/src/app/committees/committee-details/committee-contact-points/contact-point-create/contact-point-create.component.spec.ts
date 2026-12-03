@@ -1,4 +1,4 @@
-import {provideHttpClient} from '@angular/common/http';
+import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {NO_ERRORS_SCHEMA, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
@@ -9,6 +9,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
+import {Mock} from 'vitest';
 import {AuthService} from '../../../../auth/auth.service';
 import {CommitteesService} from '../../../../committees/committees.service';
 import {CommitteeDetailsService} from '../../committee-details.service';
@@ -44,18 +45,18 @@ describe('ContactPointCreateComponent', () => {
         };
 
         contactPointsServiceMock = {
-            getContactPointForCreate: jest.fn(),
-            createContactPoint: jest.fn(),
+            getContactPointForCreate: vi.fn(),
+            createContactPoint: vi.fn(),
             reload$: reloadSubject,
         };
 
         committeesServiceMock = {
-            getCommitteeDetails: jest.fn(),
+            getCommitteeDetails: vi.fn(),
         };
 
         notificationServiceMock = {
-            success: jest.fn(),
-            error: jest.fn(),
+            success: vi.fn(),
+            error: vi.fn(),
         };
 
         activatedRouteMock = {
@@ -64,7 +65,7 @@ describe('ContactPointCreateComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
         routerMock = {
-            navigate: jest.fn().mockResolvedValue(true),
+            navigate: vi.fn().mockResolvedValue(true),
         };
 
         await TestBed.configureTestingModule({
@@ -77,14 +78,14 @@ describe('ContactPointCreateComponent', () => {
                 {provide: ObNotificationService, useValue: notificationServiceMock},
                 {provide: CommitteesService, useValue: committeesServiceMock},
                 {provide: AuthService, useValue: authServiceMock},
-                provideHttpClient(),
+                provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
             schemas: [NO_ERRORS_SCHEMA],
         }).compileComponents();
 
-        (contactPointsServiceMock.getContactPointForCreate as jest.Mock).mockReturnValue(of({id: '123', companyName: 'Test AG'}));
-        (committeesServiceMock.getCommitteeDetails as jest.Mock).mockReturnValue(of({id: '123', description: 'Gremium für alles'}));
+        (contactPointsServiceMock.getContactPointForCreate as Mock).mockReturnValue(of({id: '123', companyName: 'Test AG'}));
+        (committeesServiceMock.getCommitteeDetails as Mock).mockReturnValue(of({id: '123', description: 'Gremium für alles'}));
 
         fixture = TestBed.createComponent(ContactPointCreateComponent);
         component = fixture.componentInstance;
@@ -92,11 +93,12 @@ describe('ContactPointCreateComponent', () => {
             contactPointForm: new FormGroup({
                 companyName: new FormControl(''),
             }),
+            buildContactPointModification: () => component.contactPointToCreate(),
         } as unknown as ContactPointFormComponent;
 
         component.formComponent = signal(mockFormComponent);
 
-        component.contactPointToCreate = signal({} as unknown as ContactPointCreate);
+        component.contactPointToCreate.set({} as unknown as ContactPointCreate);
 
         fixture.detectChanges();
         await fixture.whenStable();
@@ -120,13 +122,21 @@ describe('ContactPointCreateComponent', () => {
         expect(component.form().touched).toBe(true);
     });
 
+    it('should track the dirty state of the form', () => {
+        expect(component.isFormDirty()).toBe(false);
+
+        component.form().controls.companyName.markAsDirty();
+
+        expect(component.isFormDirty()).toBe(true);
+    });
+
     describe('save', () => {
         it('should mark form as touched if invalid', () => {
             // @ts-ignore
             component.form = signal({
                 valid: false,
-                markAllAsTouched: jest.fn(),
-                reset: jest.fn(),
+                markAllAsTouched: vi.fn(),
+                reset: vi.fn(),
             });
 
             component.save();
@@ -139,12 +149,12 @@ describe('ContactPointCreateComponent', () => {
             // @ts-ignore
             component.form = signal({
                 valid: true,
-                markAllAsTouched: jest.fn(),
-                reset: jest.fn(),
+                markAllAsTouched: vi.fn(),
+                reset: vi.fn(),
             });
-            (contactPointsServiceMock.createContactPoint as jest.Mock).mockReturnValue(of({id: '1'}));
+            (contactPointsServiceMock.createContactPoint as Mock).mockReturnValue(of({id: '1'}));
 
-            const reloadNextSpy = jest.spyOn(reloadSubject, 'next');
+            const reloadNextSpy = vi.spyOn(reloadSubject, 'next');
             component.save();
 
             expect(contactPointsServiceMock.createContactPoint).toHaveBeenCalled();
@@ -155,7 +165,7 @@ describe('ContactPointCreateComponent', () => {
         });
 
         it('should handle createContactPoint error', () => {
-            (contactPointsServiceMock.createContactPoint as jest.Mock).mockReturnValue(throwError(() => new Error('Create failed')));
+            (contactPointsServiceMock.createContactPoint as Mock).mockReturnValue(throwError(() => new Error('Create failed')));
 
             component.save();
 

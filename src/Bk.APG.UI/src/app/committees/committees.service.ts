@@ -18,6 +18,7 @@ import {SortParameter} from '@api/SortParameter';
 import {toDateOnlyString} from '@shared/DateAdapter';
 import {append, appendMany, appendPaging, appendSort} from '@shared/http-params-util';
 import {BehaviorSubject, map, Observable} from 'rxjs';
+import {withoutSpinner} from '../interceptor/no-spinner.interceptor';
 
 @Injectable({providedIn: 'root'})
 export class CommitteesService {
@@ -94,7 +95,7 @@ export class CommitteesService {
 
     getCommitteesByDescription(desc: string) {
         const params = new HttpParams().set('desc', desc);
-        return this.http.get<CommitteeDetails[]>(`/api/committees/get-by-description`, {params});
+        return this.http.get<CommitteeDetails[]>(`/api/committees/get-by-description`, {params, context: withoutSpinner()});
     }
 
     getCommitteeJustificationForUpdate = (id: string) => this.http.get<CommitteeJustificationUpdate>(`/api/committees/${id}/justifications`);

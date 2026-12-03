@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 import {COMMA, ENTER} from '@angular/cdk/keycodes';
 import {DatePipe, NgClass} from '@angular/common';
-import {Component, computed, effect, ElementRef, Input, model, OnInit, signal, ViewChild} from '@angular/core';
+import {Component, computed, effect, ElementRef, Input, model, OnInit, signal, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -39,6 +39,7 @@ type AddressControlId = 'officeAddress' | 'privateAddress';
     selector: 'apg-person-data-form',
     templateUrl: './person-data-form.component.html',
     styleUrl: './person-data-form.component.scss',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,
@@ -111,19 +112,21 @@ export class PersonDataFormComponent implements OnInit {
         );
     });
     hasAddressErrors = computed(() => !this.maskAddress() && (this.areAddressesEmpty() || this.isWithoutActiveAddress() || this.isActiveAddressEmpty()));
-    occupationsDisabled = false;
+    readonly occupationsDisabled = signal(false);
 
     personForm = this.createForm();
-    similarPersons: PersonDetails[] = [];
+    /** Emits on every form event, so templates reading the form state (valid, dirty) re-render after asynchronous form changes. */
+    readonly formEvent = toSignal(this.personForm.events);
+    readonly similarPersons = signal<PersonDetails[]>([]);
     officeId: string | undefined | null;
     councilId: string | undefined | null;
     employer: string | undefined | null;
-    isFemalePerson: boolean = false;
+    readonly isFemalePerson = signal(false);
 
     @ViewChild('chipInput') chipInput!: ElementRef<HTMLInputElement>;
 
     readonly separatorKeysCodes: number[] = [ENTER, COMMA];
-    selectedOccupations: Occupation[] = [];
+    readonly selectedOccupations = signal<Occupation[]>([]);
     filteredOccupationDb = signal<Occupation[]>([]);
 
     selectedLegislaturePeriodTexts = computed(() => {
@@ -209,7 +212,7 @@ export class PersonDataFormComponent implements OnInit {
                 this.personForm.patchValue(this.personModification()!, {emitEvent: false});
                 if (this.personModification()?.occupations) {
                     this.personForm.controls.occupations.patchValue(this.personModification()!.occupations!);
-                    this.selectedOccupations = this.personModification()!.occupations!;
+                    this.selectedOccupations.set(this.personModification()!.occupations!);
                 }
 
                 if (this.personModification()?.noEmployment) {
@@ -270,10 +273,10 @@ export class PersonDataFormComponent implements OnInit {
             const genderId = this.selectedGenderId();
             if (genderId) {
                 if (genderId.toString() === configsService.frontendConfig.entityIds.gender.maleId) {
-                    this.isFemalePerson = false;
+                    this.isFemalePerson.set(false);
                     this.personForm.controls.salutationId.setValue(configsService.frontendConfig.entityIds.salutation.maleId);
                 } else if (genderId.toString() === configsService.frontendConfig.entityIds.gender.femaleId) {
-                    this.isFemalePerson = true;
+                    this.isFemalePerson.set(true);
                     this.personForm.controls.salutationId.setValue(configsService.frontendConfig.entityIds.salutation.femaleId);
                 }
             }
@@ -435,7 +438,7 @@ export class PersonDataFormComponent implements OnInit {
         if (!formValues.correspondenceLanguageId && formValues.languageId) {
             formValues.correspondenceLanguageId = formValues.languageId;
         }
-        formValues.occupations = this.selectedOccupations;
+        formValues.occupations = this.selectedOccupations();
 
         const {privateAddress, officeAddress, ...otherValues} = formValues;
 
@@ -573,7 +576,7 @@ export class PersonDataFormComponent implements OnInit {
             .getSimilarPersons(this.personForm.controls.surname.value, this.personForm.controls.givenName.value, this.personForm.controls.birthYear.value!, 5)
             .subscribe({
                 next: similarPersons => {
-                    this.similarPersons = similarPersons;
+                    this.similarPersons.set(similarPersons);
                     if (similarPersons.length !== 0) {
                         this.personForm.controls.confirmNewPerson.setValue(false);
                         this.toggleNonBasicControls(false);
@@ -661,17 +664,16 @@ export class PersonDataFormComponent implements OnInit {
     }
 
     remove(occupation: Occupation): void {
-        const index = this.selectedOccupations.indexOf(occupation);
-        if (index >= 0) {
-            this.selectedOccupations.splice(index, 1);
+        if (this.selectedOccupations().includes(occupation)) {
+            this.selectedOccupations.update(occupations => occupations.filter(o => o !== occupation));
             this.personForm.controls.occupations.markAsDirty();
         }
     }
 
     selected(event: MatAutocompleteSelectedEvent): void {
         const occ = event.option.value as Occupation;
-        if (!this.selectedOccupations.find(o => o.id === occ.id)) {
-            this.selectedOccupations.push(occ);
+        if (!this.selectedOccupations().find(o => o.id === occ.id)) {
+            this.selectedOccupations.update(occupations => [...occupations, occ]);
         }
         this.personForm.controls.occupations.setValue('');
         this.personForm.controls.occupations.markAsDirty();
@@ -691,12 +693,12 @@ export class PersonDataFormComponent implements OnInit {
     }
 
     private refreshSelectedOccupationsInCurrentLanguage(): void {
-        if (!this.selectedOccupations.length) {
+        if (!this.selectedOccupations().length) {
             return;
         }
 
         forkJoin(
-            this.selectedOccupations.map(occupation =>
+            this.selectedOccupations().map(occupation =>
                 forkJoin([
                     this.masterDataService.getOccupationsByName(occupation.text).pipe(catchError(() => of([]))),
                     this.masterDataService.getOccupationsByName(occupation.textFemale).pipe(catchError(() => of([]))),
@@ -708,7 +710,7 @@ export class PersonDataFormComponent implements OnInit {
                 )
             )
         ).subscribe(updatedOccupations => {
-            this.selectedOccupations = updatedOccupations;
+            this.selectedOccupations.set(updatedOccupations);
         });
     }
 
@@ -742,7 +744,7 @@ export class PersonDataFormComponent implements OnInit {
         this.personForm.controls.occupation.disable();
 
         if (enable) {
-            this.occupationsDisabled = false;
+            this.occupationsDisabled.set(false);
 
             this.personForm.controls.languageId.enable();
             this.refreshCorrespondenceLanguageState();
@@ -769,7 +771,7 @@ export class PersonDataFormComponent implements OnInit {
                 this.personForm.controls.noInterest.disable();
             }
         } else {
-            this.occupationsDisabled = true;
+            this.occupationsDisabled.set(true);
             this.personForm.controls.languageId.disable();
             this.personForm.controls.correspondenceLanguageId.disable();
             this.personForm.controls.title.disable();
@@ -914,7 +916,7 @@ export class PersonDataFormComponent implements OnInit {
 
     private getFormContent(person: PersonUpdate | PersonCreate | undefined): PersonUpdate | PersonCreate | undefined {
         if (person) {
-            person.occupations = this.selectedOccupations;
+            person.occupations = this.selectedOccupations();
             if (!person.correspondenceLanguageId && person.languageId) {
                 person.correspondenceLanguageId = person.languageId;
             }
