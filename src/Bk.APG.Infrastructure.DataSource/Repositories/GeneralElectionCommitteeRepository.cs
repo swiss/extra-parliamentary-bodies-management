@@ -241,7 +241,7 @@ public class GeneralElectionCommitteeRepository : IGeneralElectionCommitteeRepos
 
     private static Expression<Func<GeneralElectionCommittee, bool>> IsCommitteeReleasedPredicate(bool releasedCommittees, bool adminObserverView)
     {
-        if (adminObserverView)
+        if (adminObserverView && releasedCommittees)
         {
             return x => x.CandidateListStateId == CandidateListState.ReadyForFederalCouncilProposalFinalized;
         }
