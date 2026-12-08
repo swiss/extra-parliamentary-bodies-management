@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Worklist Task Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical reference for the APG team
+   IDEA a process swimlane chart as a business analyst would pin up, one lane per role
+   PICTURE the full general-election task cascade, lanes Admin → Secretariat, phases top to bottom
+   COLOUR white ground, ink, teal for Active/forward, red for send back, grey dashes for Inactive
+   TYPE Libre Caslon Text headings + Inter
+   LAYOUT title and legend across the top, swimlane full width below; then state model and general measures side by side; reference table last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#14161a,#e6eaec);--muted:light-dark(#5d6670,#9aa4ab);--rule:light-dark(#dfe3e6,#2a3236);--lane:light-dark(#f4f6f7,#141b1e);--teal:light-dark(#0b5d63,#5cbcc2);--tealbg:light-dark(#e2eff0,#14302f);--red:light-dark(#b3261e,#f07a6e);--card:light-dark(#ffffff,#0f1416)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:10px}
+.lede{max-width:70ch;margin:12px 0 0;font-size:17px}
+.src{color:var(--muted);font-size:13px;margin-top:8px}
+code{font:13px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px;font-size:14px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:28px;height:16px;border-radius:4px;display:inline-block}
+.sw.act{background:var(--tealbg);border:1.5px solid var(--teal)}
+.sw.ina{border:1.5px dashed var(--muted)}
+.sw.done{background:var(--lane);border:1.5px solid var(--rule)}
+.ln{width:34px;height:0;display:inline-block;border-top:2px solid}
+.ln.c{border-top:2px dashed var(--muted)}
+.ln.f{border-color:var(--teal)}
+.ln.b{border-color:var(--red)}
+.scroll{overflow-x:auto;margin-top:18px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.scroll svg{display:block;width:100%;min-width:1160px;height:auto}
+svg text{font-family:Inter,system-ui,sans-serif;fill:var(--ink)}
+svg .t{font-size:14px;font-weight:600}
+svg .s{font-size:13px;fill:var(--muted)}
+svg .sa{font-size:13px;fill:var(--teal);font-weight:500}
+svg .lbl{font-size:13px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lane-t{font-size:15px;font-weight:700}
+svg .ph-n{font-family:"Libre Caslon Text",Georgia,serif;font-size:24px;font-weight:700}
+.c-act{fill:var(--tealbg);stroke:var(--teal);stroke-width:1.5}
+.c-ina{fill:var(--card);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.c-ev{fill:var(--card);stroke:var(--ink);stroke-width:1.2}
+.a-c{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.a-f{fill:none;stroke:var(--teal);stroke-width:2}
+.a-b{fill:none;stroke:var(--red);stroke-width:1.6}
+.m-c{fill:var(--muted)}
+.m-f{fill:var(--teal)}
+.m-b{fill:var(--red)}
+.a-d{fill:none;stroke:var(--ink);stroke-width:1.6}
+.m-d{fill:var(--ink)}
+.c-red{fill:var(--card);stroke:var(--red);stroke-width:1.5}
+.lanebg{fill:var(--lane)}
+.rule{stroke:var(--rule);stroke-width:1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.two svg{width:100%;height:auto;display:block}
+.two .scroll2{overflow-x:auto}
+.two .scroll2 svg{min-width:520px}
+ul{padding-left:1.2em;margin:10px 0 0}
+li{margin-bottom:6px}
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;border-bottom:1.5px solid var(--ink);padding:8px 10px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td:first-child{font-weight:600}
+.st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.st.act{background:var(--tealbg);color:var(--teal);border:1px solid var(--teal)}
+.st.ina{color:var(--muted);border:1px dashed var(--muted)}
+.grp td{background:var(--lane);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;font-size:15px;padding:8px 10px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:400;flex:none}.stack td>*{text-align:right}.grp td::before{content:none}}
+</style>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <h1>Worklist task flow</h1>
+    <p class="lede">A general election (GEW) creates its tasks top-down, Admin to Department to Office to Secretariat. The candidate list then travels back up the same chain twice: first for approval, then as the Federal Council proposal.</p>
+    <div class="legend">
+      <span><i class="sw act"></i>Starts Active</span>
+      <span><i class="sw ina"></i>Starts Inactive</span>
+      <span><i class="ln c"></i>Creates tasks</span>
+      <span><i class="ln f"></i>Forward: target Active</span>
+      <span><i class="ln b"></i>Send back: target Active, sender Inactive</span>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="scroll"><svg id="lanes" viewBox="0 0 1260 1000" role="img" aria-label="Swimlane diagram of worklist tasks by role and phase"></svg></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <h2>Online and GEW</h2>
+    <p class="lede" style="margin-top:0">Online is the current term: the committees and memberships published on the internet. GEW is a copy of it for the next term. While the election runs, changes flow from Online into GEW and can reset its tasks. At the end, validated GEW committees flow back to Online once.</p>
+    <div class="scroll"><svg id="og" viewBox="0 0 1260 900" role="img" aria-label="Data flow between Online and GEW and its effect on worklist tasks"></svg></div>
+    <ul>
+      <li>Persons, interests and contact points are not copied. Online and GEW share them, so saving them anywhere refreshes the candidates and can complete a data check.</li>
+      <li>Editing a membership marks a forwarded proposal dirty only when its metadata changed. Adding or deleting one always does.</li>
+      <li>Once a proposal is forwarded, justifications and the requirements profile are no longer mirrored into the candidate.</li>
+      <li>The end runs once the planned publication date, the due date of GEW Ende, has passed. It transfers every committee whose list is validated, which the Department’s validation already sets. GEW committees that were never validated keep their Online data.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap two">
+    <div>
+      <h2>Three states, five moves</h2>
+      <div class="scroll2"><svg id="states" viewBox="0 0 620 250" role="img" aria-label="Task state machine"></svg></div>
+      <ul>
+        <li><b>Activate</b>: a forward arrives, all data checks pass, or a fixed data issue comes back.</li>
+        <li><b>Complete</b>: the assignee forwards on, the data is fixed, the list is validated, or the Admin finalizes.</li>
+        <li><b>Reopen</b>: a data check fails again, or an Online membership change marks a forwarded proposal dirty (Secretariat proposal task only).</li>
+        <li><b>Reset</b>: an Online change invalidates a validated candidate list. It goes back to Draft, the Department approval task turns Active, and all data checks and proposal tasks turn Inactive.</li>
+        <li><b>Overdue</b> is not a state. It is shown when a task is Active and today is past its due date.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>General measures run alongside</h2>
+      <div class="scroll2"><svg id="gm" viewBox="0 0 620 220" role="img" aria-label="General measure tasks between Department and Admin"></svg></div>
+      <ul>
+        <li>GEW Start creates both tasks for every department, next to the dispatch task.</li>
+        <li>Forwarding to the Admin completes <i>prüfen</i> and activates <i>validieren</i>. Sending back reverses that.</li>
+        <li>Both open <code>/administration/generalMeasures</code>.</li>
+      </ul>
+      <h2 style="margin-top:26px">Who may act</h2>
+      <ul>
+        <li>The Observer sees an empty worklist.</li>
+        <li>Only the Admin creates tasks by hand. GEW Start and GEW Ende trigger the whole election.</li>
+        <li>Edit description or due date: whoever assigned the task, or, for candidate-list and proposal tasks, the role above the assignee. Never once Completed.</li>
+        <li>A big department can forward the dispatch task of its own offices.</li>
+        <li>Changing the due date of a Secretariat task moves the Department approval task to 7 days later.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <h2>All 15 task types</h2>
+    <div class="tbl">
+      <table class="stack">
+        <thead><tr><th>Task (UI label)</th><th>Type id</th><th>Assigned to</th><th>Created by</th><th>Starts</th><th>Completed when</th></tr></thead>
+        <tbody id="types"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const LX=[280,560,840,1120],CW=236;
+const cx=l=>LX[l]-CW/2;
+const card=(l,y,h,title,state,chip)=>`<rect x="${cx(l)}" y="${y}" width="${CW}" height="${h}" rx="7" class="${state==='a'?'c-act':'c-ina'}"/><text class="t" x="${cx(l)+12}" y="${y+23}">${title}</text><text class="${state==='a'?'sa':'s'}" x="${cx(l)+12}" y="${y+44}">${chip}</text>`;
+const ev=(x,y,w,h,l1,l2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" class="c-ev"/><text class="t" x="${x+w/2}" y="${y+(l2?19:h/2+5)}" text-anchor="middle" style="font-size:13px">${l1}</text>${l2?`<text class="s" x="${x+w/2}" y="${y+36}" text-anchor="middle">${l2}</text>`:''}`;
+const ar=(d,k)=>`<path d="${d}" class="a-${k}" marker-end="url(#m${k})"/>`;
+const ln=(d,k)=>`<path d="${d}" class="a-${k}"/>`;
+const lb=(x,y,t,a='start')=>`<text class="lbl" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const defs=`<defs>${['c','f','b','d'].map(k=>`<marker id="m${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="m-${k}"/></marker>`).join('')}</defs>`;
+
+const lanes=[['Admin','Bundeskanzlei (BK)'],['Department','Departement / GS'],['Office','Amt · big departments only'],['Secretariat','Gremiumssekretariat']];
+const phases=[[64,180,'1','Start'],[180,290,'2','Dispatch'],[290,470,'3','Candidate list'],[470,700,'4','Data checks'],[700,880,'5','Proposal'],[880,1000,'6','End']];
+let s=defs;
+lanes.forEach((ln_,i)=>{const x=140+i*280;if(i%2===0)s+=`<rect x="${x}" y="0" width="280" height="1000" class="lanebg"/>`;s+=`<text class="lane-t" x="${x+22}" y="28">${ln_[0]}</text><text class="s" x="${x+22}" y="48">${ln_[1]}</text>`;});
+phases.forEach(p=>{s+=`<line x1="0" x2="1260" y1="${p[0]}" y2="${p[0]}" class="rule"/><text class="ph-n" x="18" y="${p[0]+34}">${p[2]}</text><text class="s" x="18" y="${p[0]+54}" style="fill:var(--ink)">${p[3]}</text>`;});
+
+/* 1 Start */
+s+=card(0,92,58,'GEW Start','i','Inactive · Admin creates by hand');
+s+=card(1,92,58,'Start weiterleiten','a','Active · one per department');
+s+=ar('M398,121 L440,121','c');
+s+=lb(722,112,'Copies every Online committee in the GEW term')+lb(722,132,'and its active memberships into GEW.');
+/* 2 Dispatch */
+s+=card(2,206,58,'Start weiterleiten','a','Active · one per office');
+s+=ar('M640,150 L640,235 L720,235','c')+lb(632,200,'forward (big dept)','end');
+s+=ln('M480,150 L480,312','c')+lb(472,250,'forward (small dept)','end');
+s+=lb(150,214,'Forwarding completes','start')+lb(150,232,'the dispatch task.','start');
+/* 3 Candidate list */
+s+=ln('M480,312 L1120,312','c')+ln('M840,264 L840,312','c');
+s+=ar('M560,312 L560,328','c')+ar('M840,312 L840,328','c')+ar('M1120,312 L1120,328','c');
+s+=lb(852,296,'per committee');
+s+=card(1,330,58,'Wahlvorschlag genehmigen','i','Inactive');
+s+=card(2,330,58,'Wahlvorschlag übermitteln','i','Inactive');
+s+=card(3,330,58,'Wahlvorschlag erstellen','a','Active');
+s+=ar('M1002,346 L960,346','f')+ar('M958,372 L1000,372','b');
+s+=ar('M722,346 L680,346','f')+ar('M678,372 L720,372','b');
+s+=ar('M1060,388 L1060,410 L620,410 L620,390','f')+lb(840,428,'or forward straight to the department','middle');
+s+=ev(446,438,228,44,'Department or Admin validates','all three → Completed');
+s+=lb(150,340,'An Online membership change')+lb(150,358,'on a validated list resets it')+lb(150,376,'to Draft (see Online and GEW).');
+/* 4 Data checks */
+s+=ar('M674,460 L980,460 L980,520 L1000,520','c')+lb(694,482,'creates a check per missing item');
+const cy=496;
+s+=`<rect x="${cx(3)}" y="${cy}" width="${CW}" height="190" rx="7" class="c-act"/><text class="t" x="${cx(3)+12}" y="${cy+23}">Data checks</text>`;
+['Begründungspflicht','Interessenbindungen ergänzen','Personendaten ergänzen','Mitgliedschaft ergänzen','Sekretariat fehlt','Datenschutzberater/-in fehlt'].forEach((t,i)=>{s+=`<text x="${cx(3)+12}" y="${cy+48+i*20}" style="font-size:13px">${t}</text>`;});
+s+=`<text class="sa" x="${cx(3)+12}" y="${cy+176}">Active · Completed once fixed</text>`;
+s+=ln('M560,482 L560,724','c')+lb(572,600,'creates 4 proposal tasks');
+s+=lb(150,540,'Re-validating the list or','start')+lb(150,558,'saving the missing data','start')+lb(150,576,'completes each check.','start');
+/* 5 Proposal */
+s+=ln('M280,724 L1080,724','c');
+[280,560,840,1080].forEach(x=>{s+=ar(`M${x},724 L${x},738`,'c');});
+s+=ar('M1180,686 L1180,738','f')+lb(1170,708,'all checks pass','end');
+s+=card(0,740,58,'Bereit für Bundesratsantrag','i','Inactive');
+s+=card(1,740,58,'Bereit für Bundesratsantrag','i','Inactive');
+s+=card(2,740,58,'Bereit für Bundesratsantrag','i','Inactive');
+s+=card(3,740,58,'Bereit für Bundesratsantrag','i','Inactive → Active');
+s+=ar('M1002,756 L960,756','f')+ar('M958,782 L1000,782','b');
+s+=ar('M722,756 L680,756','f')+ar('M678,782 L720,782','b');
+s+=ar('M442,756 L400,756','f')+ar('M398,782 L440,782','b');
+s+=ar('M280,798 L280,816','f')+ev(170,818,220,44,'Admin finalizes','all four → Completed');
+s+=lb(446,830,'Forwarding up completes the sender’s task and any skipped ones; sending back sets it Inactive.');
+s+=lb(446,850,'Blocked while any data check is Active. The Admin can only send back after the Department completed.');
+/* 6 End */
+s+=card(0,906,58,'GEW Ende','a','Active · Admin creates by hand');
+s+=lb(446,930,'After its due date a background job ends the general election, writes every validated');
+s+=lb(446,950,'GEW committee back to Online and soft-deletes every worklist task.');
+document.getElementById('lanes').innerHTML=s;
+
+/* Online and GEW */
+const OX=[150,540,930],OW=330;
+const box=(x,y,h,lines,cls)=>`<rect x="${x}" y="${y}" width="${OW}" height="${h}" rx="7" class="${cls}"/>`+lines.map((t,i)=>`<text x="${x+14}" y="${y+(h-lines.length*20)/2+15+i*20}" style="font-size:14px">${t}</text>`).join('');
+const KC={f:'c-act',b:'c-red',i:'c-ina'};
+const flow=[
+['At start',[
+ ['r',['Committees in the GEW term','and their active memberships'],['One GEW committee each;','memberships become candidates','(retired and “Andere” skipped)'],['GEW Start, dispatch and','general measure tasks created'],'f']]],
+['During GEW',[
+ ['r',['New committee with the','4-year GEW term'],['GEW committee created'],['Candidate-list tasks created if','the dispatch was already forwarded'],'f'],
+ ['r',['Membership added, changed','or deleted; list still in Draft'],['Candidate created, updated','or deleted (mirrored)'],['No change'],'i'],
+ ['r',['Same change on a','Validated list'],['List back to Draft,','then mirrored'],['Reset: genehmigen Active again,','data checks and proposal Inactive'],'b'],
+ ['r',['Same change after the','proposal was forwarded'],['Candidate mirrored,','proposal marked dirty'],['Secretariat proposal Active again,','other proposal tasks Inactive'],'b'],
+ ['r',['Committee dissolved'],['Before the next term: GEW','committee and candidates removed;','otherwise list reset if validated'],['Its tasks soft-deleted,','or reset as above'],'b'],
+ ['r',['Person, interests or','contact points saved'],['Candidates refreshed','from the person'],['Matching data checks','Completed'],'f']]],
+['At end',[
+ ['l',['Committee data replaced; new','election → new membership,','re-election → membership updated'],['Every committee whose','candidate list is validated'],['All tasks soft-deleted,','GEW closed for everyone'],'i']]]
+];
+let o='',oy=64;
+[['Online','current term, published'],['GEW','next term, in preparation'],['Worklist','effect on tasks']].forEach((h,i)=>{o+=`<text class="lane-t" x="${OX[i]}" y="28">${h[0]}</text><text class="s" x="${OX[i]}" y="48">${h[1]}</text>`;});
+flow.forEach(([ph,rows])=>{
+ o+=`<line x1="0" x2="1260" y1="${oy}" y2="${oy}" class="rule"/><text class="t" x="18" y="${oy+34}">${ph}</text>`;
+ oy+=18;
+ rows.forEach(([dir,on,ge,wl,k])=>{
+  const h=Math.max(on.length,ge.length,wl.length)*20+22,mid=oy+h/2;
+  o+=box(OX[0],oy,h,on,'c-ev')+box(OX[1],oy,h,ge,'c-ev')+box(OX[2],oy,h,wl,KC[k]);
+  o+=dir==='r'?ar(`M480,${mid} L536,${mid}`,'d'):ar(`M540,${mid} L484,${mid}`,'d');
+  o+=ar(`M870,${mid} L926,${mid}`,'d');
+  oy+=h+12;
+ });
+ oy+=8;
+});
+const og=document.getElementById('og');
+og.setAttribute('viewBox',`0 0 1260 ${oy}`);
+og.innerHTML=defs+`<rect x="520" y="0" width="370" height="${oy}" class="lanebg"/>`+o;
+
+/* State machine */
+const st=(x,y,t,cls)=>`<rect x="${x}" y="${y}" width="150" height="54" rx="27" class="${cls}"/><text class="t" x="${x+75}" y="${y+32}" text-anchor="middle">${t}</text>`;
+let m=defs;
+m+=st(20,98,'Inactive','c-ina')+st(235,98,'Active','c-act')+st(450,98,'Completed','c-ev');
+m+=ar('M95,40 L95,96','c')+ar('M310,40 L310,96','c')+lb(202,30,'created as either','middle');
+m+=ar('M150,98 C190,70 230,70 262,98','f')+lb(205,70,'activate','middle');
+m+=ar('M262,152 C230,180 190,180 150,152','b')+lb(205,190,'reset / send back','middle');
+m+=ar('M385,118 L448,118','f')+lb(416,108,'complete','middle');
+m+=ar('M478,152 C440,185 400,185 362,152','b')+lb(420,196,'reopen','middle');
+m+=ar('M525,152 C500,250 120,250 95,154','b')+lb(310,236,'reset (list invalidated)','middle');
+document.getElementById('states').innerHTML=m;
+
+/* General measures */
+let g=defs;
+g+=`<text class="lane-t" x="20" y="28">Admin</text><text class="lane-t" x="350" y="28">Department</text>`;
+g+=`<rect x="20" y="70" width="250" height="58" rx="7" class="c-ina"/><text class="t" x="32" y="93">Allg. Massnahme validieren</text><text class="s" x="32" y="114">Inactive · one per department</text>`;
+g+=`<rect x="350" y="70" width="250" height="58" rx="7" class="c-act"/><text class="t" x="362" y="93">Allg. Massnahme prüfen</text><text class="sa" x="362" y="114">Active · one per department</text>`;
+g+=ar('M350,86 L272,86','f')+lb(310,62,'forward','middle');
+g+=ar('M270,112 L348,112','b')+lb(310,146,'send back','middle');
+g+=ar('M145,128 L145,160','f')+ev(40,162,210,44,'Admin validates','→ Completed');
+document.getElementById('gm').innerHTML=g;
+
+/* Reference table */
+const A='<span class="st act">Active</span>',I='<span class="st ina">Inactive</span>';
+const rows=[
+['Election'],
+['GEW_Start','GeneralElectionStart','Admin','Admin, by hand',I,'Never: parent of all election tasks'],
+['GEW_Ende','GeneralElectionEnd','Admin','Admin, by hand',A,'Due date reached; all tasks are soft-deleted'],
+['GEW Start weiterleiten','GeneralElectionDispatch','Department; Office in big departments','GEW Start, per department; department forward, per office',A,'Assignee forwards'],
+['Candidate list'],
+['GEW Wahlvorschlag erstellen','CandidateListCreate','Secretariat','Dispatch forward, per committee',A,'Forwarded up, or list validated'],
+['GEW Wahlvorschlag übermitteln','CandidateListForward','Office (big departments)','Dispatch forward, per committee',I,'Forwarded to department, or list validated'],
+['GEW Wahlvorschlag genehmigen','CandidateListApprove','Department','Dispatch forward, per committee',I,'List validated'],
+['Data checks, created by APG on validation'],
+['GEW Begründungspflicht','GeneralElectionMissingJustifications','Secretariat','Per committee',A,'Justifications complete'],
+['GEW Interessenbindungen ergänzen','GeneralElectionPersonInterests','Secretariat','Per person',A,'Interests complete, or candidate deselected'],
+['GEW Personendaten ergänzen','GeneralElectionPersonBaseData','Secretariat','Per person',A,'Base data and occupation complete, or deselected'],
+['GEW Mitgliedschaft ergänzen','GeneralElectionMembershipValidation','Secretariat','Per candidate',A,'Membership issues resolved, or deselected'],
+['GEW Sekretariat fehlt','GeneralElectionMissingSecretariat','Secretariat','Per committee',A,'Secretariat contact added'],
+['GEW Datenschutzberater/-in fehlt','GeneralElectionMissingDataProtectionOfficer','Secretariat','Per committee',A,'Data protection officer added'],
+['Federal Council proposal'],
+['Bereit für GEW Bundesratsantrag','ReadyForFederalCouncilProposal','Secretariat, Office (big), Department, Admin','APG on validation, one per role',I,'Forwarded up the chain; Admin finalizes'],
+['General measures'],
+['Allgemeine Massnahme prüfen','GeneralMeasureCheck','Department','GEW Start, per department',A,'Forwarded to Admin'],
+['Allgemeine Massnahme validieren','GeneralMeasureValidate','Admin','GEW Start, per department',I,'Admin validates']
+];
+const H=['Task','Type id','Assigned to','Created by','Starts','Completed when'];
+document.getElementById('types').innerHTML=rows.map(r=>r.length===1?`<tr class="grp"><td colspan="6">${r[0]}</td></tr>`:`<tr>${r.map((c,i)=>`<td data-l="${H[i]}">${i===1?`<code>${c}</code>`:`<span>${c}</span>`}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
