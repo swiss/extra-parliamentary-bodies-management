@@ -4,8 +4,6 @@
 
 .ob-main-layout:has(mat-tab-group) {
     padding: 0 !important;
-    // Oblique 16 wraps main in a non-flex .ob-fixed-scroll-wrapper; fill it so the tab bodies get a height.
-    height: 100%;
 
     .mat-mdc-tab-body {
         overflow: hidden;
