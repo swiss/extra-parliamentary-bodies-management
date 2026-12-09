@@ -1,10 +1,10 @@
-import {afterNextRender, Component, computed, effect, Injector, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, computed, effect, Injector, OnInit, signal, ChangeDetectionStrategy} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {MatAnchor, MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
 import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObHttpApiInterceptorConfig, ObINavigationLink, ObMasterLayoutConfig, ObMasterLayoutModule} from '@oblique/oblique';
+import {ObHttpApiInterceptorConfig, ObINavigationLink, ObMasterLayoutComponent, ObMasterLayoutConfig, ObOutlineDirective} from '@oblique/oblique';
 import {FroalaService} from '@shared/froala.service';
 import {AuthService} from './auth/auth.service';
 import {Role} from './auth/Role';
@@ -18,7 +18,7 @@ import {InformationService} from './information.service';
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TranslatePipe, MatTooltip, MatIcon, ObMasterLayoutModule, MatAnchor, MatIconButton, GeneralElectionToggleComponent],
+    imports: [TranslatePipe, MatTooltip, MatIcon, ObMasterLayoutComponent, ObOutlineDirective, MatAnchor, MatIconButton, GeneralElectionToggleComponent],
 })
 export class AppComponent implements OnInit {
     readonly myAccountHref: string;
@@ -142,9 +142,6 @@ export class AppComponent implements OnInit {
         this.authService.userName$.subscribe(value => this.userName.set(value));
         config.homePageRoute = '/';
         httpApiInterceptorConfig.timeout = 180000;
-        // SMELL: Oblique 16 workaround, the master layout's spinner registers its channel only on the first render,
-        // so the spinner is disabled in main.ts until then
-        afterNextRender(() => (httpApiInterceptorConfig.api.spinner = true));
         config.header.isSmall = true;
         config.header.isSticky = true;
         config.footer.isSticky = true;
