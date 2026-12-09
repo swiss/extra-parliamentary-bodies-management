@@ -6,9 +6,9 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObMasterLayoutModule} from '@oblique/oblique';
+import {ObMasterLayoutComponent, ObOutlineDirective} from '@oblique/oblique';
 import {FroalaService} from '@shared/froala.service';
-import {MockModule, MockPipe} from 'ng-mocks';
+import {MockComponent, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, Subject} from 'rxjs';
 import {AppComponent} from './app.component';
 import {AuthService} from './auth/auth.service';
@@ -59,7 +59,8 @@ describe('AppComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [
-                MockModule(ObMasterLayoutModule),
+                MockComponent(ObMasterLayoutComponent),
+                MockDirective(ObOutlineDirective),
                 MockModule(MatButtonModule),
                 MockModule(MatIconModule),
                 MockModule(MatTooltipModule),

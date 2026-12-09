@@ -21,7 +21,7 @@
     "@angular/platform-browser": "^22.2.6",
     "@angular/router": "^22.2.6",
     "@ngx-translate/core": "^18.1.0",
-    "@oblique/oblique": "^16.0.4",
+    "@oblique/oblique": "^16.1.0",
     "@popperjs/core": "^2.11.8",
     "angular-auth-oidc-client": "^22.0.2",
     "angular-froala-wysiwyg": "^4.7.1",

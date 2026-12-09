@@ -1,6 +1,5 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {ObIBanner} from '@oblique/oblique';
 import {LogLevel, OpenIdConfiguration} from 'angular-auth-oidc-client';
 import {Observable, tap} from 'rxjs';
 
@@ -132,7 +131,6 @@ export interface OpenDataStackConfig {
 
 @Injectable({providedIn: 'root'})
 export class ConfigsService {
-    bannerInfo!: ObIBanner;
     openIdConfiguration!: OpenIdConfiguration;
     frontendConfig!: FrontendConfig;
 
@@ -141,8 +139,6 @@ export class ConfigsService {
     loadFrontendConfig(): Observable<FrontendConfig> {
         return this.http.get<FrontendConfig>('/api/configs/frontend').pipe(
             tap(c => {
-                this.bannerInfo = {text: c.banner};
-
                 this.openIdConfiguration = {
                     authority: c.keyCloakUrl,
                     redirectUrl: c.keyCloakRedirectUrl,
