@@ -3,12 +3,12 @@ import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} f
 import localeDECH from '@angular/common/locales/de-CH';
 import localeFRCH from '@angular/common/locales/fr-CH';
 import localeITCH from '@angular/common/locales/it-CH';
-import {inject, LOCALE_ID, provideAppInitializer, provideBrowserGlobalErrorListeners, provideEnvironmentInitializer} from '@angular/core';
+import {inject, LOCALE_ID, provideAppInitializer, provideBrowserGlobalErrorListeners, provideEnvironmentInitializer, signal} from '@angular/core';
 import {DateAdapter, MAT_DATE_FORMATS} from '@angular/material/core';
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {provideRouter} from '@angular/router';
-import {OB_BANNER, ObHttpApiInterceptor, ObHttpApiInterceptorConfig, provideObliqueConfiguration} from '@oblique/oblique';
+import {ObHttpApiInterceptor, ObHttpApiInterceptorConfig, ObTBanner, provideObliqueConfiguration} from '@oblique/oblique';
 import {APG_DATE_FORMATS, ApgDateAdapter} from '@shared/DateAdapter';
 import {DOCUMENT, LOCAL_STORAGE, SESSION_STORAGE, WINDOW} from '@shared/injection.tokens';
 import {ObPaginatorFixService} from '@shared/ob-paginator-fix.service';
@@ -27,10 +27,14 @@ registerLocaleData(localeDECH);
 registerLocaleData(localeFRCH);
 registerLocaleData(localeITCH);
 
+// set once the frontend configuration is loaded
+const banner = signal<ObTBanner>(undefined);
+
 bootstrapApplication(AppComponent, {
     providers: [
         provideBrowserGlobalErrorListeners(),
         provideObliqueConfiguration({
+            banner,
             accessibilityStatement: {
                 createdOn: new Date('2025-11-20'),
                 conformity: 'none',
@@ -50,13 +54,10 @@ bootstrapApplication(AppComponent, {
         provideEnvironmentInitializer(() => {
             const httpApiInterceptorConfig = inject(ObHttpApiInterceptorConfig);
             httpApiInterceptorConfig.api.url = '/api/';
-            // SMELL: Oblique 16 workaround, the spinner channel only exists once the master layout is rendered,
-            // AppComponent enables the spinner then
-            httpApiInterceptorConfig.api.spinner = false;
         }),
         provideAppInitializer(() => {
             const configsService = inject(ConfigsService);
-            return firstValueFrom(configsService.loadFrontendConfig());
+            return firstValueFrom(configsService.loadFrontendConfig()).then(config => banner.set({text: config.banner}));
         }),
         provideAppInitializer(() => {
             const infoService = inject(InformationService);
@@ -74,7 +75,6 @@ bootstrapApplication(AppComponent, {
             },
         }),
         {provide: LOCALE_ID, useValue: 'de-CH'},
-        {provide: OB_BANNER, useFactory: (configsService: ConfigsService) => configsService.bannerInfo, deps: [ConfigsService]},
         {provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true},
         {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true},
         {provide: HTTP_INTERCEPTORS, useClass: NoSpinnerInterceptor, multi: true}, // must be directly before ObHttpApiInterceptor
