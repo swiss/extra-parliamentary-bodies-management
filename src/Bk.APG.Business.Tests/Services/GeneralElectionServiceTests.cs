@@ -56,11 +56,13 @@ public class GeneralElectionServiceTests
         _authorizationService.ClearSubstitute();
         _worklistTaskService.ClearSubstitute();
         _termOfOfficeDateService.ClearSubstitute();
+        _generalElectionCommitteeService.ClearSubstitute();
         _generalElectionCommitteeRepository.ClearSubstitute();
         _committeeRepository.ClearSubstitute();
         _membershipRepository.ClearSubstitute();
         _membershipCandidateRepository.ClearSubstitute();
         _membershipCandidateLogMessageRepository.ClearSubstitute();
+        _worklistTaskRepository.ClearSubstitute();
     }
 
     [Test]
@@ -364,5 +366,124 @@ public class GeneralElectionServiceTests
             TermOfOfficeDateId = Guid.NewGuid(),
             DueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-300))
         };
+    }
+
+    [Test]
+    public async Task EndGeneralElection_WithNextTermOfOfficeButNoFinishedCommittees_ReturnsTrueAndUpdatesTermOfOffice()
+    {
+        var nextTermOfOffice = new TermOfOfficeDateBuilder().WithIsGeneralElection(true).Build();
+        var committees = new List<GeneralElectionCommittee>
+        {
+            new GeneralElectionCommitteeBuilder().WithCandidateListStateId(CandidateListState.Draft).Build(),
+            new GeneralElectionCommitteeBuilder().WithCandidateListStateId(CandidateListState.Validated).Build()
+        };
+
+        _termOfOfficeDateService.GetNextTermOfOfficeDate().Returns(nextTermOfOffice);
+        _generalElectionCommitteeRepository.GetAll().Returns(committees);
+
+        var result = await _generalElectionService.EndGeneralElection();
+
+        Assert.That(result, Is.True);
+        await _termOfOfficeDateService.Received(1).Update(Arg.Is<TermOfOfficeDate>(x =>
+            x.PlannedPublicationDate == null &&
+            x.PublicationDate != null &&
+            x.IsGeneralElection == false));
+        await _generalElectionCommitteeService.DidNotReceive().EndGeneralElectionForCommittee(Arg.Any<GeneralElectionCommittee>());
+        await _worklistTaskRepository.Received(1).SetAllWorklistTasksToIsDeleted();
+    }
+
+    [Test]
+    public async Task EndGeneralElection_WithFinishedCommittees_CallsEndGeneralElectionForCommitteeForEach()
+    {
+        var nextTermOfOffice = new TermOfOfficeDateBuilder().WithIsGeneralElection(true).Build();
+        var personId1 = Guid.NewGuid();
+        var personId2 = Guid.NewGuid();
+        var personId3 = Guid.NewGuid();
+
+        var committee1 = new GeneralElectionCommitteeBuilder()
+            .WithCandidateListStateId(CandidateListState.ReadyForFederalCouncilProposalFinalized)
+            .WithMembershipCandidates(new List<MembershipCandidate>
+            {
+                new MembershipCandidateBuilder().WithPersonId(personId1).WithIsSelected(true).Build(),
+                new MembershipCandidateBuilder().WithPersonId(personId2).WithIsSelected(false).Build(),
+                new MembershipCandidateBuilder().WithPersonId(personId3).WithIsSelected(true).Build(),
+            })
+            .Build();
+
+        var committee2 = new GeneralElectionCommitteeBuilder()
+            .WithCandidateListStateId(CandidateListState.ReadyForFederalCouncilProposalFinalized)
+            .WithMembershipCandidates(new List<MembershipCandidate>
+            {
+                new MembershipCandidateBuilder().WithPersonId(personId1).WithIsSelected(true).Build(),
+            })
+            .Build();
+
+        var committee3 = new GeneralElectionCommitteeBuilder()
+            .WithCandidateListStateId(CandidateListState.Validated)
+            .WithMembershipCandidates(new List<MembershipCandidate>
+            {
+                new MembershipCandidateBuilder().WithPersonId(personId1).WithIsSelected(true).Build(),
+            })
+            .Build();
+
+        var committees = new List<GeneralElectionCommittee> { committee1, committee2, committee3 };
+
+        _termOfOfficeDateService.GetNextTermOfOfficeDate().Returns(nextTermOfOffice);
+        _generalElectionCommitteeRepository.GetAll().Returns(committees);
+
+        var result = await _generalElectionService.EndGeneralElection();
+
+        Assert.That(result, Is.True);
+        await _termOfOfficeDateService.Received(1).Update(Arg.Any<TermOfOfficeDate>());
+
+        await _generalElectionCommitteeService.Received(1).EndGeneralElectionForCommittee(committee1);
+        await _generalElectionCommitteeService.Received(1).EndGeneralElectionForCommittee(committee2);
+
+        await _generalElectionCommitteeService.Received(1).EndGeneralElectionForCommittee(Arg.Is<GeneralElectionCommittee>(c =>
+            c.MembershipCandidates.Count == 2 &&
+            c.MembershipCandidates.All(m => m.IsSelected && m.PersonId != Guid.Empty && m.PersonId != null)));
+
+        await _worklistTaskRepository.Received(1).SetAllWorklistTasksToIsDeleted();
+    }
+
+    [Test]
+    public async Task EndGeneralElection_WithCandidatesWithEmptyPersonIds_FiltersOutInvalidCandidates()
+    {
+        var nextTermOfOffice = new TermOfOfficeDateBuilder().WithIsGeneralElection(true).Build();
+        var personId = Guid.NewGuid();
+
+        var candidateWithoutPerson = new MembershipCandidateBuilder().WithIsSelected(true).Build();
+        candidateWithoutPerson.PersonId = null;
+
+        var committee = new GeneralElectionCommitteeBuilder()
+            .WithCandidateListStateId(CandidateListState.ReadyForFederalCouncilProposalFinalized)
+            .WithMembershipCandidates(new List<MembershipCandidate>
+            {
+                new MembershipCandidateBuilder().WithPersonId(personId).WithIsSelected(true).Build(),
+                new MembershipCandidateBuilder().WithPersonId(personId).WithIsSelected(false).Build(),
+                new MembershipCandidateBuilder().WithPersonId(Guid.Empty).WithIsSelected(true).Build(),
+                new MembershipCandidateBuilder().WithPersonId(Guid.Empty).WithIsSelected(false).Build(),
+            })
+            .Build();
+
+        committee.MembershipCandidates.Add(candidateWithoutPerson);
+
+        _termOfOfficeDateService.GetNextTermOfOfficeDate().Returns(nextTermOfOffice);
+        _generalElectionCommitteeRepository.GetAll().Returns(new List<GeneralElectionCommittee> { committee });
+
+        GeneralElectionCommittee? capturedCommittee = null;
+        _generalElectionCommitteeService.EndGeneralElectionForCommittee(Arg.Do<GeneralElectionCommittee>(c => capturedCommittee = c)).Returns(true);
+
+        await _generalElectionService.EndGeneralElection();
+
+        Assert.That(capturedCommittee, Is.Not.Null);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(capturedCommittee!.MembershipCandidates.Count, Is.EqualTo(1));
+            var candidate = capturedCommittee.MembershipCandidates.First();
+            Assert.That(candidate.IsSelected, Is.True);
+            Assert.That(candidate.PersonId, Is.EqualTo(personId));
+        }
     }
 }
