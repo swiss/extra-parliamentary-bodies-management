@@ -309,9 +309,6 @@ public class ReportService : IReportService
         var legislaturePeriods = await _masterDataRepository.GetLegislaturePeriods();
         var nextLegislaturePeriod = legislaturePeriods.FirstOrDefault(lp => lp.StartDate < generalElectionTermOfOfficeDate.BeginDate && lp.EndDate > generalElectionTermOfOfficeDate.BeginDate);
 
-        // to be able to use the standard repository function we have to cheat here with the released flag!
-        filterDto.ReleasedCommittees = false;
-
         var newCommittees = (await _committeeRepository.GetNewCommitteesByFilterForReport(departmentId, officeId, committeeId, filterDto, currentTermOfOffice.BeginDate, currentTermOfOffice.EndDate)).ToArray();
         var disbandedCommittees = (await _committeeRepository.GetDisbandedCommitteesByFilterForReport(departmentId, officeId, committeeId, filterDto, currentTermOfOffice.BeginDate, currentTermOfOffice.EndDate)).ToArray();
 
