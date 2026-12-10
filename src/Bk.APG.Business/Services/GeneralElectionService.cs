@@ -373,12 +373,12 @@ public class GeneralElectionService : IGeneralElectionService
 
             var committees = await _generalElectionCommitteeRepository.GetAll();
 
-            var finishedCommittees = committees.Where(c => c.IsValidated).ToList();
+            var finishedCommittees = committees.Where(c => c.CandidateListStateId == CandidateListState.ReadyForFederalCouncilProposalFinalized).ToList();
 
             foreach (var committee in finishedCommittees)
             {
                 // we only want to transfer the ones, which are selected
-                committee.MembershipCandidates = committee.MembershipCandidates.Where(m => m.IsSelected && m.PersonId != null).ToList();
+                committee.MembershipCandidates = committee.MembershipCandidates.Where(m => m.IsSelected && m.PersonId is not null && m.PersonId != Guid.Empty).ToList();
 
                 await _generalElectionCommitteeService.EndGeneralElectionForCommittee(committee);
             }

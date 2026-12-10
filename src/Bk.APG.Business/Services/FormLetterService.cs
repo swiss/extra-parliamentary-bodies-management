@@ -253,7 +253,7 @@ public class FormLetterService : IFormLetterService
 
         var newAndReElections = allValidMemberships
             .SelectMany(c => c.MembershipCandidates
-                .Where(m => m.PersonId != null && m.Person!.CorrespondenceAddressId != null && m.IsSelected)
+                .Where(m => m.PersonId is not null && m.PersonId != Guid.Empty && m.Person!.CorrespondenceAddressId is not null && m.IsSelected)
                 .Select(m => MapToFormLetterMembershipDto(
                     formLetterType: m.ElectionTypeId == ElectionType.NewElectionGuid ? FormLetterType.NewElection : FormLetterType.ReElection,
                     committeeId: c.CommitteeId,
