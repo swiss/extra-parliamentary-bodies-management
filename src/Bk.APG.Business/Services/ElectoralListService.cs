@@ -138,7 +138,7 @@ public class ElectoralListService : IElectoralListService
                                         FederalDuty = membership.Person!.FederalDuty ? BusinessTexts.Common_Yes : BusinessTexts.Common_No,
                                         Interests = membership.Person!.NoInterest || membership.Person!.Interests.Count == 0
                                             ? BusinessTexts.Common_None
-                                            : string.Join(" ", membership.Person!.Interests.Select(interest => $"[ {interest.Text} | {interest.InterestLegalForm?.GetText() ?? "-"} | {interest.InterestCommittee?.GetText() ?? "-"} | {interest.InterestFunction?.GetText() ?? "-"} ]")
+                                            : string.Join(" - ", membership.Person!.Interests.Select(interest => $"[ {interest.Text} | {interest.InterestLegalForm?.GetText() ?? "-"} | {interest.InterestCommittee?.GetText() ?? "-"} | {interest.InterestFunction?.GetText() ?? "-"} ]")
                                                 .Where(x => !string.IsNullOrWhiteSpace(x))),
                                         OtherMemberships = GetOtherMemberships(membership, committee.Id, allMembershipsByPerson, otherGeneralElectionMembershipsByPerson)
                                     })
