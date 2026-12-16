@@ -1,7 +1,7 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {LogLevel, OpenIdConfiguration} from 'angular-auth-oidc-client';
-import {Observable, tap} from 'rxjs';
+import {map, Observable, shareReplay, tap} from 'rxjs';
 
 export interface FrontendConfig {
     banner: string;
@@ -17,9 +17,12 @@ export interface FrontendConfig {
     keyCloakRoleObserver: string;
     eiamMyAccountUrl: string;
     manualUrl: string;
-    froalaKey: string;
     entityIds: EntityIdConfig;
     openDataStack: OpenDataStackConfig;
+}
+
+export interface FroalaConfig {
+    key: string;
 }
 
 export interface EntityIdConfig {
@@ -133,6 +136,7 @@ export interface OpenDataStackConfig {
 export class ConfigsService {
     openIdConfiguration!: OpenIdConfiguration;
     frontendConfig!: FrontendConfig;
+    private froalaKey$: Observable<string> | null = null;
 
     constructor(private readonly http: HttpClient) {}
 
@@ -159,5 +163,16 @@ export class ConfigsService {
                 this.frontendConfig = c;
             })
         );
+    }
+
+    // Only served to signed-in users, so it is loaded when the first editor needs it, not with the frontend config.
+    getFroalaKey(): Observable<string> {
+        if (this.froalaKey$ === null) {
+            this.froalaKey$ = this.http.get<FroalaConfig>('/api/configs/froala').pipe(
+                map(c => c.key),
+                shareReplay(1)
+            );
+        }
+        return this.froalaKey$;
     }
 }

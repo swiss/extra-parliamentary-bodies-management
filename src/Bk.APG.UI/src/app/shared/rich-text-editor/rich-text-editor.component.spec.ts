@@ -6,7 +6,7 @@ import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {FroalaService} from '@shared/froala.service';
 import {FroalaEditorModule} from 'angular-froala-wysiwyg';
 import {MockModule} from 'ng-mocks';
-import {BehaviorSubject, Observable} from 'rxjs';
+import {BehaviorSubject, Observable, Subject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {ConfigsService} from '../../configs.service';
 import {RichTextEditorComponent} from './rich-text-editor.component';
@@ -36,10 +36,16 @@ describe('RichTextEditorComponent', () => {
     let component: RichTextEditorComponent;
     let fixture: ComponentFixture<TestHostComponent>;
 
+    let froalaKey$: Subject<string>;
     const configsServiceMock = {
-        frontendConfig: {
-            froalaKey: 'test-key',
-        },
+        getFroalaKey: () => froalaKey$,
+    };
+
+    const createHostWithPendingFroalaKey = (): {host: ComponentFixture<TestHostComponent>; editor: RichTextEditorComponent} => {
+        froalaKey$ = new Subject<string>();
+        const host = TestBed.createComponent(TestHostComponent);
+        host.detectChanges();
+        return {host, editor: host.debugElement.query(By.directive(RichTextEditorComponent)).componentInstance};
     };
 
     const authServiceMock = {
@@ -52,6 +58,7 @@ describe('RichTextEditorComponent', () => {
 
     beforeEach(async () => {
         froalaServiceMock = {pluginsReady: signal(true)};
+        froalaKey$ = new BehaviorSubject('test-key');
         langChangeSub = new BehaviorSubject<LangChangeEvent>({lang: 'fr', translations: {}});
         translateServiceMock = {
             onLangChange: langChangeSub.asObservable(),
@@ -106,6 +113,32 @@ describe('RichTextEditorComponent', () => {
         froalaServiceMock.pluginsReady.set(true);
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.annotations-container')).not.toBeNull();
+    });
+
+    it('should not render the editor before the froala key is loaded', () => {
+        const {host} = createHostWithPendingFroalaKey();
+
+        expect(host.nativeElement.querySelector('.annotations-container')).toBeNull();
+    });
+
+    it('should render the editor with the loaded froala key', async () => {
+        const {host, editor} = createHostWithPendingFroalaKey();
+
+        froalaKey$.next('loaded-key');
+        await host.whenStable();
+
+        expect(host.nativeElement.querySelector('.annotations-container')).not.toBeNull();
+        expect(editor.options()).toEqual(expect.objectContaining({key: 'loaded-key'}));
+    });
+
+    it('should render the editor without key if the froala key cannot be loaded', async () => {
+        const {host, editor} = createHostWithPendingFroalaKey();
+
+        froalaKey$.error(new Error('forbidden'));
+        await host.whenStable();
+
+        expect(host.nativeElement.querySelector('.annotations-container')).not.toBeNull();
+        expect(editor.options()).toEqual(expect.objectContaining({key: ''}));
     });
 
     it('should initialize with input values', () => {
