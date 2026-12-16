@@ -12,9 +12,6 @@ public class FrontendOptions
     public required bool IsProduction { get; init; }
 
     [Required]
-    public required string FroalaKey { get; init; }
-
-    [Required]
     public required string KeyCloakUrl { get; init; }
 
     [Required]

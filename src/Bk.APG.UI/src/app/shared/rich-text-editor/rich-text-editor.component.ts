@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // noinspection JSUnusedGlobalSymbols
 
-import {NgClass} from '@angular/common';
 import {
     ChangeDetectorRef,
     Component,
@@ -24,7 +23,7 @@ import {ControlContainer, FormGroupDirective, PristineChangeEvent, ReactiveForms
 import {TranslateService} from '@ngx-translate/core';
 import {FroalaPlugin, FroalaService} from '@shared/froala.service';
 import {FroalaEditorDirective, FroalaEditorModule} from 'angular-froala-wysiwyg';
-import {debounceTime, distinctUntilChanged, filter, map, startWith} from 'rxjs';
+import {catchError, debounceTime, distinctUntilChanged, filter, map, of, startWith} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {ConfigsService} from '../../configs.service';
 import {HelpTooltipComponent} from '../help-tooltip/help-tooltip.component';
@@ -43,7 +42,7 @@ const userInteractionEvents = ['beforeinput', 'keydown', 'pointerdown', 'paste',
     selector: 'apg-rich-text-editor',
     templateUrl: './rich-text-editor.component.html',
     styleUrls: ['./rich-text-editor.component.scss'],
-    imports: [ReactiveFormsModule, FroalaEditorModule, NgClass, HelpTooltipComponent],
+    imports: [ReactiveFormsModule, FroalaEditorModule, HelpTooltipComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     viewProviders: [
         {
@@ -71,6 +70,9 @@ export class RichTextEditorComponent implements OnInit {
 
     readonly pluginsReady = computed(() => !this.plugins().length || this.froalaService.pluginsReady());
 
+    // undefined until loaded; an empty key shows the editor without a license
+    protected readonly froalaKey: Signal<string | undefined>;
+
     private readonly froalaService = inject(FroalaService);
     private readonly injector = inject(Injector);
     private readonly elementRef = inject(ElementRef<HTMLElement>);
@@ -82,6 +84,8 @@ export class RichTextEditorComponent implements OnInit {
     private readonly authService = inject(AuthService);
 
     constructor() {
+        this.froalaKey = toSignal(this.configsService.getFroalaKey().pipe(catchError(() => of(''))));
+
         this.language = toSignal(
             this.translateService.onLangChange.pipe(
                 map(event => event.lang),
@@ -97,7 +101,7 @@ export class RichTextEditorComponent implements OnInit {
             heightMax: this.heightMax() ?? 9999,
             heightMin: this.heightMin() ?? 100,
             immediatelyUpdateAngularComponent: true,
-            key: this.configsService.frontendConfig.froalaKey,
+            key: this.froalaKey(),
             language: this.language(),
             placeholderText: '',
             toolbarButtons: {
