@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Bk.APG.Api.Extensions;
 using Bk.APG.Api.Filters;
-using Bk.APG.Business.Policies;
 using Bk.APG.Business.Validators;
 using Bk.APG.CrossCutting.Configuration;
 using Bk.APG.Infrastructure.DataSource;
@@ -57,6 +56,7 @@ try
         .AddValidatedOptions<OgdS3Configuration>(builder.Configuration, OgdS3Configuration.SectionKey)
         .Get<OgdS3Configuration>()!;
     builder.Services.AddValidatedOptions<FrontendOptions>(builder.Configuration, FrontendOptions.SectionKey);
+    builder.Services.AddValidatedOptions<FroalaOptions>(builder.Configuration, FroalaOptions.SectionKey);
     var entityAuditOptions = builder.Services
         .AddValidatedOptions<EntityAuditOptions>(builder.Configuration, EntityAuditOptions.SectionKey)
         .Get<EntityAuditOptions>();
@@ -95,17 +95,7 @@ try
                 options.IncludeErrorDetails = true;
             }
         });
-    builder.Services.AddAuthorization(options =>
-    {
-        options.AddPolicy(APGPolicies.RequireAllowRole, p => p.RequireRole(authorizationOptions.Allow));
-        options.AddPolicy(APGPolicies.RequireObserverRole, p => p.RequireRole(authorizationOptions.Observer));
-        options.AddPolicy(APGPolicies.RequireDepartmentRole, p => p.RequireRole(authorizationOptions.Department));
-        options.AddPolicy(APGPolicies.RequireOfficeRole, p => p.RequireRole(authorizationOptions.Office));
-        options.AddPolicy(APGPolicies.RequireSecretariatRole, p => p.RequireRole(authorizationOptions.Secretariat));
-        options.AddPolicy(APGPolicies.RequireAdminRole, p => p.RequireRole(authorizationOptions.Admin));
-        options.AddPolicy(APGPolicies.RequireAdminDepartmentOfficeOrSecretariatRole, p => p.RequireRole(authorizationOptions.Admin, authorizationOptions.Secretariat, authorizationOptions.Department, authorizationOptions.Office));
-        options.AddPolicy(APGPolicies.RequireAdminDepartmentRole, p => p.RequireRole(authorizationOptions.Admin, authorizationOptions.Department));
-    });
+    builder.Services.AddApgAuthorizationPolicies(authorizationOptions);
 
     builder.Services
         .AddControllers(options =>
