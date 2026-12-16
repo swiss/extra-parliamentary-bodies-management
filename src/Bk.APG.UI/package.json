@@ -24,7 +24,7 @@
     "@oblique/oblique": "^16.1.0",
     "@popperjs/core": "^2.11.8",
     "angular-auth-oidc-client": "^22.0.2",
-    "angular-froala-wysiwyg": "^4.7.1",
+    "angular-froala-wysiwyg": "5.6.1",
     "jwt-decode": "^4.0.0",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1"
