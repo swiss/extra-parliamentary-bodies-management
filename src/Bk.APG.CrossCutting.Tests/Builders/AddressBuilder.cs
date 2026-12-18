@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class AddressBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private readonly DateTime _created;
     private readonly string _createdBy;
@@ -27,22 +25,22 @@ public class AddressBuilder
 
     public AddressBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _companyName = _faker.Company.CompanyName().OrNull(_faker);
-        _street = _faker.Address.StreetName().OrNull(_faker);
-        _poBox = _faker.Random.String().OrNull(_faker);
-        _zip = _faker.Address.ZipCode().OrNull(_faker);
-        _city = _faker.Address.City().OrNull(_faker);
-        _cantonId = _faker.Random.Guid();
-        _countryId = _faker.Random.Guid();
-        _phone = _faker.Phone.PhoneNumber().OrNull(_faker);
-        _mobile = _faker.Phone.PhoneNumber().OrNull(_faker);
-        _email = _faker.Person.Email.OrNull(_faker);
-        _oldId = _faker.Random.Int(1);
+        _id = TestDataDefaults.NextGuid();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _companyName = TestDataDefaults.NextCompanyName();
+        _street = TestDataDefaults.NextStreet();
+        _poBox = TestDataDefaults.NextString();
+        _zip = TestDataDefaults.NextZip();
+        _city = TestDataDefaults.NextCity();
+        _cantonId = TestDataDefaults.NextGuid();
+        _countryId = TestDataDefaults.NextGuid();
+        _phone = TestDataDefaults.NextPhone();
+        _mobile = TestDataDefaults.NextPhone();
+        _email = TestDataDefaults.NextEmail();
+        _oldId = TestDataDefaults.NextInt();
     }
 
     public AddressBuilder WithId(Guid id)

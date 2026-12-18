@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class CommitteeTypeBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private int _ogdId;
@@ -38,34 +36,34 @@ public class CommitteeTypeBuilder
 
     public CommitteeTypeBuilder()
     {
-        _id = _faker.Random.Guid();
-        _ogdId = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _uri = _faker.Internet.Url();
+        _id = TestDataDefaults.NextGuid();
+        _ogdId = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _uri = TestDataDefaults.NextUrl();
         _isDeleted = false;
-        _textDe = _faker.Lorem.Text();
-        _textFr = _faker.Lorem.Text();
-        _textIt = _faker.Lorem.Text();
-        _textRm = _faker.Lorem.Text();
-        _descriptionDe = _faker.Lorem.Text();
-        _descriptionFr = _faker.Lorem.Text();
-        _descriptionIt = _faker.Lorem.Text();
-        _descriptionRm = _faker.Lorem.Text();
-        _sort = _faker.Random.Int(0);
-        _oldId = _faker.Random.Int(1);
-        _femaleThreshold = _faker.Random.Double();
-        _maleThreshold = _faker.Random.Double();
-        _germanMinimalThreshold = _faker.Random.Int().OrNull(_faker);
-        _frenchMinimalThreshold = _faker.Random.Int().OrNull(_faker);
-        _italianMinimalThreshold = _faker.Random.Int().OrNull(_faker);
-        _romanshMinimalThreshold = _faker.Random.Int().OrNull(_faker);
-        _germanThresholdPercentage = _faker.Random.Double().OrNull(_faker);
-        _frenchThresholdPercentage = _faker.Random.Double().OrNull(_faker);
-        _italianThresholdPercentage = _faker.Random.Double().OrNull(_faker);
-        _romanshThresholdPercentage = _faker.Random.Double().OrNull(_faker);
+        _textDe = TestDataDefaults.NextText();
+        _textFr = TestDataDefaults.NextText();
+        _textIt = TestDataDefaults.NextText();
+        _textRm = TestDataDefaults.NextText();
+        _descriptionDe = TestDataDefaults.NextText();
+        _descriptionFr = TestDataDefaults.NextText();
+        _descriptionIt = TestDataDefaults.NextText();
+        _descriptionRm = TestDataDefaults.NextText();
+        _sort = TestDataDefaults.NextInt();
+        _oldId = TestDataDefaults.NextInt();
+        _femaleThreshold = TestDataDefaults.NextDouble();
+        _maleThreshold = TestDataDefaults.NextDouble();
+        _germanMinimalThreshold = TestDataDefaults.NextInt();
+        _frenchMinimalThreshold = TestDataDefaults.NextInt();
+        _italianMinimalThreshold = TestDataDefaults.NextInt();
+        _romanshMinimalThreshold = TestDataDefaults.NextInt();
+        _germanThresholdPercentage = TestDataDefaults.NextDouble();
+        _frenchThresholdPercentage = TestDataDefaults.NextDouble();
+        _italianThresholdPercentage = TestDataDefaults.NextDouble();
+        _romanshThresholdPercentage = TestDataDefaults.NextDouble();
     }
 
     public CommitteeTypeBuilder WithId(Guid id)

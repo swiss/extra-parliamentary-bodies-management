@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class OfficeBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private readonly DateTime _created;
@@ -33,29 +31,29 @@ public class OfficeBuilder
 
     public OfficeBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _uri = _faker.Internet.Url();
+        _id = TestDataDefaults.NextGuid();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _uri = TestDataDefaults.NextUrl();
         _isDeleted = false;
-        _textDe = _faker.Random.String();
-        _textFr = _faker.Random.String();
-        _textIt = _faker.Random.String();
-        _textRm = _faker.Random.String();
-        _descriptionDe = _faker.Random.String();
-        _descriptionFr = _faker.Random.String();
-        _descriptionIt = _faker.Random.String();
-        _descriptionRm = _faker.Random.String();
-        _sort = _faker.Random.Int(0);
-        _oldId = _faker.Random.Int(1);
-        _departmentId = _faker.Random.Guid();
+        _textDe = TestDataDefaults.NextString();
+        _textFr = TestDataDefaults.NextString();
+        _textIt = TestDataDefaults.NextString();
+        _textRm = TestDataDefaults.NextString();
+        _descriptionDe = TestDataDefaults.NextString();
+        _descriptionFr = TestDataDefaults.NextString();
+        _descriptionIt = TestDataDefaults.NextString();
+        _descriptionRm = TestDataDefaults.NextString();
+        _sort = TestDataDefaults.NextInt();
+        _oldId = TestDataDefaults.NextInt();
+        _departmentId = TestDataDefaults.NextGuid();
         _department = new DepartmentBuilder().WithId(_departmentId).Build();
         _isCentralFederalAdministration = false;
         _isGeneralSecretariat = false;
         _eiamAssignment = new EiamAssignmentBuilder().Build();
-        _eiamAssignmentId = _faker.Random.Guid();
+        _eiamAssignmentId = TestDataDefaults.NextGuid();
     }
 
     public OfficeBuilder WithId(Guid id)

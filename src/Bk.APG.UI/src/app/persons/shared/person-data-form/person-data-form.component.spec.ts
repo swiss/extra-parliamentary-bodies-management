@@ -1,25 +1,17 @@
-import {HttpClient} from '@angular/common/http';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatOption} from '@angular/material/autocomplete';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatExpansionModule} from '@angular/material/expansion';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInput} from '@angular/material/input';
-import {MatRadioButton} from '@angular/material/radio';
-import {MatSelect, MatSelectChange, MatSelectTrigger} from '@angular/material/select';
+import {FormGroup} from '@angular/forms';
+import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
+import {MatExpansionPanel} from '@angular/material/expansion';
+import {MatSelectChange} from '@angular/material/select';
 import {Address} from '@api/Address';
 import {Occupation} from '@api/Occupation';
 import {PersonDetails} from '@api/PersonDetails';
 import {PersonUpdate} from '@api/PersonUpdate';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObErrorMessagesModule, ObInputClearModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
+import {ObNotificationService} from '@oblique/oblique';
 import {AddressService} from '@shared/address.service';
 import {ErrorService} from '@shared/error-service.service';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {AuthService} from '../../../auth/auth.service';
 import {ConfigsService} from '../../../configs.service';
@@ -98,20 +90,9 @@ describe('PersonDataFormComponent', () => {
         onLangChange: onLangChangeSubject.asObservable(),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                PersonDataFormComponent,
-                MockModule(ReactiveFormsModule),
-                MockModule(ObErrorMessagesModule),
-                MockModule(MatExpansionModule),
-                MockModule(MatAutocompleteModule),
-                MockModule(MatIconModule),
-                MockModule(ObInputClearModule),
-                MockComponents(MatFormField, MatCheckbox, MatRadioButton, MatOption, MatSelect, HelpTooltipComponent),
-                MockDirectives(MatInput, MatLabel, ObUnsavedChangesDirective, MatSelectTrigger),
-                MockPipe(TranslatePipe),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [PersonDataFormComponent],
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: PersonsService, useValue: personsServiceMock},
@@ -121,12 +102,15 @@ describe('PersonDataFormComponent', () => {
                 {provide: AuthService, useValue: authServiceMock},
                 {provide: ConfigsService, useValue: configsServiceMock},
                 {provide: TranslateService, useValue: translateServiceMock},
-                HttpClient,
             ],
-        }).compileComponents();
+        }).overrideComponent(PersonDataFormComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(PersonDataFormComponent);
         component = fixture.componentInstance;
+        component.expansionPanelPrivateAddress = {open: vi.fn()} as unknown as MatExpansionPanel;
+        component.expansionPanelOfficeAddress = {open: vi.fn()} as unknown as MatExpansionPanel;
         component.personModification.set({} as PersonUpdate);
         component.isUpdateMode = true;
         fixture.detectChanges();

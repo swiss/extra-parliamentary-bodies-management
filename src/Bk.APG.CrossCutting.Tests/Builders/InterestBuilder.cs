@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class InterestBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private int _ogdId;
     private readonly DateTime _created;
@@ -13,7 +11,7 @@ public class InterestBuilder
     private readonly DateTime _modified;
     private readonly string _modifiedBy;
     private Guid _personId;
-    private Business.Models.Person? _person;
+    private Person? _person;
     private string? _text;
     private string? _interestText;
     private InterestCommittee? _interestCommittee;
@@ -34,21 +32,21 @@ public class InterestBuilder
 
     public InterestBuilder()
     {
-        _id = _faker.Random.Guid();
-        _ogdId = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _personId = _faker.Random.Guid();
-        _text = _faker.Lorem.Text().OrNull(_faker);
-        _interestText = _faker.Lorem.Text().OrNull(_faker);
-        _beginDate = _faker.Date.PastDateOnly();
-        _endDate = _faker.Date.FutureDateOnly();
-        _uidOrganisationId = _faker.Random.String();
+        _id = TestDataDefaults.NextGuid();
+        _ogdId = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _personId = TestDataDefaults.NextGuid();
+        _text = TestDataDefaults.NextText();
+        _interestText = TestDataDefaults.NextText();
+        _beginDate = TestDataDefaults.PastDateOnly();
+        _endDate = TestDataDefaults.FutureDateOnly();
+        _uidOrganisationId = TestDataDefaults.NextString();
         _isDeleted = false;
-        _rowVersion = _faker.Random.UInt();
-        _oldId = _faker.Random.Int(1);
+        _rowVersion = TestDataDefaults.NextUInt();
+        _oldId = TestDataDefaults.NextInt();
         _verifiedSuccessfully = false;
     }
 
@@ -64,7 +62,7 @@ public class InterestBuilder
         return this;
     }
 
-    public InterestBuilder WithPerson(Business.Models.Person person)
+    public InterestBuilder WithPerson(Person person)
     {
         ArgumentNullException.ThrowIfNull(person);
 

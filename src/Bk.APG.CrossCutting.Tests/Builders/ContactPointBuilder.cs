@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class ContactPointBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private int _ogdId;
     private readonly DateTime _created;
@@ -13,7 +11,7 @@ public class ContactPointBuilder
     private readonly DateTime _modified;
     private readonly string _modifiedBy;
     private Guid _committeeId;
-    private Committee _committee;
+    private Committee? _committee;
     private Guid _contactPointTypeId;
     private ContactPointType? _contactPointType;
     private string _companyName;
@@ -41,35 +39,34 @@ public class ContactPointBuilder
 
     public ContactPointBuilder()
     {
-        _id = _faker.Random.Guid();
-        _ogdId = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _committeeId = _faker.Random.Guid();
-        _contactPointTypeId = _faker.Random.Guid();
-        _companyName = _faker.Random.String();
-        _section = _faker.Random.String();
-        _beginDate = _faker.Date.PastDateOnly();
-        _endDate = _faker.Date.FutureDateOnly();
-        _street = _faker.Address.StreetAddress();
-        _poBox = _faker.Random.String();
-        _zip = _faker.Address.ZipCode();
-        _city = _faker.Address.City();
-        _phone = _faker.Phone.PhoneNumber();
-        _email = _faker.Person.Email;
-        _surname = _faker.Lorem.Word();
-        _givenname = _faker.Lorem.Word();
-        _title = _faker.Lorem.Word();
-        _languageId = _faker.Random.Guid();
-        _genderId = _faker.Random.Guid();
-        _personalPhone = _faker.Phone.PhoneNumber();
-        _personalMobile = _faker.Phone.PhoneNumber();
-        _personalEmail = _faker.Person.Email;
+        _id = TestDataDefaults.NextGuid();
+        _ogdId = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _committeeId = TestDataDefaults.NextGuid();
+        _contactPointTypeId = TestDataDefaults.NextGuid();
+        _companyName = TestDataDefaults.NextString();
+        _section = TestDataDefaults.NextString();
+        _beginDate = TestDataDefaults.PastDateOnly();
+        _endDate = TestDataDefaults.FutureDateOnly();
+        _street = TestDataDefaults.NextStreet();
+        _poBox = TestDataDefaults.NextString();
+        _zip = TestDataDefaults.NextZip();
+        _city = TestDataDefaults.NextCity();
+        _phone = TestDataDefaults.NextPhone();
+        _email = TestDataDefaults.NextEmail();
+        _surname = TestDataDefaults.NextWord();
+        _givenname = TestDataDefaults.NextWord();
+        _title = TestDataDefaults.NextWord();
+        _languageId = TestDataDefaults.NextGuid();
+        _genderId = TestDataDefaults.NextGuid();
+        _personalPhone = TestDataDefaults.NextPhone();
+        _personalMobile = TestDataDefaults.NextPhone();
+        _personalEmail = TestDataDefaults.NextEmail();
         _releasePersonData = false;
-        _oldId = _faker.Random.Int(1);
-        _committee = new CommitteeBuilder().Build();
+        _oldId = TestDataDefaults.NextInt();
     }
 
     public ContactPointBuilder WithId(Guid id)
@@ -222,7 +219,7 @@ public class ContactPointBuilder
             Modified = _modified,
             ModifiedBy = _modifiedBy,
             CommitteeId = _committeeId,
-            Committee = _committee,
+            Committee = _committee ?? new CommitteeBuilder().WithId(_committeeId).Build(),
             ContactPointTypeId = _contactPointTypeId,
             ContactPointType = _contactPointType,
             CompanyName = _companyName,

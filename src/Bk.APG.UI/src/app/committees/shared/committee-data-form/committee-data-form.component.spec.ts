@@ -1,27 +1,14 @@
-import {HttpClient} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInput} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
+import {FormGroup, Validators} from '@angular/forms';
 import {CommitteeCreate} from '@api/CommitteeCreate';
 import {CommitteeType} from '@api/CommitteeType';
 import {CommitteeUpdate} from '@api/CommitteeUpdate';
 import {Level} from '@api/Level';
 import {MembershipAddition} from '@api/MembershipAddition';
 import {Office} from '@api/Office';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObErrorMessagesModule, ObInputClearModule, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
-import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {AuthService} from '../../../auth/auth.service';
 import {Role} from '../../../auth/Role';
@@ -29,10 +16,19 @@ import {ConfigsService} from '../../../configs.service';
 import {CommitteeDataFormComponent} from './committee-data-form.component';
 
 describe('CommitteeDataFormComponent', () => {
-    let createComponent: CommitteeDataFormComponent;
     let updateComponent: CommitteeDataFormComponent;
     let updateFixture: ComponentFixture<CommitteeDataFormComponent>;
-    let createFixture: ComponentFixture<CommitteeDataFormComponent>;
+    let extraFixtures: ComponentFixture<CommitteeDataFormComponent>[] = [];
+
+    function initCreateModeFixture(): {fixture: ComponentFixture<CommitteeDataFormComponent>; component: CommitteeDataFormComponent} {
+        const fixture = TestBed.createComponent(CommitteeDataFormComponent);
+        extraFixtures.push(fixture);
+        const component = fixture.componentInstance;
+        component.committeeModification.set({} as CommitteeUpdate);
+        component.isUpdateMode = false;
+        fixture.detectChanges();
+        return {fixture, component};
+    }
     const roles: Role[] = [];
     const rolesSubject = new BehaviorSubject(roles);
 
@@ -80,57 +76,35 @@ describe('CommitteeDataFormComponent', () => {
         },
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                CommitteeDataFormComponent,
-                MockModule(ReactiveFormsModule),
-                MockModule(ObErrorMessagesModule),
-                MockModule(MatIconModule),
-                MockModule(ObInputClearModule),
-                MockModule(MatDatepickerModule),
-                MockComponents(
-                    MatFormField,
-                    MatCheckbox,
-                    MatOption,
-                    MatSelect,
-                    MatDatepicker,
-                    MatDatepickerToggle,
-                    HelpTooltipComponent,
-                    MembersTooltipContentComponent
-                ),
-                MockDirectives(MatInput, MatLabel, ObUnsavedChangesDirective),
-                MockPipe(TranslatePipe),
-            ],
+    beforeEach(() => {
+        extraFixtures = [];
+        TestBed.configureTestingModule({
+            imports: [CommitteeDataFormComponent],
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
                 {provide: AuthService, useValue: authServiceMock},
                 {provide: ConfigsService, useValue: configsServiceMock},
-                HttpClient,
             ],
-        }).compileComponents();
+        }).overrideComponent(CommitteeDataFormComponent, {
+            set: {template: '', imports: []},
+        });
 
         updateFixture = TestBed.createComponent(CommitteeDataFormComponent);
-        createFixture = TestBed.createComponent(CommitteeDataFormComponent);
 
         updateComponent = updateFixture.componentInstance;
         updateComponent.committeeModification.set({} as CommitteeUpdate);
         updateComponent.isUpdateMode = true;
 
-        createComponent = createFixture.componentInstance;
-        createComponent.committeeModification.set({} as CommitteeUpdate);
-        createComponent.isUpdateMode = false;
-
         updateFixture.detectChanges();
-        createFixture.detectChanges();
     });
 
     afterEach(() => {
         vi.clearAllMocks();
 
         updateFixture.destroy();
-        createFixture.destroy();
+        extraFixtures.forEach(fixture => fixture.destroy());
+        extraFixtures = [];
 
         // Reset rolesSubject to empty state for test isolation
         rolesSubject.next([]);
@@ -141,6 +115,7 @@ describe('CommitteeDataFormComponent', () => {
     });
 
     it('should set permissions in create mode', () => {
+        const {fixture: createFixture, component: createComponent} = initCreateModeFixture();
         createComponent.committeeModification.set({canEditAll: false, canEditDepartment: true, canEditLegalbase: true, departmentId: '11'} as CommitteeCreate);
 
         createFixture.detectChanges();
@@ -540,6 +515,7 @@ describe('CommitteeDataFormComponent', () => {
 
     describe('Begin date permissions', () => {
         it('should disable beginDate when not in update mode', () => {
+            const {fixture: createFixture, component: createComponent} = initCreateModeFixture();
             createComponent.isAdmin.set(true);
             createComponent.isDepartment.set(false);
 
@@ -584,6 +560,7 @@ describe('CommitteeDataFormComponent', () => {
 
     describe('End date permissions', () => {
         it('should disable endDate in create mode', () => {
+            const {component: createComponent} = initCreateModeFixture();
             expect(createComponent.committeeForm.controls.endDate.disabled).toBe(true);
         });
 
@@ -622,6 +599,7 @@ describe('CommitteeDataFormComponent', () => {
 
     describe('markEndDateAsSaved', () => {
         it('should not affect form when in create mode', () => {
+            const {component: createComponent} = initCreateModeFixture();
             createComponent.committeeForm.controls.endDate.setValue(new Date('2024-12-31'));
 
             createComponent.markEndDateAsSaved();

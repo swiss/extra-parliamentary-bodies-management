@@ -1,12 +1,10 @@
 using Bk.APG.Business.Models;
-using Bogus;
 using Person = Bk.APG.Business.Models.Person;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class MembershipCandidateBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private Guid _generalElectionCommitteeId;
     private GeneralElectionCommittee? _generalElectionCommittee;
@@ -29,13 +27,10 @@ public class MembershipCandidateBuilder
     private DateOnly _beginDate;
     private DateOnly _endDate;
     private Guid _electionTypeId;
-    private readonly ElectionType? _electionType;
     private Guid _functionId;
     private Function? _function;
     private readonly Guid _electionOfficeId;
-    private readonly ElectionOffice? _electionOffice;
     private readonly Guid _membershipAdditionId;
-    private readonly MembershipAddition? _membershipAddition;
     private readonly string? _justificationLongerDuty;
     private readonly string? _justificationShorterDuty;
     private readonly string? _justificationMemberInFederalDuty;
@@ -49,42 +44,33 @@ public class MembershipCandidateBuilder
 
     public MembershipCandidateBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _generalElectionCommittee = new GeneralElectionCommitteeBuilder().Build();
-        _generalElectionCommitteeId = _generalElectionCommittee.Id;
-        _membership = new MembershipBuilder().WithId(_membershipId).Build();
-        _membershipId = _faker.Random.Guid();
-        _surname = _faker.Person.LastName;
-        _givenName = _faker.Person.FirstName;
-        _birthYear = _faker.Person.DateOfBirth.Year;
-        _languageId = _faker.Random.Guid();
-        _genderId = _faker.Random.Guid();
-        _gender = new GenderBuilder().WithId(_genderId).Build();
-        _personId = _faker.Random.Guid();
-        _maximumEmploymentLevel = _faker.Random.Int().OrNull(_faker);
-        _beginDate = _faker.Date.PastDateOnly();
-        _endDate = _faker.Date.FutureDateOnly();
-        _electionTypeId = _faker.Random.Guid();
-        _electionType = new ElectionTypeBuilder().WithId(_electionTypeId).Build();
-        _functionId = _faker.Random.Guid();
-        _function = new FunctionBuilder().WithId(_functionId).Build();
-        _languageId = _faker.Random.Guid();
-        _language = new LanguageBuilder().WithId(_languageId).Build();
-        _electionOffice = new ElectionOfficeBuilder().WithId(_electionOfficeId).Build();
-        _electionOfficeId = _faker.Random.Guid();
-        _membershipAddition = new MembershipAdditionBuilder().WithId(_membershipAdditionId).Build();
-        _membershipAdditionId = _faker.Random.Guid();
-        _justificationLongerDuty = _faker.Random.String().OrNull(_faker);
-        _justificationShorterDuty = _faker.Random.String().OrNull(_faker);
-        _justificationMemberInFederalDuty = _faker.Random.String().OrNull(_faker);
-        _justificationMemberInFederalAssembly = _faker.Random.String().OrNull(_faker);
-        _requirementsProfile = _faker.Random.String().OrNull(_faker);
-        _remarks = _faker.Random.String().OrNull(_faker);
-        _remarksStatus = _faker.Random.String().OrNull(_faker);
+        _id = TestDataDefaults.NextGuid();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _generalElectionCommitteeId = TestDataDefaults.NextGuid();
+        _membershipId = TestDataDefaults.NextGuid();
+        _surname = TestDataDefaults.NextLastName();
+        _givenName = TestDataDefaults.NextFirstName();
+        _birthYear = TestDataDefaults.BirthYear();
+        _languageId = TestDataDefaults.NextGuid();
+        _genderId = TestDataDefaults.NextGuid();
+        _personId = TestDataDefaults.NextGuid();
+        _maximumEmploymentLevel = TestDataDefaults.NextInt();
+        _beginDate = TestDataDefaults.PastDateOnly();
+        _endDate = TestDataDefaults.FutureDateOnly();
+        _electionTypeId = TestDataDefaults.NextGuid();
+        _functionId = TestDataDefaults.NextGuid();
+        _electionOfficeId = TestDataDefaults.NextGuid();
+        _membershipAdditionId = TestDataDefaults.NextGuid();
+        _justificationLongerDuty = TestDataDefaults.NextString();
+        _justificationShorterDuty = TestDataDefaults.NextString();
+        _justificationMemberInFederalDuty = TestDataDefaults.NextString();
+        _justificationMemberInFederalAssembly = TestDataDefaults.NextString();
+        _requirementsProfile = TestDataDefaults.NextString();
+        _remarks = TestDataDefaults.NextString();
+        _remarksStatus = TestDataDefaults.NextString();
         _isDeleted = false;
         _isSelected = false;
         _inCorrelationWithFederalDuty = false;
@@ -257,29 +243,29 @@ public class MembershipCandidateBuilder
             Modified = _modified,
             ModifiedBy = _modifiedBy,
             GeneralElectionCommitteeId = _generalElectionCommitteeId,
-            GeneralElectionCommittee = _generalElectionCommittee,
+            GeneralElectionCommittee = _generalElectionCommittee ?? new GeneralElectionCommitteeBuilder().WithId(_generalElectionCommitteeId).Build(),
             MembershipId = _membershipId,
-            Membership = _membership,
+            Membership = _membership ?? new MembershipBuilder().WithId(_membershipId).Build(),
             Surname = _surname,
             GivenName = _givenName,
             BirthYear = _birthYear,
             LanguageId = _languageId,
-            Language = _language,
+            Language = _language ?? new LanguageBuilder().WithId(_languageId).Build(),
             GenderId = _genderId,
-            Gender = _gender,
+            Gender = _gender ?? new GenderBuilder().WithId(_genderId).Build(),
             PersonId = _personId,
             Person = _person,
             MaximumEmploymentLevel = _maximumEmploymentLevel,
             BeginDate = _beginDate,
             EndDate = _endDate,
             ElectionTypeId = _electionTypeId,
-            ElectionType = _electionType,
+            ElectionType = new ElectionTypeBuilder().WithId(_electionTypeId).Build(),
             FunctionId = _functionId,
-            Function = _function,
+            Function = _function ?? new FunctionBuilder().WithId(_functionId).Build(),
             ElectionOfficeId = _electionOfficeId,
-            ElectionOffice = _electionOffice,
+            ElectionOffice = new ElectionOfficeBuilder().WithId(_electionOfficeId).Build(),
             MembershipAdditionId = _membershipAdditionId,
-            MembershipAddition = _membershipAddition,
+            MembershipAddition = new MembershipAdditionBuilder().WithId(_membershipAdditionId).Build(),
             JustificationLongerDuty = _justificationLongerDuty,
             JustificationShorterDuty = _justificationShorterDuty,
             JustificationMemberInFederalDuty = _justificationMemberInFederalDuty,

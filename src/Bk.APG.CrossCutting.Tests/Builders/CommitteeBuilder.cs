@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class CommitteeBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private int _ogdId;
@@ -28,7 +26,6 @@ public class CommitteeBuilder
     private Guid _committeeLevelId;
     private CommitteeType? _committeeType;
     private Guid _committeeTypeId;
-    private readonly LegalForm? _legalForm;
     private readonly string _oldLegalForm;
     private readonly string _legalBase;
     private readonly bool _releaseGeneralElection;
@@ -38,6 +35,7 @@ public class CommitteeBuilder
     private TermOfOffice? _termOfOffice;
     private Guid _termOfOfficeId;
     private TermOfOfficeDate? _termOfOfficeDate;
+    private bool _termOfOfficeDateSpecified;
     private Guid _termOfOfficeDateId;
     private readonly int _minimalMembers;
     private int _maximalMembers;
@@ -62,60 +60,48 @@ public class CommitteeBuilder
 
     public CommitteeBuilder()
     {
-        _id = _faker.Random.Guid();
-        _ogdId = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _beginDate = _faker.Date.PastDateOnly();
-        _endDate = _faker.Date.FutureDateOnly();
-        _committeeNumber = _faker.Random.Int(1);
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _descriptionGerman = _faker.Lorem.Text();
-        _descriptionFrench = _faker.Lorem.Text();
-        _descriptionItalian = _faker.Lorem.Text();
-        _descriptionRomansh = _faker.Lorem.Text();
-        _departmentId = _faker.Random.Guid();
-        _department = new DepartmentBuilder().WithId(_departmentId).Build();
-        _officeId = _faker.Random.Guid();
-        _office = new OfficeBuilder().WithId(_officeId).Build();
-        _committeeLevelId = _faker.Random.Guid();
-        _committeeLevel = new CommitteeLevelBuilder().WithId(_committeeLevelId).Build();
-        _committeeTypeId = _faker.Random.Guid();
-        _committeeType = new CommitteeTypeBuilder().WithId(_committeeTypeId).Build();
-        _legalForm = new LegalFormBuilder().Build();
-        _oldLegalForm = _faker.Random.String();
-        _legalBase = _faker.Random.String();
-        _releaseGeneralElection = _faker.Random.Bool();
-        _federalLawEstablishment = _faker.Random.Bool();
-        _marketOrientated = _faker.Random.Bool();
-        _supervisionDuty = _faker.Random.Bool();
-        _termOfOfficeId = _faker.Random.Guid();
-        _termOfOffice = new TermOfOfficeBuilder().WithId(_termOfOfficeId).Build();
-        _termOfOfficeDateId = _faker.Random.Guid();
-        _termOfOfficeDate = new TermOfOfficeDateBuilder().WithId(_termOfOfficeDateId).Build();
-        _minimalMembers = _faker.Random.Int();
-        _maximalMembers = _faker.Random.Int();
-        _vacanciesGeneralElection = _faker.Random.Int();
-        _additionalAuthorityMembers = _faker.Random.Bool();
-        _linkAuthorityWebsite = _faker.Random.String();
-        _remarksBaseData = _faker.Random.String();
-        _remarksBaseDataAdmin = _faker.Random.String();
-        _linkHomepageGerman = _faker.Random.String().OrNull(_faker);
-        _linkHomepageFrench = _faker.Random.String().OrNull(_faker);
-        _linkHomepageItalian = _faker.Random.String().OrNull(_faker);
-        _linkHomepageRomansh = _faker.Random.String().OrNull(_faker);
+        _id = TestDataDefaults.NextGuid();
+        _ogdId = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _beginDate = TestDataDefaults.PastDateOnly();
+        _endDate = TestDataDefaults.FutureDateOnly();
+        _committeeNumber = TestDataDefaults.NextInt();
+        _descriptionGerman = TestDataDefaults.NextText();
+        _descriptionFrench = TestDataDefaults.NextText();
+        _descriptionItalian = TestDataDefaults.NextText();
+        _descriptionRomansh = TestDataDefaults.NextText();
+        _departmentId = TestDataDefaults.NextGuid();
+        _officeId = TestDataDefaults.NextGuid();
+        _committeeLevelId = TestDataDefaults.NextGuid();
+        _committeeTypeId = TestDataDefaults.NextGuid();
+        _oldLegalForm = TestDataDefaults.NextString();
+        _legalBase = TestDataDefaults.NextString();
+        _releaseGeneralElection = TestDataDefaults.NextBool();
+        _federalLawEstablishment = TestDataDefaults.NextBool();
+        _marketOrientated = TestDataDefaults.NextBool();
+        _supervisionDuty = TestDataDefaults.NextBool();
+        _termOfOfficeId = TestDataDefaults.NextGuid();
+        _termOfOfficeDateId = TestDataDefaults.NextGuid();
+        _minimalMembers = TestDataDefaults.NextInt();
+        _maximalMembers = TestDataDefaults.NextInt();
+        _vacanciesGeneralElection = TestDataDefaults.NextInt();
+        _additionalAuthorityMembers = TestDataDefaults.NextBool();
+        _linkAuthorityWebsite = TestDataDefaults.NextString();
+        _remarksBaseData = TestDataDefaults.NextString();
+        _remarksBaseDataAdmin = TestDataDefaults.NextString();
+        _linkHomepageGerman = TestDataDefaults.NextString();
+        _linkHomepageFrench = TestDataDefaults.NextString();
+        _linkHomepageItalian = TestDataDefaults.NextString();
+        _linkHomepageRomansh = TestDataDefaults.NextString();
         _isDeleted = false;
         _memberships = [];
         _contactPoints = [];
-        _rowVersion = _faker.Random.UInt();
+        _rowVersion = TestDataDefaults.NextUInt();
         _generalElectionCommittees = [];
-        _eiamAssignment = new EiamAssignmentBuilder().Build();
-        _eiamAssignmentId = _faker.Random.Guid();
+        _eiamAssignmentId = TestDataDefaults.NextGuid();
     }
 
     public CommitteeBuilder WithId(Guid id)
@@ -220,6 +206,7 @@ public class CommitteeBuilder
     public CommitteeBuilder WithTermOfOfficeDate(TermOfOfficeDate? termOfOfficeDate)
     {
         _termOfOfficeDate = termOfOfficeDate;
+        _termOfOfficeDateSpecified = true;
 
         if (termOfOfficeDate is not null)
         {
@@ -351,24 +338,24 @@ public class CommitteeBuilder
             DescriptionItalian = _descriptionItalian,
             DescriptionRomansh = _descriptionRomansh,
             DepartmentId = _departmentId,
-            Department = _department,
+            Department = _department ?? new DepartmentBuilder().WithId(_departmentId).Build(),
             OfficeId = _officeId,
-            Office = _office,
+            Office = _office ?? new OfficeBuilder().WithId(_officeId).Build(),
             CommitteeLevelId = _committeeLevelId,
-            CommitteeLevel = _committeeLevel,
+            CommitteeLevel = _committeeLevel ?? new CommitteeLevelBuilder().WithId(_committeeLevelId).Build(),
             CommitteeTypeId = _committeeTypeId,
-            CommitteeType = _committeeType,
+            CommitteeType = _committeeType ?? new CommitteeTypeBuilder().WithId(_committeeTypeId).Build(),
             LegalBase = _legalBase,
-            LegalForm = _legalForm,
+            LegalForm = new LegalFormBuilder().Build(),
             OldLegalForm = _oldLegalForm,
             ReleaseGeneralElection = _releaseGeneralElection,
             FederalLawEstablishment = _federalLawEstablishment,
             MarketOrientated = _marketOrientated,
             SupervisionDuty = _supervisionDuty,
             TermOfOfficeId = _termOfOfficeId,
-            TermOfOffice = _termOfOffice,
+            TermOfOffice = _termOfOffice ?? new TermOfOfficeBuilder().WithId(_termOfOfficeId).Build(),
             TermOfOfficeDateId = _termOfOfficeDateId,
-            TermOfOfficeDate = _termOfOfficeDate,
+            TermOfOfficeDate = _termOfOfficeDateSpecified ? _termOfOfficeDate : new TermOfOfficeDateBuilder().WithId(_termOfOfficeDateId).Build(),
             MinimalMembers = _minimalMembers,
             MaximalMembers = _maximalMembers,
             VacanciesGeneralElection = _vacanciesGeneralElection,
@@ -385,7 +372,7 @@ public class CommitteeBuilder
             LinkHomepageRomansh = _linkHomepageRomansh,
             RowVersion = _rowVersion,
             GeneralElectionCommittees = _generalElectionCommittees,
-            EiamAssignment = _eiamAssignment,
+            EiamAssignment = _eiamAssignment ?? new EiamAssignmentBuilder().WithId(_eiamAssignmentId).Build(),
             EiamAssignmentId = _eiamAssignmentId,
             FederalInstitution = _federalInstitution
         };

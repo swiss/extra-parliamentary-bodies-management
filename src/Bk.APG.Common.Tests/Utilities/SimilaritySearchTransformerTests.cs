@@ -1,5 +1,4 @@
 using Bk.APG.Common.Utilities;
-using NUnit.Framework;
 
 namespace Bk.APG.Common.Tests.Utilities;
 

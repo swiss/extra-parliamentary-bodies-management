@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class EiamAssignmentBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private string _externalId;
@@ -20,15 +18,15 @@ public class EiamAssignmentBuilder
 
     public EiamAssignmentBuilder()
     {
-        _id = _faker.Random.Guid();
-        _externalId = _faker.Random.String();
-        _role = _faker.PickRandom<Role>();
+        _id = TestDataDefaults.NextGuid();
+        _externalId = TestDataDefaults.NextString();
+        _role = Role.Admin;
         _committee = null;
-        _committeeId = _faker.Random.Guid();
+        _committeeId = TestDataDefaults.NextGuid();
         _department = null;
         _children = [];
-        _departmentId = _faker.Random.Guid();
-        _parentId = _faker.Random.Guid();
+        _departmentId = TestDataDefaults.NextGuid();
+        _parentId = TestDataDefaults.NextGuid();
         _parent = null;
     }
 

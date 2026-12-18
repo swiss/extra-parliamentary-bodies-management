@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class GeneralElectionCommitteeBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private readonly DateTime _created;
@@ -29,7 +27,6 @@ public class GeneralElectionCommitteeBuilder
     private Guid _committeeLevelId;
     private CommitteeType? _committeeType;
     private Guid _committeeTypeId;
-    private readonly LegalForm? _legalForm;
     private readonly string _oldLegalForm;
     private readonly string _legalBase;
     private readonly bool _releaseGeneralElection;
@@ -68,46 +65,40 @@ public class GeneralElectionCommitteeBuilder
 
     public GeneralElectionCommitteeBuilder()
     {
-        _id = _faker.Random.Guid();
-        _committeeId = _faker.Random.Guid();
-        _committee = new CommitteeBuilder().WithId(_committeeId).Build();
-        _committeeNumber = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _beginDate = _faker.Date.PastDateOnly();
-        _endDate = _faker.Date.FutureDateOnly();
-        _descriptionGerman = _faker.Lorem.Text();
-        _descriptionFrench = _faker.Lorem.Text();
-        _descriptionItalian = _faker.Lorem.Text();
-        _descriptionRomansh = _faker.Lorem.Text();
-        _departmentId = _faker.Random.Guid();
-        _department = new DepartmentBuilder().WithId(_departmentId).Build();
-        _officeId = _faker.Random.Guid();
-        _office = new OfficeBuilder().WithId(_officeId).Build();
-        _committeeLevelId = _faker.Random.Guid();
-        _committeeLevel = new CommitteeLevelBuilder().WithId(_committeeLevelId).Build();
-        _committeeTypeId = _faker.Random.Guid();
-        _committeeType = new CommitteeTypeBuilder().WithId(_committeeTypeId).Build();
-        _legalForm = new LegalFormBuilder().Build();
-        _oldLegalForm = _faker.Random.String();
-        _legalBase = _faker.Random.String();
+        _id = TestDataDefaults.NextGuid();
+        _committeeId = TestDataDefaults.NextGuid();
+        _committeeNumber = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _beginDate = TestDataDefaults.PastDateOnly();
+        _endDate = TestDataDefaults.FutureDateOnly();
+        _descriptionGerman = TestDataDefaults.NextText();
+        _descriptionFrench = TestDataDefaults.NextText();
+        _descriptionItalian = TestDataDefaults.NextText();
+        _descriptionRomansh = TestDataDefaults.NextText();
+        _departmentId = TestDataDefaults.NextGuid();
+        _officeId = TestDataDefaults.NextGuid();
+        _committeeLevelId = TestDataDefaults.NextGuid();
+        _committeeTypeId = TestDataDefaults.NextGuid();
+        _oldLegalForm = TestDataDefaults.NextString();
+        _legalBase = TestDataDefaults.NextString();
         _releaseGeneralElection = false;
         _federalLawEstablishment = false;
         _marketOrientated = false;
         _supervisionDuty = false;
-        _termOfOfficeId = _faker.Random.Guid();
+        _termOfOfficeId = TestDataDefaults.NextGuid();
         _termOfOffice = new TermOfOfficeBuilder().WithId(_termOfOfficeId).Build();
-        _termOfOfficeDateId = _faker.Random.Guid();
+        _termOfOfficeDateId = TestDataDefaults.NextGuid();
         _termOfOfficeDate = new TermOfOfficeDateBuilder().WithId(_termOfOfficeDateId).Build();
-        _minimalMembers = _faker.Random.Int();
-        _maximalMembers = _faker.Random.Int();
-        _vacanciesGeneralElection = _faker.Random.Int();
+        _minimalMembers = TestDataDefaults.NextInt();
+        _maximalMembers = TestDataDefaults.NextInt();
+        _vacanciesGeneralElection = TestDataDefaults.NextInt();
         _additionalAuthorityMembers = false;
-        _linkAuthorityWebsite = _faker.Random.String();
-        _remarksBaseData = _faker.Random.String();
-        _remarksBaseDataAdmin = _faker.Random.String();
+        _linkAuthorityWebsite = TestDataDefaults.NextString();
+        _remarksBaseData = TestDataDefaults.NextString();
+        _remarksBaseDataAdmin = TestDataDefaults.NextString();
         _isDeleted = false;
         _membershipCandidates = [];
         _candidateListState = null;
@@ -116,10 +107,10 @@ public class GeneralElectionCommitteeBuilder
         _isValidated = false;
         _wasValidatedOnce = false;
         _isFederalCouncilProposalDirty = false;
-        _selectionProcedure = _faker.Random.String();
-        _rowVersion = _faker.Random.UInt();
-        _officeReadyForProposalDueDate = _faker.Date.FutureDateOnly();
-        _secretariatReadyForProposalDueDate = _faker.Date.FutureDateOnly();
+        _selectionProcedure = TestDataDefaults.NextString();
+        _rowVersion = TestDataDefaults.NextUInt();
+        _officeReadyForProposalDueDate = TestDataDefaults.FutureDateOnly();
+        _secretariatReadyForProposalDueDate = TestDataDefaults.FutureDateOnly();
         _justificationGenders = string.Empty;
         _measuresGenders = string.Empty;
         _justificationLanguages = string.Empty;
@@ -413,18 +404,18 @@ public class GeneralElectionCommitteeBuilder
             DescriptionItalian = _descriptionItalian,
             DescriptionRomansh = _descriptionRomansh,
             CommitteeId = _committeeId,
-            Committee = _committee,
+            Committee = _committee ?? new CommitteeBuilder().WithId(_committeeId).Build(),
             CommitteeNumber = _committeeNumber,
             DepartmentId = _departmentId,
-            Department = _department,
+            Department = _department ?? new DepartmentBuilder().WithId(_departmentId).Build(),
             OfficeId = _officeId,
-            Office = _office,
+            Office = _office ?? new OfficeBuilder().WithId(_officeId).Build(),
             CommitteeLevelId = _committeeLevelId,
-            CommitteeLevel = _committeeLevel,
+            CommitteeLevel = _committeeLevel ?? new CommitteeLevelBuilder().WithId(_committeeLevelId).Build(),
             CommitteeTypeId = _committeeTypeId,
-            CommitteeType = _committeeType,
+            CommitteeType = _committeeType ?? new CommitteeTypeBuilder().WithId(_committeeTypeId).Build(),
             LegalBase = _legalBase,
-            LegalForm = _legalForm,
+            LegalForm = new LegalFormBuilder().Build(),
             OldLegalForm = _oldLegalForm,
             ReleaseGeneralElection = _releaseGeneralElection,
             FederalLawEstablishment = _federalLawEstablishment,

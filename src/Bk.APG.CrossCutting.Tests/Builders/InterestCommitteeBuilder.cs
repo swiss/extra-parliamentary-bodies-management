@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class InterestCommitteeBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private int _ogdId;
@@ -28,24 +26,24 @@ public class InterestCommitteeBuilder
 
     public InterestCommitteeBuilder()
     {
-        _id = _faker.Random.Guid();
-        _ogdId = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _uri = _faker.Internet.Url();
+        _id = TestDataDefaults.NextGuid();
+        _ogdId = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _uri = TestDataDefaults.NextUrl();
         _isDeleted = false;
-        _textDe = _faker.Lorem.Text();
-        _textFr = _faker.Lorem.Text();
-        _textIt = _faker.Lorem.Text();
-        _textRm = _faker.Lorem.Text();
-        _descriptionDe = _faker.Lorem.Text();
-        _descriptionFr = _faker.Lorem.Text();
-        _descriptionIt = _faker.Lorem.Text();
-        _descriptionRm = _faker.Lorem.Text();
-        _sort = _faker.Random.Int(0);
-        _oldId = _faker.Random.Int(1);
+        _textDe = TestDataDefaults.NextText();
+        _textFr = TestDataDefaults.NextText();
+        _textIt = TestDataDefaults.NextText();
+        _textRm = TestDataDefaults.NextText();
+        _descriptionDe = TestDataDefaults.NextText();
+        _descriptionFr = TestDataDefaults.NextText();
+        _descriptionIt = TestDataDefaults.NextText();
+        _descriptionRm = TestDataDefaults.NextText();
+        _sort = TestDataDefaults.NextInt();
+        _oldId = TestDataDefaults.NextInt();
     }
 
     public InterestCommitteeBuilder WithId(Guid id)

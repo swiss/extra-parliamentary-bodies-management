@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class LegislaturePeriodBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private DateOnly _electionDate;
     private DateOnly _startDate;
@@ -14,11 +12,11 @@ public class LegislaturePeriodBuilder
 
     public LegislaturePeriodBuilder()
     {
-        _id = _faker.Random.Guid();
-        _electionDate = _faker.Date.PastDateOnly();
-        _startDate = _faker.Date.PastDateOnly();
-        _endDate = _faker.Date.FutureDateOnly();
-        _textDe = _faker.Random.String();
+        _id = TestDataDefaults.NextGuid();
+        _electionDate = TestDataDefaults.PastDateOnly();
+        _startDate = TestDataDefaults.PastDateOnly();
+        _endDate = TestDataDefaults.FutureDateOnly();
+        _textDe = TestDataDefaults.NextString();
     }
 
     public LegislaturePeriodBuilder WithId(Guid id)

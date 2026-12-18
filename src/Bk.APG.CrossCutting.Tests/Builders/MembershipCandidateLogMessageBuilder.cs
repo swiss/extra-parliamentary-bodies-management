@@ -1,17 +1,14 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class MembershipCandidateLogMessageBuilder
 {
-    private readonly Faker _faker = new();
-
     private Guid _id;
     private Guid _generalElectionCommitteeId;
-    private GeneralElectionCommittee _generalElectionCommittee;
+    private GeneralElectionCommittee? _generalElectionCommittee;
     private Guid _personId;
-    private Business.Models.Person _person;
+    private Person? _person;
     private string _logMessage;
     private readonly DateTime _created;
     private readonly string _createdBy;
@@ -20,16 +17,14 @@ public class MembershipCandidateLogMessageBuilder
 
     public MembershipCandidateLogMessageBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _generalElectionCommitteeId = _faker.Random.Guid();
-        _generalElectionCommittee = new GeneralElectionCommitteeBuilder().WithId(_generalElectionCommitteeId).Build();
-        _personId = _faker.Random.Guid();
-        _person = new PersonBuilder().WithId(_personId).Build();
-        _logMessage = _faker.Random.String();
+        _id = TestDataDefaults.NextGuid();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _generalElectionCommitteeId = TestDataDefaults.NextGuid();
+        _personId = TestDataDefaults.NextGuid();
+        _logMessage = TestDataDefaults.NextString();
     }
 
     public MembershipCandidateLogMessageBuilder WithId(Guid id)
@@ -50,7 +45,7 @@ public class MembershipCandidateLogMessageBuilder
         return this;
     }
 
-    public MembershipCandidateLogMessageBuilder WithPerson(Business.Models.Person person)
+    public MembershipCandidateLogMessageBuilder WithPerson(Person person)
     {
         ArgumentNullException.ThrowIfNull(person);
 
@@ -84,9 +79,9 @@ public class MembershipCandidateLogMessageBuilder
             Modified = _modified,
             ModifiedBy = _modifiedBy,
             GeneralElectionCommitteeId = _generalElectionCommitteeId,
-            GeneralElectionCommittee = _generalElectionCommittee,
+            GeneralElectionCommittee = _generalElectionCommittee ?? new GeneralElectionCommitteeBuilder().WithId(_generalElectionCommitteeId).Build(),
             PersonId = _personId,
-            Person = _person,
+            Person = _person ?? new PersonBuilder().WithId(_personId).Build(),
             LogMessage = _logMessage
         };
     }

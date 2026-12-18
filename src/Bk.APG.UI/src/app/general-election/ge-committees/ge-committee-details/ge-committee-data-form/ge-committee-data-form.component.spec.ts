@@ -1,25 +1,12 @@
-import {HttpClient} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInput} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
+import {FormGroup, Validators} from '@angular/forms';
 import {CommitteeType} from '@api/CommitteeType';
 import {GeneralElectionCommitteeUpdate} from '@api/GeneralElectionCommitteeUpdate';
 import {Level} from '@api/Level';
 import {Office} from '@api/Office';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObErrorMessagesModule, ObInputClearModule, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
-import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {MockInstance} from 'vitest';
 import {AuthService} from '../../../../auth/auth.service';
@@ -74,36 +61,18 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
         },
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                GeneralElectionCommitteeDataFormComponent,
-                MockModule(ReactiveFormsModule),
-                MockModule(ObErrorMessagesModule),
-                MockModule(MatIconModule),
-                MockModule(ObInputClearModule),
-                MockModule(MatDatepickerModule),
-                MockComponents(
-                    MatFormField,
-                    MatCheckbox,
-                    MatOption,
-                    MatSelect,
-                    MatDatepicker,
-                    MatDatepickerToggle,
-                    HelpTooltipComponent,
-                    MembersTooltipContentComponent
-                ),
-                MockDirectives(MatInput, MatLabel, ObUnsavedChangesDirective),
-                MockPipe(TranslatePipe),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [GeneralElectionCommitteeDataFormComponent],
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: ErrorService, useValue: errorServiceMock},
                 {provide: AuthService, useValue: authServiceMock},
                 {provide: ConfigsService, useValue: configsServiceMock},
-                HttpClient,
             ],
-        }).compileComponents();
+        }).overrideComponent(GeneralElectionCommitteeDataFormComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(GeneralElectionCommitteeDataFormComponent);
         component = fixture.componentInstance;

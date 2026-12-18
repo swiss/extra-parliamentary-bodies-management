@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class LanguageBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private readonly DateTime _created;
@@ -27,23 +25,23 @@ public class LanguageBuilder
 
     public LanguageBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _uri = _faker.Internet.Url();
+        _id = TestDataDefaults.NextGuid();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _uri = TestDataDefaults.NextUrl();
         _isDeleted = false;
-        _textDe = _faker.Lorem.Word();
-        _textFr = _faker.Lorem.Word();
-        _textIt = _faker.Lorem.Word();
-        _textRm = _faker.Lorem.Word();
-        _descriptionDe = _faker.Lorem.Text();
-        _descriptionFr = _faker.Lorem.Text();
-        _descriptionIt = _faker.Lorem.Text();
-        _descriptionRm = _faker.Lorem.Text();
-        _sort = _faker.Random.Int(0);
-        _oldId = _faker.Random.Int(1);
+        _textDe = TestDataDefaults.NextWord();
+        _textFr = TestDataDefaults.NextWord();
+        _textIt = TestDataDefaults.NextWord();
+        _textRm = TestDataDefaults.NextWord();
+        _descriptionDe = TestDataDefaults.NextText();
+        _descriptionFr = TestDataDefaults.NextText();
+        _descriptionIt = TestDataDefaults.NextText();
+        _descriptionRm = TestDataDefaults.NextText();
+        _sort = TestDataDefaults.NextInt();
+        _oldId = TestDataDefaults.NextInt();
     }
 
     public LanguageBuilder WithId(Guid id)

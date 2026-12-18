@@ -1,18 +1,16 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class CouncilBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private string _textDe;
 
     public CouncilBuilder()
     {
-        _id = _faker.Random.Guid();
-        _textDe = _faker.Random.String();
+        _id = TestDataDefaults.NextGuid();
+        _textDe = TestDataDefaults.NextString();
     }
 
     public CouncilBuilder WithId(Guid id)

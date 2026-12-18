@@ -1,12 +1,10 @@
 using Bk.APG.Business.Models;
-using Bogus;
 using Person = Bk.APG.Business.Models.Person;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class PersonBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private int _ogdId;
     private readonly DateTime _created;
@@ -48,31 +46,31 @@ public class PersonBuilder
 
     public PersonBuilder()
     {
-        _id = _faker.Random.Guid();
-        _ogdId = _faker.Random.Int();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _surname = _faker.Person.LastName;
-        _givenName = _faker.Person.FirstName;
-        _birthYear = _faker.Person.DateOfBirth.Year;
-        _occupation = _faker.Random.String().OrNull(_faker);
-        _employer = _faker.Random.String().OrNull(_faker);
+        _id = TestDataDefaults.NextGuid();
+        _ogdId = TestDataDefaults.NextInt();
+        _created = TestDataDefaults.PastDateTime();
+        _createdBy = TestDataDefaults.NextEmail();
+        _modified = TestDataDefaults.PastDateTime();
+        _modifiedBy = TestDataDefaults.NextEmail();
+        _surname = TestDataDefaults.NextLastName();
+        _givenName = TestDataDefaults.NextFirstName();
+        _birthYear = TestDataDefaults.BirthYear();
+        _occupation = TestDataDefaults.NextString();
+        _employer = TestDataDefaults.NextString();
         _noEmployment = false;
         _federalDuty = false;
         _federalAssembly = false;
-        _title = _faker.Random.String().OrNull(_faker);
-        _salutationId = _faker.Random.Guid();
-        _languageId = _faker.Random.Guid();
-        _correspondenceLanguageId = _faker.Random.Guid();
-        _genderId = _faker.Random.Guid();
-        _officeAddressId = _faker.Random.Guid();
-        _privateAddressId = _faker.Random.Guid();
-        _correspondenceAddressId = _faker.Random.Guid();
-        _oldId = _faker.Random.Int(1);
-        _remarksPersonData = _faker.Random.String().OrNull(_faker);
-        _remarksPersonDataAdmin = _faker.Random.String().OrNull(_faker);
+        _title = TestDataDefaults.NextString();
+        _salutationId = TestDataDefaults.NextGuid();
+        _languageId = TestDataDefaults.NextGuid();
+        _correspondenceLanguageId = TestDataDefaults.NextGuid();
+        _genderId = TestDataDefaults.NextGuid();
+        _officeAddressId = TestDataDefaults.NextGuid();
+        _privateAddressId = TestDataDefaults.NextGuid();
+        _correspondenceAddressId = TestDataDefaults.NextGuid();
+        _oldId = TestDataDefaults.NextInt();
+        _remarksPersonData = TestDataDefaults.NextString();
+        _remarksPersonDataAdmin = TestDataDefaults.NextString();
         _noInterest = false;
         _legislaturePeriods = [];
         _memberships = [];
