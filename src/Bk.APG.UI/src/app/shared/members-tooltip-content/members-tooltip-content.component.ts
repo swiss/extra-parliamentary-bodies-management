@@ -5,7 +5,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-members-tooltip-content',
     imports: [TranslatePipe],
     templateUrl: './members-tooltip-content.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './members-tooltip-content.component.scss',
 })
 export class MembersTooltipContentComponent {}

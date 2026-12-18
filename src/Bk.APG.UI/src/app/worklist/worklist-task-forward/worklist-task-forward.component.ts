@@ -41,7 +41,7 @@ import {WorklistService} from '../worklist.service';
         CdkTextareaAutosize,
     ],
     templateUrl: './worklist-task-forward.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './worklist-task-forward.component.scss',
 })
 export class WorklistTaskForwardComponent {

@@ -34,7 +34,7 @@ import {GeneralElectionCommitteeCandidateListService} from '../ge-committee-cand
         MatInput,
     ],
     templateUrl: './candidate-list-forward-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './candidate-list-forward-dialog.component.scss',
 })
 export class CandidateListForwardDialogComponent implements OnInit {

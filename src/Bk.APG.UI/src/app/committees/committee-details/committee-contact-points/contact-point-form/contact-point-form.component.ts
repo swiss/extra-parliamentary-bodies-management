@@ -1,4 +1,4 @@
-import {Component, computed, effect, Input, model, signal, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, Input, model, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger} from '@angular/material/autocomplete';
@@ -52,7 +52,7 @@ interface ContactPointForm {
     selector: 'apg-contact-point-form',
     templateUrl: './contact-point-form.component.html',
     styleUrl: './contact-point-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,
@@ -100,7 +100,8 @@ export class ContactPointFormComponent {
         protected readonly masterDataService: MasterDataService,
         protected readonly errorService: ErrorService,
         protected readonly addressService: AddressService,
-        protected readonly formBuilder: FormBuilder
+        protected readonly formBuilder: FormBuilder,
+        private readonly changeDetectorRef: ChangeDetectorRef
     ) {
         this.contactPointForm = this.createForm();
 
@@ -135,6 +136,12 @@ export class ContactPointFormComponent {
     // Save with this instead of the model: the model is only synchronized 300ms after the last form change
     buildContactPointModification(): ContactPointUpdate | ContactPointCreate {
         return {...this.contactPointModification(), ...(this.contactPointForm.getRawValue() as unknown as ContactPointUpdate | ContactPointCreate)};
+    }
+
+    // Resets without form events (no debounced model update). A reset that only changes values changes no tracked form state, so mark the view for check.
+    resetSilently(value: ContactPointUpdate) {
+        this.contactPointForm.reset(value, {emitEvent: false});
+        this.changeDetectorRef.markForCheck();
     }
 
     setStreet(event: MatAutocompleteSelectedEvent) {

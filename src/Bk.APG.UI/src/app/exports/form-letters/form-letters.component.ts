@@ -8,7 +8,7 @@ import {RecipientsComponent} from '../recipients/recipients.component';
     selector: 'apg-form-letters',
     imports: [TranslatePipe, MatTabGroup, MatTab, RecipientsComponent, FormLettersSenderComponent],
     templateUrl: './form-letters.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './form-letters.component.scss',
 })
 export class FormLettersComponent {}

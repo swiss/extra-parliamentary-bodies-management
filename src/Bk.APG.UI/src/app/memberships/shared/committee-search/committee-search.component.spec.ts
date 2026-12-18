@@ -2,10 +2,11 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatIcon} from '@angular/material/icon';
 import {MatInput} from '@angular/material/input';
 import {CommitteeList} from '@api/CommitteeList';
 import {TranslatePipe} from '@ngx-translate/core';
-import {ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
+import {ObErrorMessagesDirective, ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
 import {Mock} from 'vitest';
@@ -101,5 +102,46 @@ describe('CommitteeSearchComponent', () => {
         component.setCommitteName(selectedEvent);
 
         expect(component.committeeSearchForm.controls.description.value).toBe('committeeTest');
+    });
+});
+
+// Parents change the search form directly; the real form field and input must show the resulting error and disabled states.
+describe('CommitteeSearchComponent rendering', () => {
+    let component: CommitteeSearchComponent;
+    let fixture: ComponentFixture<CommitteeSearchComponent>;
+
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const formField = () => fixture.nativeElement.querySelector('mat-form-field') as HTMLElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [CommitteeSearchComponent, MockPipe(TranslatePipe), MockDirectives(ObErrorMessagesDirective), MockComponents(MatIcon)],
+            providers: [
+                {provide: ObNotificationService, useValue: {error: vi.fn()}},
+                {provide: CommitteesService, useValue: {getCommitteesByDescription: vi.fn(() => of([]))}},
+            ],
+        });
+        fixture = TestBed.createComponent(CommitteeSearchComponent);
+        component = fixture.componentInstance;
+        await fixture.whenStable();
+    });
+
+    it('should show the error state of the empty field after markTextBoxAsTouched', async () => {
+        expect(formField().classList).not.toContain('mat-form-field-invalid');
+
+        component.markTextBoxAsTouched();
+        await fixture.whenStable();
+
+        expect(formField().classList).toContain('mat-form-field-invalid');
+    });
+
+    it('should show the disabled state after setTextAndDisable', async () => {
+        expect(formField().classList).not.toContain('mat-form-field-disabled');
+
+        component.setTextAndDisable('Kommission');
+        await fixture.whenStable();
+
+        expect(formField().classList).toContain('mat-form-field-disabled');
+        expect(input().value).toBe('Kommission');
     });
 });

@@ -34,7 +34,7 @@ export type CommitteesColumns =
     templateUrl: './committees.component.html',
     styleUrl: './committees.component.scss',
     providers: [CommitteesService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommitteesFilterComponent,
         MatTable,

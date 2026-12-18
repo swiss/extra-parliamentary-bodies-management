@@ -42,7 +42,7 @@ import {WorklistService} from '../worklist.service';
         WorklistTaskForwardComponent,
     ],
     templateUrl: './worklist-task-edit.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './worklist-task-edit.component.scss',
 })
 export class WorklistTaskEditComponent implements OnInit {

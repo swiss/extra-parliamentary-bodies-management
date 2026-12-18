@@ -41,7 +41,7 @@ export interface GeneralMeasuresForwardDialogResult {
         CdkTextareaAutosize,
     ],
     templateUrl: './general-measures-forward-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './general-measures-forward-dialog.component.scss',
 })
 export class GeneralMeasuresForwardDialogComponent {

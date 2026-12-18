@@ -7,7 +7,7 @@ import {GeneralElectionService} from '../general-election.service';
     selector: 'apg-ge-toggle',
     imports: [MatButtonToggleGroup, MatButtonToggle, TranslatePipe],
     templateUrl: './ge-toggle.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './ge-toggle.component.scss',
 })
 export class GeneralElectionToggleComponent {

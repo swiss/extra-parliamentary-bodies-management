@@ -4,7 +4,8 @@
         @if (formArray.length === 0) {
             <div class="noData">{{ 'person.interests.table.noEntries' | translate }}</div>
         }
-        @for (control of formArray.controls; track $index) {
+        <!-- Track by control: a rebuilt form group needs a new detail component, whose inputs and subscriptions belong to it. -->
+        @for (control of formArray.controls; track control) {
             <div>
                 <apg-interests-edit-form-detail [formGroup]="$any(control)" (interestRemoved)="removeInterest($index)" />
             </div>

@@ -1,6 +1,6 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {AbstractControl, ControlEvent, FormBuilder, FormGroup, PristineChangeEvent, ReactiveFormsModule} from '@angular/forms';
+import {AbstractControl, ControlEvent, FormBuilder, FormControl, FormGroup, PristineChangeEvent, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap, Router} from '@angular/router';
 import {InterestUpdate} from '@api/InterestUpdate';
@@ -206,5 +206,73 @@ describe('PersonInterestsComponent', () => {
             eventsSubject.next(new PristineChangeEvent(true, {} as unknown as AbstractControl));
             expect(personDetailsServiceMock.isInterestsFormDirty()).toEqual(false);
         });
+    });
+});
+
+// The interests form also changes outside this view's events (loaded, validated and marked dirty in the child forms);
+// the Reset and Save buttons must follow its dirty and valid state.
+describe('PersonInterestsComponent rendering', () => {
+    let component: PersonInterestsComponent;
+    let fixture: ComponentFixture<PersonInterestsComponent>;
+
+    const button = (text: string) => ([...fixture.nativeElement.querySelectorAll('button')] as HTMLButtonElement[]).find(b => b.textContent?.includes(text))!;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [PersonInterestsComponent],
+            providers: [
+                {provide: PersonInterestsService, useValue: {getInterestsByPersonId: () => of([]), saveInterestForPerson: vi.fn()}},
+                {provide: PersonsService, useValue: {reload$: new Subject<void>()}},
+                {
+                    provide: PersonDetailsService,
+                    useValue: {personDetails: signal({noInterest: false}), personName: signal(''), isInterestsFormDirty: signal(false)},
+                },
+                {provide: Router, useValue: {navigate: vi.fn()}},
+                {
+                    provide: ActivatedRoute,
+                    useValue: {paramMap: of(convertToParamMap({id: '123'})), snapshot: {paramMap: convertToParamMap({id: '123'})}},
+                },
+                {provide: ObNotificationService, useValue: {success: vi.fn(), error: vi.fn()}},
+                {provide: EntityAuditLogService, useValue: {reload$: new Subject<void>()}},
+            ],
+        });
+        TestBed.overrideComponent(PersonInterestsComponent, {
+            remove: {imports: [TranslatePipe, InterestsEditFormComponent, HelpTooltipComponent, ObUnsavedChangesDirective]},
+            add: {
+                imports: [
+                    MockPipe(TranslatePipe, (key: string) => key),
+                    MockComponents(InterestsEditFormComponent, HelpTooltipComponent),
+                    MockDirectives(ObUnsavedChangesDirective),
+                ],
+            },
+        });
+        fixture = TestBed.createComponent(PersonInterestsComponent);
+        component = fixture.componentInstance;
+        await fixture.whenStable();
+    });
+
+    it('should enable Reset and Save as the interests form becomes dirty and valid', async () => {
+        expect(button('common.reset').disabled).toBe(true);
+        expect(button('interest.save').disabled).toBe(true);
+
+        // what the child form does when an interest is added: a required field is still empty
+        component.form.controls.interests.push(new FormControl('', Validators.required));
+        component.form.controls.interests.markAsDirty();
+        await fixture.whenStable();
+
+        expect(button('common.reset').disabled).toBe(false);
+        expect(button('interest.save').disabled).toBe(true);
+
+        component.form.controls.interests.at(0).setValue('Beta AG');
+        await fixture.whenStable();
+
+        expect(button('interest.save').disabled).toBe(false);
+
+        // what saving does after the response
+        component.form.markAsPristine();
+        await fixture.whenStable();
+
+        expect(button('common.reset').disabled).toBe(true);
+        expect(button('interest.save').disabled).toBe(true);
     });
 });

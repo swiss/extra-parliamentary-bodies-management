@@ -30,7 +30,7 @@ import {ConfigsService} from '../../../configs.service';
     selector: 'apg-committee-data-form',
     templateUrl: './committee-data-form.component.html',
     styleUrl: './committee-data-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

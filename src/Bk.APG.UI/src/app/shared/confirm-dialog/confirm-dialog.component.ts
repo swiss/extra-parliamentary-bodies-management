@@ -8,7 +8,7 @@ import {ObButtonDirective} from '@oblique/oblique';
     selector: 'apg-confirm-dialog',
     imports: [TranslatePipe, MatDialogModule, MatButtonModule, ObButtonDirective],
     templateUrl: './confirm-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './confirm-dialog.component.scss',
 })
 export class ConfirmDialogComponent {

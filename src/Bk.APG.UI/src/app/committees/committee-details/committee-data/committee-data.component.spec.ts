@@ -2,18 +2,21 @@ import {signal, WritableSignal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {AbstractControl, ControlEvent, FormGroup, PristineChangeEvent} from '@angular/forms';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {By} from '@angular/platform-browser';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {CommitteeUpdate} from '@api/CommitteeUpdate';
-import {TranslateService} from '@ngx-translate/core';
-import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {ObAlertModule, ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
+import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {Mock} from 'vitest';
 import {configureLogicOnlyComponent, stubViewChild} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionService} from '../../../general-election/general-election.service';
 import {CommitteesService} from '../../committees.service';
+import {CommitteeDataFormComponent} from '../../shared/committee-data-form/committee-data-form.component';
 import {CommitteeDetailsService} from '../committee-details.service';
 import {CommitteeDataComponent} from './committee-data.component';
 
@@ -323,5 +326,53 @@ describe('CommitteeDataComponent', () => {
 
             expect(formComponentMock.markEndDateAsSaved).toHaveBeenCalled();
         });
+    });
+});
+
+// The data form reports an extra-parliamentary commission through an output; the heading must show it.
+describe('CommitteeDataComponent rendering', () => {
+    let component: CommitteeDataComponent;
+    let fixture: ComponentFixture<CommitteeDataComponent>;
+    let dataForm: CommitteeDataFormComponent;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [
+                CommitteeDataComponent,
+                MockPipe(TranslatePipe, (key: string) => key),
+                MockComponents(CommitteeDataFormComponent),
+                MockModule(ObAlertModule),
+            ],
+            providers: [
+                {provide: CommitteesService, useValue: {getCommitteeForUpdate: vi.fn(() => of()), reload$: new BehaviorSubject<void>(undefined)}},
+                {provide: CommitteeDetailsService, useValue: {isDataFormDirty: signal(false), committeeDetails: signal(undefined)}},
+                {provide: ActivatedRoute, useValue: {snapshot: {params: {id: '123'}}}},
+                {provide: Router, useValue: {}},
+                {provide: ObNotificationService, useValue: {}},
+                {provide: ObHttpApiInterceptorEvents, useValue: {}},
+                {provide: EntityAuditLogService, useValue: {}},
+                {provide: MatDialog, useValue: {}},
+                {provide: TranslateService, useValue: {}},
+                {provide: AuthService, useValue: {isAdmin$: new BehaviorSubject(false)}},
+                {provide: GeneralElectionService, useValue: {isGeneralElectionVisible: signal(false)}},
+            ],
+        });
+        fixture = TestBed.createComponent(CommitteeDataComponent);
+        component = fixture.componentInstance;
+        dataForm = fixture.debugElement.query(By.directive(CommitteeDataFormComponent)).componentInstance as CommitteeDataFormComponent;
+        Object.assign(dataForm, {committeeForm: new FormGroup({})});
+        component.committeeUpdate.set({committeeNumber: 1337, isActive: true} as CommitteeUpdate);
+        await fixture.whenStable();
+    });
+
+    it('should show the extra-parliamentary commission abbreviation when the data form reports one', async () => {
+        const heading = fixture.nativeElement.querySelector('h2') as HTMLElement;
+        expect(heading.textContent).toContain('1337');
+        expect(heading.textContent).not.toContain('committee.details.extraParliamentaryCommissionAbbreviation');
+
+        dataForm.isExtraParliamentaryCommmission.emit(true);
+        await fixture.whenStable();
+
+        expect(heading.textContent).toContain('committee.details.extraParliamentaryCommissionAbbreviation');
     });
 });

@@ -44,7 +44,7 @@ export type CommitteesColumns =
     templateUrl: './ge-committees.component.html',
     styleUrl: './ge-committees.component.scss',
     providers: [GeneralElectionCommitteesService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         GeneralElectionCommitteesFilterComponent,
         MatTable,

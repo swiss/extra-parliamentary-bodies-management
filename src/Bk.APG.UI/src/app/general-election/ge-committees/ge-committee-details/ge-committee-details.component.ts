@@ -16,7 +16,7 @@ import {GeneralElectionCommitteeOverviewComponent} from './ge-committee-overview
     selector: 'apg-ge-committee-details',
     templateUrl: './ge-committee-details.component.html',
     styleUrl: './ge-committee-details.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTabGroup,
         MatTab,

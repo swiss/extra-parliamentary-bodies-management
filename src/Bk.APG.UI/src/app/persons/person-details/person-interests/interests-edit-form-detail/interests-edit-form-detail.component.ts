@@ -22,7 +22,7 @@ import {PersonInterestsService} from '../person-interests.service';
     selector: 'apg-interests-edit-form-detail',
     templateUrl: './interests-edit-form-detail.component.html',
     styleUrl: './interests-edit-form-detail.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         MatFormField,

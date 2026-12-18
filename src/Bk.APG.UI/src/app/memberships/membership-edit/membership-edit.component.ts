@@ -20,7 +20,7 @@ import {MembershipDataFormComponent} from '../shared/membership-data-form/member
     selector: 'apg-membership-edit',
     templateUrl: './membership-edit.component.html',
     styleUrl: './membership-edit.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, MembershipDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class MembershipEditComponent {

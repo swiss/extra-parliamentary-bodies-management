@@ -22,7 +22,7 @@ export type InterestColumns = 'text' | 'legalForm' | 'committee' | 'function';
     selector: 'apg-person-overview-interests',
     templateUrl: './person-overview-interests.component.html',
     styleUrl: './person-overview-interests.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTable,
         MatColumnDef,

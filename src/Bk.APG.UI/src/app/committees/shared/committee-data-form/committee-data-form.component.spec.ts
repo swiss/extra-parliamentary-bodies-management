@@ -1,14 +1,21 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormGroup, Validators} from '@angular/forms';
+import {provideNativeDateAdapter} from '@angular/material/core';
+import {MatIcon} from '@angular/material/icon';
 import {CommitteeCreate} from '@api/CommitteeCreate';
 import {CommitteeType} from '@api/CommitteeType';
 import {CommitteeUpdate} from '@api/CommitteeUpdate';
 import {Level} from '@api/Level';
 import {MembershipAddition} from '@api/MembershipAddition';
 import {Office} from '@api/Office';
+import {TranslatePipe} from '@ngx-translate/core';
+import {ObErrorMessagesDirective, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
+import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
+import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
+import {MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
@@ -624,5 +631,97 @@ describe('CommitteeDataFormComponent', () => {
 
             expect(updateComponent.committeeForm.controls.endDate.disabled).toBe(true);
         });
+    });
+});
+
+// The parent (committee-data) loads, resets and patches the form; the real template must show the result.
+describe('CommitteeDataFormComponent rendering', () => {
+    let component: CommitteeDataFormComponent;
+    let fixture: ComponentFixture<CommitteeDataFormComponent>;
+
+    const federalCouncilId = 'federalCouncilId';
+    const period4YearsInGeneralElectionId = 'period4YearsInGeneralElectionId';
+    const committee = {
+        id: 'c1',
+        canEditAll: true,
+        canEditLegalbase: true,
+        descriptionGerman: 'Kommission',
+        levelId: federalCouncilId,
+        termOfOfficeId: period4YearsInGeneralElectionId,
+        vacanciesInGeneralElection: 3,
+        membershipAdditionsInGeneralElection: ['a1'],
+    } as unknown as CommitteeUpdate;
+
+    const chips = () => [...fixture.nativeElement.querySelectorAll('mat-chip-row')].map((chip: HTMLElement) => chip.textContent.trim());
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [
+                CommitteeDataFormComponent,
+                MockPipe(TranslatePipe),
+                MockComponents(HelpTooltipComponent, MembersTooltipContentComponent, MatIcon),
+                MockDirectives(ObErrorMessagesDirective, ObUnsavedChangesDirective),
+            ],
+            providers: [
+                provideNativeDateAdapter(),
+                {
+                    provide: MasterDataService,
+                    useValue: {
+                        levels: signal([{id: federalCouncilId}] as Level[]),
+                        offices: signal([] as Office[]),
+                        membershipAdditions: signal([
+                            {id: 'a1', text: 'Zusatz A', isDeleted: false},
+                            {id: 'a2', text: 'Zusatz B', isDeleted: false},
+                        ] as MembershipAddition[]),
+                        departments: signal([]),
+                        committeeTypes: signal([] as CommitteeType[]),
+                        legalForms: signal([]),
+                        terms: signal([{id: period4YearsInGeneralElectionId}]),
+                    },
+                },
+                {provide: ErrorService, useValue: {getControlError: vi.fn()}},
+                {provide: AuthService, useValue: {roles$: new BehaviorSubject<Role[]>([Role.Admin])}},
+                {
+                    provide: ConfigsService,
+                    useValue: {
+                        frontendConfig: {
+                            entityIds: {
+                                committeeType: {},
+                                committeeLevel: {federalCouncilId},
+                                termOfOffice: {period4YearsInGeneralElectionId},
+                            },
+                        },
+                    },
+                },
+            ],
+        });
+        fixture = TestBed.createComponent(CommitteeDataFormComponent);
+        component = fixture.componentInstance;
+        fixture.componentRef.setInput('isUpdateMode', true);
+        fixture.componentRef.setInput('committeeModification', committee);
+        await fixture.whenStable();
+    });
+
+    it('should render the membership additions of the loaded committee', () => {
+        expect(chips()).toEqual(['Zusatz A']);
+    });
+
+    it('should render the membership additions the parent resets the form to', async () => {
+        component.committeeForm.controls.membershipAdditionsInGeneralElection.setValue(['a1', 'a2']);
+        component.committeeForm.markAsDirty();
+        await fixture.whenStable();
+        expect(chips()).toEqual(['Zusatz A', 'Zusatz B']);
+
+        component.committeeForm.reset(committee);
+        await fixture.whenStable();
+
+        expect(chips()).toEqual(['Zusatz A']);
+    });
+
+    it('should remove the membership additions when the vacancies leave the allowed range', async () => {
+        component.committeeForm.controls.vacanciesInGeneralElection.setValue(0);
+        await fixture.whenStable();
+
+        expect(chips()).toEqual([]);
     });
 });

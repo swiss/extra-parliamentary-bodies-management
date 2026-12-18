@@ -47,7 +47,7 @@ import {getFederalDutyJustification, isFederalDutyJustification, isFederalDutyJu
     selector: 'apg-membership-data-form',
     templateUrl: './membership-data-form.component.html',
     styleUrl: './membership-data-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         PersonSearchComponent,
         CommitteeSearchComponent,

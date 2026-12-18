@@ -2,6 +2,7 @@ import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormBuilder, ReactiveFormsModule, UntypedFormArray, UntypedFormGroup} from '@angular/forms';
 import {MatIcon} from '@angular/material/icon';
+import {By} from '@angular/platform-browser';
 import {InterestUpdate} from '@api/InterestUpdate';
 import {TranslatePipe} from '@ngx-translate/core';
 import {MockComponents, MockPipe} from 'ng-mocks';
@@ -51,6 +52,11 @@ describe('InterestsEditFormComponent', () => {
         getInterestsByPersonId: vi.fn().mockReturnValue(of(interests)),
     };
 
+    const renderedDetails = () =>
+        fixture.debugElement
+            .queryAll(By.directive(InterestsEditFormDetailComponent))
+            .map(debugElement => debugElement.componentInstance as InterestsEditFormDetailComponent);
+
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [ReactiveFormsModule, MockPipe(TranslatePipe), InterestsEditFormComponent, MockComponents(MatIcon, InterestsEditFormDetailComponent)],
@@ -62,10 +68,8 @@ describe('InterestsEditFormComponent', () => {
         formArray = formBuilder.array([]);
         fixture = TestBed.createComponent(InterestsEditFormComponent);
         component = fixture.componentInstance;
-        component.formArray = formArray;
-        component.personId = 'p1';
-        component.ngOnChanges({personId: {currentValue: 'p1', previousValue: null, firstChange: true, isFirstChange: () => true}});
-        fixture.detectChanges();
+        fixture.componentRef.setInput('formArray', formArray);
+        fixture.componentRef.setInput('personId', 'p1');
         await fixture.whenStable();
     });
 
@@ -91,6 +95,34 @@ describe('InterestsEditFormComponent', () => {
                 expect(fg.get('uidOrganisationId')?.value).toBe(intUpdate.uidOrganisationId);
             });
         });
+
+        it('should re-render the rebuilt form groups when called by the parent', async () => {
+            const renderedFormGroups = () => renderedDetails().map(detail => detail.formGroup);
+            const initialFormGroups = renderedFormGroups();
+            expect(initialFormGroups).toHaveLength(2);
+
+            component.reset();
+            await fixture.whenStable();
+
+            const formGroups = renderedFormGroups();
+            expect(formGroups).toHaveLength(2);
+            formGroups.forEach((formGroup, index) => {
+                expect(formGroup).not.toBe(initialFormGroups[index]);
+                expect(formGroup).toBe(component.formArray.at(index));
+            });
+        });
+
+        it('should render new detail components, so their inputs drop leftover text such as an invalid date', async () => {
+            const initialDetails = renderedDetails();
+            expect(initialDetails).toHaveLength(2);
+
+            component.reset();
+            await fixture.whenStable();
+
+            const details = renderedDetails();
+            expect(details).toHaveLength(2);
+            details.forEach((detail, index) => expect(detail).not.toBe(initialDetails[index]));
+        });
     });
 
     describe('addInterest', () => {
@@ -113,6 +145,16 @@ describe('InterestsEditFormComponent', () => {
             expect(component.formArray.length).toBe(initialLength - 1);
             expect(component.formArray.dirty).toBe(true);
             expect(component.formArray.touched).toBe(true);
+        });
+
+        it('should keep the detail component of the remaining interest', async () => {
+            const [firstDetail, secondDetail] = renderedDetails();
+
+            firstDetail.interestRemoved.emit();
+            await fixture.whenStable();
+
+            expect(renderedDetails()).toEqual([secondDetail]);
+            expect(secondDetail.formGroup).toBe(component.formArray.at(0));
         });
     });
 });

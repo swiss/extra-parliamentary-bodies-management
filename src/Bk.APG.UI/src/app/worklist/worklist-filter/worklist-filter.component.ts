@@ -41,7 +41,7 @@ import {AuthService} from '../../auth/auth.service';
         HelpTooltipComponent,
     ],
     templateUrl: './worklist-filter.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './worklist-filter.component.scss',
 })
 export class WorklistFilterComponent {

@@ -1,22 +1,36 @@
-import {signal} from '@angular/core';
+import {Component, input, model, output, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {provideNativeDateAdapter} from '@angular/material/core';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValidationResult';
 import {MembershipCreate} from '@api/MembershipCreate';
 import {MembershipUpdate} from '@api/MembershipUpdate';
 import {PersonDetails} from '@api/PersonDetails';
-import {TranslateService} from '@ngx-translate/core';
-import {ObNotificationService} from '@oblique/oblique';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {ObNotificationService, WINDOW} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
+import {RichTextEditorComponent} from '@shared/rich-text-editor/rich-text-editor.component';
+import {MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
-import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
+import {
+    configureLogicOnlyComponent,
+    labelledErrorServiceStub,
+    RichTextEditorStubComponent,
+    useFakeDebounceTimers,
+} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {Role} from '../../../auth/Role';
+import {CommitteeOverviewBasicDataComponent} from '../../../committees/committee-details/committee-overview/committee-overview-basic-data/committee-overview-basic-data.component';
 import {CommitteesService} from '../../../committees/committees.service';
+import {CommitteeJustificationsOverviewComponent} from '../../../committees/shared/committee-justifications-overview/committee-justifications-overview.component';
 import {ConfigsService} from '../../../configs.service';
 import {PersonsService} from '../../../persons/persons.service';
+import {PersonOverviewBasicDataComponent} from '../../../persons/shared/person-overview-basic-data/person-overview-basic-data.component';
+import {PersonSearchComponent} from '../../../persons/shared/person-search/person-search.component';
+import {HelpTooltipComponent} from '../../../shared/help-tooltip/help-tooltip.component';
+import {CommitteeSearchComponent} from '../committee-search/committee-search.component';
 import {federalDutyJustificationTexts} from '../federal-duty-justification';
 import {MembershipDataFormComponent} from './membership-data-form.component';
 
@@ -539,5 +553,166 @@ describe('MembershipDataFormComponent', () => {
         (component as any).toggleFormFields(false);
 
         expect(component.membershipForm.controls.electionTypeId.disabled).toBe(true);
+    });
+});
+
+@Component({selector: 'apg-person-search', template: ''})
+class PersonSearchStubComponent {
+    readonly personSelected = model<PersonDetails>();
+    readonly updateValidity = output<void>();
+}
+
+@Component({selector: 'apg-committee-search', template: ''})
+class CommitteeSearchStubComponent {
+    readonly committeeSelected = model<CommitteeDetails>();
+    readonly updateValidity = output<void>();
+}
+
+@Component({selector: 'apg-help-tooltip', template: ''})
+class HelpTooltipStubComponent {
+    readonly text = input<string>();
+    readonly size = input<string>();
+}
+
+@Component({selector: 'apg-committee-overview-basic-data', template: ''})
+class CommitteeOverviewBasicDataStubComponent {
+    readonly committee = input<CommitteeDetails>();
+}
+
+@Component({selector: 'apg-committee-justifications-overview', template: ''})
+class CommitteeJustificationsOverviewStubComponent {
+    readonly committeeDetails = input<CommitteeDetails>();
+}
+
+@Component({selector: 'apg-person-overview-basic-data', template: ''})
+class PersonOverviewBasicDataStubComponent {
+    readonly personDetails = input<PersonDetails>();
+}
+
+// The form is changed from asynchronous callbacks (loaded membership, validation responses); the view must show the result.
+describe('MembershipDataFormComponent rendering', () => {
+    let fixture: ComponentFixture<MembershipDataFormComponent>;
+    let validationResult: Partial<CommitteeMembershipValidationResult>;
+
+    const committee = {id: 'c1', extraParliamentaryCommission: true} as CommitteeDetails;
+    const person = {id: 'p1', federalDuty: true} as PersonDetails;
+    const formField = (label: string) =>
+        [...(fixture.nativeElement as HTMLElement).querySelectorAll('mat-form-field')].find(field => field.textContent.includes(label))!;
+    const errorOf = (controlName: string) =>
+        (fixture.nativeElement as HTMLElement).querySelector(`apg-rich-text-editor[controlName="${controlName}"] + mat-error`)!.textContent.trim();
+
+    beforeEach(() => {
+        validationResult = {hasErrors: false};
+        TestBed.configureTestingModule({
+            imports: [MembershipDataFormComponent, MockPipe(TranslatePipe, (key: string) => key)],
+            providers: [
+                provideNativeDateAdapter(),
+                {provide: TranslateService, useValue: {instant: (key: string) => key}},
+                {provide: WINDOW, useValue: window},
+                {
+                    provide: MasterDataService,
+                    useValue: {electionTypes: signal([]), electionOffices: signal([]), functions: signal([]), membershipAdditions: signal([])},
+                },
+                {provide: CommitteesService, useValue: {validateMembership: vi.fn(() => of(validationResult))}},
+                {provide: PersonsService, useValue: {}},
+                {provide: ErrorService, useValue: labelledErrorServiceStub},
+                {provide: AuthService, useValue: {roles$: of([])}},
+                {
+                    provide: ConfigsService,
+                    useValue: {
+                        frontendConfig: {
+                            entityIds: {
+                                gender: {femaleId: 'femaleId'},
+                                electionOffice: {federalGovernmentId: 'federalGovernmentId', otherId: 'otherId'},
+                                electionType: {newElectionId: 'newElectionId', reElectionId: 'reElectionId', committeeDissolutionWithdrawalId: 'withdrawalId'},
+                                committeeType: {managementId: 'managementId', federalAgenciesId: 'federalAgenciesId'},
+                            },
+                        },
+                    },
+                },
+            ],
+        });
+        TestBed.overrideComponent(MembershipDataFormComponent, {
+            remove: {
+                imports: [
+                    PersonSearchComponent,
+                    CommitteeSearchComponent,
+                    RichTextEditorComponent,
+                    HelpTooltipComponent,
+                    CommitteeOverviewBasicDataComponent,
+                    CommitteeJustificationsOverviewComponent,
+                    PersonOverviewBasicDataComponent,
+                ],
+            },
+            add: {
+                imports: [
+                    PersonSearchStubComponent,
+                    CommitteeSearchStubComponent,
+                    RichTextEditorStubComponent,
+                    HelpTooltipStubComponent,
+                    CommitteeOverviewBasicDataStubComponent,
+                    CommitteeJustificationsOverviewStubComponent,
+                    PersonOverviewBasicDataStubComponent,
+                ],
+            },
+        });
+        fixture = TestBed.createComponent(MembershipDataFormComponent);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('should disable the date fields of a loaded membership that cannot be edited', async () => {
+        fixture.componentRef.setInput('isUpdateMode', true);
+        fixture.componentRef.setInput('committeeEntity', committee);
+        fixture.componentRef.setInput('personEntity', person);
+        fixture.componentRef.setInput('membershipModification', {
+            id: 'm1',
+            beginDate: new Date(2024, 0, 1),
+            endDate: new Date(2027, 11, 31),
+            canEdit: false,
+        });
+        await fixture.whenStable();
+
+        expect(formField('membership.details.beginDate').classList).toContain('mat-form-field-disabled');
+        expect(formField('membership.details.endDate').classList).toContain('mat-form-field-disabled');
+    });
+
+    it('should show the validation result after the end date changed', async () => {
+        fixture.componentRef.setInput('committeeEntity', committee);
+        fixture.componentRef.setInput('personEntity', person);
+        await fixture.whenStable();
+        expect((fixture.nativeElement as HTMLElement).querySelector('.validation-text')).toBeNull();
+
+        validationResult = {hasErrors: false, tooManyMembers: true, currentTermOfOffice: 4, estimatedTermOfOffice: 8};
+        useFakeDebounceTimers();
+        fixture.componentInstance.membershipForm.controls.endDate.setValue(new Date(2031, 11, 31));
+        await vi.advanceTimersByTimeAsync(300);
+        await fixture.whenStable();
+
+        expect((fixture.nativeElement as HTMLElement).querySelector('.validation-text')!.textContent).toContain('membership.validation.error.tooManyMembers');
+        const termTexts = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.term-of-office-text')].map(element =>
+            element.textContent.replace(/\s+/g, ' ').trim()
+        );
+        expect(termTexts).toEqual([
+            'membership.details.currentTermDuration: 4 membership.details.years',
+            'membership.details.estimatedTermDuration: 8 membership.details.years',
+        ]);
+        expect(errorOf('justificationMemberInFederalDuty')).toBe('membership.details.justificationMemberInFederalDuty: required');
+    });
+
+    it('should enable the fields when the validation response has no errors', async () => {
+        fixture.componentRef.setInput('committeeEntity', committee);
+        fixture.componentRef.setInput('personEntity', person);
+        await fixture.whenStable();
+        expect(formField('membership.details.function').classList).toContain('mat-form-field-disabled');
+
+        useFakeDebounceTimers();
+        fixture.componentInstance.membershipForm.controls.endDate.setValue(new Date(2031, 11, 31));
+        await vi.advanceTimersByTimeAsync(300);
+        await fixture.whenStable();
+
+        expect(formField('membership.details.function').classList).not.toContain('mat-form-field-disabled');
     });
 });

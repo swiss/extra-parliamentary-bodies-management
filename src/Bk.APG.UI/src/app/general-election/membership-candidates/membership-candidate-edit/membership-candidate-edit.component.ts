@@ -13,7 +13,7 @@ import {MembershipCandidateDataFormComponent} from '../shared/membership-candida
     selector: 'apg-membership-candidate-edit',
     templateUrl: './membership-candidate-edit.component.html',
     styleUrl: './membership-candidate-edit.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, MembershipCandidateDataFormComponent, TranslatePipe],
 })
 export class MembershipCandidateEditComponent {

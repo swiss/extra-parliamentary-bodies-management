@@ -15,7 +15,7 @@ import {PersonOverviewMembershipsComponent} from './person-overview-memberships/
     selector: 'apg-person-details-overview',
     templateUrl: './person-overview.component.html',
     styleUrl: './person-overview.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         PersonOverviewBasicDataComponent,
         PersonOverviewAddressComponent,

@@ -19,7 +19,7 @@ import {CommitteeDetailsService} from '../committee-details.service';
     selector: 'apg-committee-justifications',
     templateUrl: './committee-justifications.component.html',
     styleUrl: './committee-justifications.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule, MatButton, ObButtonDirective, HelpTooltipComponent, RichTextEditorComponent, TranslatePipe, ObAlertModule],
 })
 export class CommitteeJustificationsComponent {

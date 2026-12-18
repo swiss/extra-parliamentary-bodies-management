@@ -33,7 +33,7 @@ export type FormLettersSenderColumns = 'description' | 'surname' | 'givenName' |
     selector: 'apg-form-letters-sender',
     templateUrl: './form-letters-sender.component.html',
     styleUrl: './form-letters-sender.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTable,
         MatColumnDef,

@@ -16,7 +16,7 @@ import {ContactPointsService} from '../contact-points.service';
     templateUrl: './contact-point-create.component.html',
     styleUrl: './contact-point-create.component.scss',
     providers: [CommitteeDetailsService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
 export class ContactPointCreateComponent implements OnInit, AfterViewInit {

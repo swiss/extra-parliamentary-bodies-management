@@ -76,8 +76,7 @@ export default defineConfig([
 
             '@angular-eslint/no-pipe-impure': 'error',
             '@angular-eslint/prefer-inject': 'off',
-            // Components keep ChangeDetectionStrategy.Eager (pre-v22 default) until they are migrated to OnPush.
-            '@angular-eslint/prefer-on-push-component-change-detection': 'off',
+            '@angular-eslint/prefer-on-push-component-change-detection': 'error',
             '@angular-eslint/prefer-output-readonly': 'error',
             '@angular-eslint/prefer-standalone-component': 'off',
             '@angular-eslint/relative-url-prefix': 'error',

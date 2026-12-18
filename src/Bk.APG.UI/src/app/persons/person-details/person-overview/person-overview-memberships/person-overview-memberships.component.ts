@@ -20,7 +20,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-person-overview-memberships',
     templateUrl: './person-overview-memberships.component.html',
     styleUrl: './person-overview-memberships.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTable,
         MatColumnDef,

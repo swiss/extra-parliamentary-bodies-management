@@ -2,10 +2,11 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
+import {MatIcon} from '@angular/material/icon';
 import {MatInput} from '@angular/material/input';
 import {PersonDetails} from '@api/PersonDetails';
 import {TranslatePipe} from '@ngx-translate/core';
-import {ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
+import {ObErrorMessagesDirective, ObErrorMessagesModule, ObInputClearModule, ObNotificationService} from '@oblique/oblique';
 import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
 import {Mock} from 'vitest';
@@ -102,5 +103,46 @@ describe('PersonSearchComponent', () => {
         component.setPersonName(selectedEvent);
 
         expect(component.personSearchForm.controls.name.value).toBe('Jim Clark (1936)');
+    });
+});
+
+// Parents change the search form directly; the real form field and input must show the resulting error and disabled states.
+describe('PersonSearchComponent rendering', () => {
+    let component: PersonSearchComponent;
+    let fixture: ComponentFixture<PersonSearchComponent>;
+
+    const input = () => fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const formField = () => fixture.nativeElement.querySelector('mat-form-field') as HTMLElement;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [PersonSearchComponent, MockPipe(TranslatePipe), MockDirectives(ObErrorMessagesDirective), MockComponents(MatIcon)],
+            providers: [
+                {provide: ObNotificationService, useValue: {error: vi.fn()}},
+                {provide: PersonsService, useValue: {getPersonsByName: vi.fn(() => of())}},
+            ],
+        });
+        fixture = TestBed.createComponent(PersonSearchComponent);
+        component = fixture.componentInstance;
+        await fixture.whenStable();
+    });
+
+    it('should show the error state of the empty field after markTextBoxAsTouched', async () => {
+        expect(formField().classList).not.toContain('mat-form-field-invalid');
+
+        component.markTextBoxAsTouched();
+        await fixture.whenStable();
+
+        expect(formField().classList).toContain('mat-form-field-invalid');
+    });
+
+    it('should show the disabled state after setTextAndDisable', async () => {
+        expect(formField().classList).not.toContain('mat-form-field-disabled');
+
+        component.setTextAndDisable('Jim Clark (1936)');
+        await fixture.whenStable();
+
+        expect(formField().classList).toContain('mat-form-field-disabled');
+        expect(input().value).toBe('Jim Clark (1936)');
     });
 });

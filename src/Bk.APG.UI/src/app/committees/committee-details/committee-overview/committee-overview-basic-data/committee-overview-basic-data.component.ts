@@ -8,7 +8,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-committee-overview-basic-data',
     templateUrl: './committee-overview-basic-data.component.html',
     styleUrl: './committee-overview-basic-data.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatCard, MatCardContent, DatePipe, TranslatePipe],
 })
 export class CommitteeOverviewBasicDataComponent {

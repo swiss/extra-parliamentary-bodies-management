@@ -10,7 +10,7 @@ import {LogoutType} from './logout-type';
     selector: 'apg-logout',
     templateUrl: './logout.component.html',
     styleUrls: ['./logout.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, TranslatePipe],
 })
 export class LogoutComponent implements OnInit {

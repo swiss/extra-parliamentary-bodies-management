@@ -1,17 +1,21 @@
+import {Component, signal, viewChild} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormGroup} from '@angular/forms';
 import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {MatExpansionPanel} from '@angular/material/expansion';
+import {MatIcon} from '@angular/material/icon';
 import {MatSelectChange} from '@angular/material/select';
 import {Address} from '@api/Address';
 import {Occupation} from '@api/Occupation';
 import {PersonDetails} from '@api/PersonDetails';
 import {PersonUpdate} from '@api/PersonUpdate';
-import {TranslateService} from '@ngx-translate/core';
-import {ObNotificationService} from '@oblique/oblique';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {ObAlertComponent, ObErrorMessagesDirective, ObInputClearDirective, ObNotificationService, ObUnsavedChangesDirective, WINDOW} from '@oblique/oblique';
 import {AddressService} from '@shared/address.service';
 import {ErrorService} from '@shared/error-service.service';
+import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
+import {MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
@@ -1129,5 +1133,148 @@ describe('PersonDataFormComponent', () => {
 
             expect(result.privateAddress).toEqual(privateAddress);
         });
+    });
+});
+
+@Component({
+    template: '<apg-person-data-form [(personModification)]="person" [isUpdateMode]="true" />',
+    imports: [PersonDataFormComponent],
+})
+class PersonDataFormHostComponent {
+    readonly person = signal<PersonUpdate | undefined>(undefined);
+    readonly form = viewChild.required(PersonDataFormComponent);
+}
+
+// The parents bind [(personModification)] and change the person and the form from outside the form's own events
+// (loading, resetting, generated salutation); the form must show the result.
+describe('PersonDataFormComponent rendering', () => {
+    let fixture: ComponentFixture<PersonDataFormHostComponent>;
+    let host: PersonDataFormHostComponent;
+    let salutation$: Subject<string>;
+
+    const legislaturePeriodsField = () => (fixture.nativeElement.querySelector('mat-select[multiple]') as HTMLElement).closest('mat-form-field') as HTMLElement;
+    const salutationField = () => {
+        const fields = [...fixture.nativeElement.querySelectorAll('mat-form-field')] as HTMLElement[];
+        return fields.find(field => field.querySelector('mat-label')?.textContent?.includes('person.details.salutationText'))!;
+    };
+
+    beforeEach(async () => {
+        salutation$ = new Subject<string>();
+        TestBed.configureTestingModule({
+            imports: [PersonDataFormHostComponent],
+            providers: [
+                {
+                    provide: MasterDataService,
+                    useValue: {
+                        salutations: () => [],
+                        genders: () => [],
+                        languages: () => [],
+                        cantons: () => [],
+                        legislaturePeriods: () => [],
+                        councils: () => [],
+                        offices: () => [],
+                        countries: () => [],
+                        getOccupationsByName: () => of([]),
+                    },
+                },
+                {provide: PersonsService, useValue: {getSimilarPersons: () => of([]), generateSalutation: () => salutation$, reload$: new Subject()}},
+                {provide: AddressService, useValue: {getAddressSuggestions: () => of([])}},
+                {provide: ObNotificationService, useValue: {success: vi.fn(), error: vi.fn()}},
+                {provide: ErrorService, useValue: {getControlError: () => ''}},
+                {
+                    provide: AuthService,
+                    useValue: {isDepartmentUser$: of(false), isOfficeUser$: of(false), isSecretariatUser$: of(false)},
+                },
+                {
+                    provide: ConfigsService,
+                    useValue: {
+                        frontendConfig: {
+                            entityIds: {
+                                language: {romanshLanguageId: 'rm'},
+                                gender: {maleId: 'maleId', femaleId: 'femaleId'},
+                                salutation: {maleId: 'maleId', femaleId: 'femaleId'},
+                                canton: {abroadId: 'abroad'},
+                                country: {switzerlandId: 'ch'},
+                            },
+                        },
+                    },
+                },
+                {provide: TranslateService, useValue: {onLangChange: new Subject(), getCurrentLang: () => 'de'}},
+                {provide: WINDOW, useValue: window},
+            ],
+        });
+        TestBed.overrideComponent(PersonDataFormComponent, {
+            remove: {
+                imports: [
+                    TranslatePipe,
+                    HelpTooltipComponent,
+                    ObAlertComponent,
+                    MatIcon,
+                    ObErrorMessagesDirective,
+                    ObUnsavedChangesDirective,
+                    ObInputClearDirective,
+                ],
+            },
+            add: {
+                imports: [
+                    MockPipe(TranslatePipe, (key: string) => key),
+                    MockComponents(HelpTooltipComponent, ObAlertComponent, MatIcon),
+                    MockDirectives(ObErrorMessagesDirective, ObUnsavedChangesDirective, ObInputClearDirective),
+                ],
+            },
+        });
+        fixture = TestBed.createComponent(PersonDataFormHostComponent);
+        host = fixture.componentInstance;
+        await fixture.whenStable();
+    });
+
+    it('should show the legislature periods when the loaded person is in the federal assembly', async () => {
+        expect(legislaturePeriodsField().hidden).toBe(true);
+
+        host.person.set({id: 'p1', surname: 'Muster', federalAssembly: true} as PersonUpdate);
+        await fixture.whenStable();
+
+        expect(legislaturePeriodsField().hidden).toBe(false);
+    });
+
+    it('should show the generated salutation, with a floating label, when it arrives asynchronously', async () => {
+        host.person.set({id: 'p1', surname: 'Muster', genderId: 'maleId', correspondenceLanguageId: 'de'} as PersonUpdate);
+        await fixture.whenStable();
+        host.form().personForm.controls.surname.setValue('Meier');
+        await fixture.whenStable();
+        expect(salutationField().classList).toContain('mat-form-field-hide-placeholder');
+
+        salutation$.next('Sehr geehrter Herr Meier');
+        await fixture.whenStable();
+
+        expect((salutationField().querySelector('input') as HTMLInputElement).value).toBe('Sehr geehrter Herr Meier');
+        expect(salutationField().classList).not.toContain('mat-form-field-hide-placeholder');
+    });
+
+    it('should hide the legislature periods again when the parent resets the form', async () => {
+        const unmodified = {id: 'p1', surname: 'Muster', federalAssembly: false} as PersonUpdate;
+        host.person.set(unmodified);
+        await fixture.whenStable();
+        host.form().personForm.controls.federalAssembly.setValue(true);
+        host.form().personForm.markAsDirty();
+        await fixture.whenStable();
+        expect(legislaturePeriodsField().hidden).toBe(false);
+
+        // what person-data does on reset
+        host.form().personForm.reset(unmodified, {emitEvent: false});
+        host.form().personModification.set(unmodified);
+        await fixture.whenStable();
+
+        expect(legislaturePeriodsField().hidden).toBe(true);
+    });
+
+    it('should show the legislature periods when federal assembly is set programmatically', async () => {
+        host.person.set({id: 'p1', surname: 'Muster', federalAssembly: false} as PersonUpdate);
+        await fixture.whenStable();
+
+        host.form().personForm.controls.federalAssembly.setValue(true);
+        await fixture.whenStable();
+
+        expect(legislaturePeriodsField().hidden).toBe(false);
     });
 });

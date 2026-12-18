@@ -19,7 +19,7 @@ import {PersonOverviewComponent} from './person-overview/person-overview.compone
     templateUrl: './person-details.component.html',
     styleUrl: './person-details.component.scss',
     providers: [PersonDetailsService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTabGroup,
         MatTab,

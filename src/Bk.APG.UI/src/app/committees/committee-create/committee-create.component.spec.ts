@@ -1,5 +1,6 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
 import {Router} from '@angular/router';
 import {CommitteeCreate} from '@api/CommitteeCreate';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -41,7 +42,11 @@ describe('CommitteeCreateComponent', () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), MockComponents(CommitteeDataFormComponent, HelpTooltipComponent), CommitteeCreateComponent],
+            imports: [
+                MockPipe(TranslatePipe, (key: string) => key),
+                MockComponents(CommitteeDataFormComponent, HelpTooltipComponent),
+                CommitteeCreateComponent,
+            ],
             providers: [
                 {provide: CommitteesService, useValue: committeesServiceMock},
                 {provide: Router, useValue: routerMock},
@@ -109,5 +114,16 @@ describe('CommitteeCreateComponent', () => {
 
         expect(committeesServiceMock.createCommittee).toHaveBeenCalled();
         expect(notificationServiceMock.error).toHaveBeenCalledWith('committee.details.data.error');
+    });
+
+    it('should show the extra-parliamentary commission abbreviation when the data form reports one', async () => {
+        const heading = fixture.nativeElement.querySelector('h2') as HTMLElement;
+        const dataForm = fixture.debugElement.query(By.directive(CommitteeDataFormComponent)).componentInstance as CommitteeDataFormComponent;
+        expect(heading.textContent).not.toContain('committee.details.extraParliamentaryCommissionAbbreviation');
+
+        dataForm.isExtraParliamentaryCommmission.emit(true);
+        await fixture.whenStable();
+
+        expect(heading.textContent).toContain('committee.details.extraParliamentaryCommissionAbbreviation');
     });
 });

@@ -37,7 +37,7 @@ export type CommitteeTypeColumns =
     selector: 'apg-committee-type-list',
     templateUrl: './committee-type-list.component.html',
     styleUrl: './committee-type-list.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTable,
         MatColumnDef,

@@ -13,7 +13,7 @@ import {OnlinePublicationService} from './online-publication.service';
     selector: 'apg-online-publication',
     imports: [MatButton, MatButtonToggleGroup, MatButtonToggle, ObButtonDirective, ObSpinnerComponent, TranslatePipe],
     templateUrl: './online-publication.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './online-publication.component.scss',
 })
 export class OnlinePublicationComponent implements OnDestroy {

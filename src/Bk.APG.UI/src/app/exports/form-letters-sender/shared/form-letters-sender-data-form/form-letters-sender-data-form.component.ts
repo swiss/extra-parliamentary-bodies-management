@@ -40,7 +40,7 @@ interface FormLettersSenderForm {
     selector: 'apg-form-letters-sender-data-form',
     templateUrl: './form-letters-sender-data-form.component.html',
     styleUrl: './form-letters-sender-data-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

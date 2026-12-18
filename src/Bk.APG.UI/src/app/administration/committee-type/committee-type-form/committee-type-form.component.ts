@@ -27,7 +27,7 @@ interface CommitteeTypeForm {
     selector: 'apg-committee-type-form',
     templateUrl: './committee-type-form.component.html',
     styleUrl: './committee-type-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule, ObUnsavedChangesDirective, MatFormField, ObErrorMessagesDirective, MatLabel, MatInput, MatError, TranslatePipe],
 })
 export class CommitteeTypeFormComponent {

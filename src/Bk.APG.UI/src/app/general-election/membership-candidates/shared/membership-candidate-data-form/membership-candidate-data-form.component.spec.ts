@@ -1,10 +1,16 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {provideNativeDateAdapter} from '@angular/material/core';
 import {MembershipCandidateTermCalculation} from '@api/MembershipCandidateTermCalculation';
 import {MembershipCandidateUpdate} from '@api/MembershipCandidateUpdate';
+import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {WINDOW} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
+import {RichTextEditorComponent} from '@shared/rich-text-editor/rich-text-editor.component';
+import {MockPipe} from 'ng-mocks';
 import {of} from 'rxjs';
+import {labelledErrorServiceStub, RichTextEditorStubComponent, useFakeDebounceTimers} from '../../../../../../tests/component-test-helpers';
 import {ConfigsService} from '../../../../configs.service';
 import {federalDutyJustificationTexts} from '../../../../memberships/shared/federal-duty-justification';
 import {PersonsService} from '../../../../persons/persons.service';
@@ -237,5 +243,92 @@ describe('MembershipCandidateDataFormComponent', () => {
 
             expect(membershipCandidateServiceMock.calculateMembershipCandidateTerm).toHaveBeenCalled();
         });
+    });
+});
+
+// The parent page loads the candidate and the committee asynchronously and passes them in; the form must show the resulting state.
+describe('MembershipCandidateDataFormComponent rendering', () => {
+    let fixture: ComponentFixture<MembershipCandidateDataFormComponent>;
+
+    const shorterDutyError = () =>
+        (fixture.nativeElement.querySelector('apg-rich-text-editor[controlName="justificationShorterDuty"] + mat-error') as HTMLElement).textContent.trim();
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [MembershipCandidateDataFormComponent, MockPipe(TranslatePipe, (key: string) => key)],
+            providers: [
+                provideNativeDateAdapter(),
+                {provide: TranslateService, useValue: {instant: (key: string) => key}},
+                {provide: WINDOW, useValue: window},
+                {
+                    provide: MasterDataService,
+                    useValue: {
+                        electionOffices: signal([]),
+                        functions: signal([]),
+                        genders: signal([]),
+                        languages: signal([]),
+                        electionTypes: signal([]),
+                        membershipAdditions: signal([]),
+                    },
+                },
+                {provide: ErrorService, useValue: labelledErrorServiceStub},
+                {provide: PersonsService, useValue: {getPersonDetails: vi.fn(() => of({id: 'p1'}))}},
+                {
+                    provide: MembershipCandidateService,
+                    useValue: {calculateMembershipCandidateTerm: vi.fn(() => of({currentTermOfOffice: 4, estimatedTermOfOffice: 8}))},
+                },
+                {provide: ConfigsService, useValue: {frontendConfig: {entityIds: {gender: {femaleId: 'femaleId'}, electionOffice: {}}}}},
+            ],
+        });
+        TestBed.overrideComponent(MembershipCandidateDataFormComponent, {
+            remove: {imports: [RichTextEditorComponent]},
+            add: {imports: [RichTextEditorStubComponent]},
+        });
+        fixture = TestBed.createComponent(MembershipCandidateDataFormComponent);
+        await fixture.whenStable();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('should show the justification error of a loaded candidate and clear it when the loaded committee is not validated', async () => {
+        fixture.componentRef.setInput('membershipCandidateModification', {
+            id: 'c1',
+            beginDate: new Date(2024, 0, 1),
+            endDate: new Date(2027, 11, 31),
+            needsShorterDutyJustification: true,
+        });
+        await fixture.whenStable();
+
+        expect(shorterDutyError()).toBe('membership.details.justificationShorterDuty: required');
+
+        fixture.componentRef.setInput('generalElectionCommittee', {isValidated: false});
+        await fixture.whenStable();
+
+        expect(shorterDutyError()).toBe('');
+    });
+
+    it('should show the term of office calculated after the end date changed', async () => {
+        fixture.componentRef.setInput('membershipCandidateModification', {
+            id: 'c1',
+            beginDate: new Date(2024, 0, 1),
+            endDate: new Date(2027, 11, 31),
+            canEditEndDate: true,
+        });
+        await fixture.whenStable();
+
+        useFakeDebounceTimers();
+        fixture.componentInstance.membershipCandidateForm.controls.endDate.setValue(new Date(2031, 11, 31));
+        await vi.advanceTimersByTimeAsync(300);
+        await fixture.whenStable();
+
+        const termTexts = [...fixture.nativeElement.querySelectorAll('.term-of-office-text')].map((element: HTMLElement) =>
+            element.textContent.replace(/\s+/g, ' ').trim()
+        );
+        expect(termTexts).toEqual([
+            'membership.details.currentTermDuration: 4 membership.details.years',
+            'membership.details.estimatedTermDuration: 8 membership.details.years',
+        ]);
     });
 });

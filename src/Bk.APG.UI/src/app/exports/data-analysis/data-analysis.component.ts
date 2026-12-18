@@ -20,7 +20,7 @@ import {DataAnalysisService} from './data-analysis.service';
     selector: 'apg-data-analysis',
     templateUrl: './data-analysis.component.html',
     styleUrl: './data-analysis.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatCard,
         MatCardContent,
