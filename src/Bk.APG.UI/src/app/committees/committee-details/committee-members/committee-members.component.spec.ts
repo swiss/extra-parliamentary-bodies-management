@@ -9,6 +9,7 @@ import {TranslateService} from '@ngx-translate/core';
 import {ObGlobalEventsService, WINDOW} from '@oblique/oblique';
 import {MockService} from 'ng-mocks';
 import {of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {GeneralElectionService} from '../../../general-election/general-election.service';
 import {CommitteesService} from '../../committees.service';
 import {CommitteeDetailsService} from '../committee-details.service';
@@ -48,21 +49,16 @@ describe('CommitteeMembersComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [CommitteeMembersComponent],
-            providers: [
-                {provide: Router, useValue: routerMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
-                {provide: GeneralElectionService, useValue: mockGeneralElectionService},
-                {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
-                {provide: WINDOW, useValue: window},
-            ],
-        }).overrideComponent(CommitteeMembersComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(CommitteeMembersComponent, [
+            {provide: Router, useValue: routerMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
+            {provide: GeneralElectionService, useValue: mockGeneralElectionService},
+            {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
+            {provide: WINDOW, useValue: window},
+        ]);
 
         fixture = TestBed.createComponent(CommitteeMembersComponent);
         component = fixture.componentInstance;

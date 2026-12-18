@@ -25,23 +25,23 @@ public class LanguageBuilder
 
     public LanguageBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _uri = TestDataDefaults.NextUrl();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _uri = TestValues.NextUrl();
         _isDeleted = false;
-        _textDe = TestDataDefaults.NextWord();
-        _textFr = TestDataDefaults.NextWord();
-        _textIt = TestDataDefaults.NextWord();
-        _textRm = TestDataDefaults.NextWord();
-        _descriptionDe = TestDataDefaults.NextText();
-        _descriptionFr = TestDataDefaults.NextText();
-        _descriptionIt = TestDataDefaults.NextText();
-        _descriptionRm = TestDataDefaults.NextText();
-        _sort = TestDataDefaults.NextInt();
-        _oldId = TestDataDefaults.NextInt();
+        _textDe = TestValues.NextWord();
+        _textFr = TestValues.NextWord();
+        _textIt = TestValues.NextWord();
+        _textRm = TestValues.NextWord();
+        _descriptionDe = TestValues.NextText();
+        _descriptionFr = TestValues.NextText();
+        _descriptionIt = TestValues.NextText();
+        _descriptionRm = TestValues.NextText();
+        _sort = TestValues.NextInt();
+        _oldId = TestValues.NextInt();
     }
 
     public LanguageBuilder WithId(Guid id)

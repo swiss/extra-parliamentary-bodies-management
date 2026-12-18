@@ -12,11 +12,11 @@ public class LegislaturePeriodBuilder
 
     public LegislaturePeriodBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _electionDate = TestDataDefaults.PastDateOnly();
-        _startDate = TestDataDefaults.PastDateOnly();
-        _endDate = TestDataDefaults.FutureDateOnly();
-        _textDe = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _electionDate = TestValues.PastDateOnly();
+        _startDate = TestValues.PastDateOnly();
+        _endDate = TestValues.FutureDateOnly();
+        _textDe = TestValues.NextString();
     }
 
     public LegislaturePeriodBuilder WithId(Guid id)

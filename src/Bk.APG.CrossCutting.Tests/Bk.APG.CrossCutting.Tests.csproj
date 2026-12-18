@@ -5,6 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
+        <!-- Shared test-data builder library; contains no runnable NUnit fixtures. -->
         <IsTestProject>false</IsTestProject>
         <RootNamespace>Bk.APG.CrossCutting.Tests</RootNamespace>
     </PropertyGroup>

@@ -17,33 +17,33 @@ public class SalutationBuilder
     private readonly string _textIt;
     private readonly string _textRm;
     private string _descriptionDe;
-    private readonly string _descriptionFr;
-    private readonly string _descriptionIt;
-    private readonly string _descriptionRm;
+    private string _descriptionFr;
+    private string _descriptionIt;
+    private string _descriptionRm;
     private readonly int _sort;
     private readonly int _oldId;
     private Guid? _genderId;
 
     public SalutationBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _uri = TestDataDefaults.NextUrl();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _uri = TestValues.NextUrl();
         _isDeleted = false;
-        _textDe = TestDataDefaults.NextString();
-        _textFr = TestDataDefaults.NextString();
-        _textIt = TestDataDefaults.NextString();
-        _textRm = TestDataDefaults.NextString();
-        _descriptionDe = TestDataDefaults.NextString();
-        _descriptionFr = TestDataDefaults.NextString();
-        _descriptionIt = TestDataDefaults.NextString();
-        _descriptionRm = TestDataDefaults.NextString();
-        _sort = TestDataDefaults.NextInt();
-        _oldId = TestDataDefaults.NextInt();
-        _genderId = TestDataDefaults.NextGuid();
+        _textDe = TestValues.NextString();
+        _textFr = TestValues.NextString();
+        _textIt = TestValues.NextString();
+        _textRm = TestValues.NextString();
+        _descriptionDe = TestValues.NextString();
+        _descriptionFr = TestValues.NextString();
+        _descriptionIt = TestValues.NextString();
+        _descriptionRm = TestValues.NextString();
+        _sort = TestValues.NextInt();
+        _oldId = TestValues.NextInt();
+        _genderId = Guid.NewGuid();
     }
 
     public SalutationBuilder WithId(Guid id)
@@ -61,6 +61,24 @@ public class SalutationBuilder
     public SalutationBuilder WithDescriptionDe(string description)
     {
         _descriptionDe = description;
+        return this;
+    }
+
+    public SalutationBuilder WithDescriptionFr(string description)
+    {
+        _descriptionFr = description;
+        return this;
+    }
+
+    public SalutationBuilder WithDescriptionIt(string description)
+    {
+        _descriptionIt = description;
+        return this;
+    }
+
+    public SalutationBuilder WithDescriptionRm(string description)
+    {
+        _descriptionRm = description;
         return this;
     }
 

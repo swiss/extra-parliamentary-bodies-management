@@ -32,12 +32,12 @@ internal class DbUpdateConcurrencyExceptionFilterTests
 
         _filter.OnException(exceptionContext);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(exceptionContext.ExceptionHandled, Is.True);
             Assert.That(exceptionContext.Result, Is.InstanceOf<ConflictObjectResult>());
             Assert.That(((ConflictObjectResult)exceptionContext.Result!).StatusCode, Is.EqualTo(StatusCodes.Status409Conflict));
-        });
+        }
     }
 
     [Test]
@@ -47,11 +47,11 @@ internal class DbUpdateConcurrencyExceptionFilterTests
 
         _filter.OnException(exceptionContext);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(exceptionContext.ExceptionHandled, Is.False);
             Assert.That(exceptionContext.Result, Is.Null);
-        });
+        }
     }
 
     private static ExceptionContext CreateExceptionContext(Exception exception)

@@ -10,6 +10,7 @@ import {MasterDataService} from '@shared/master-data.service';
 import {MockService} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
 import {Mocked} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {GeneralElectionCommitteesService} from '../../general-election/ge-committees/ge-committees.service';
 import {FormLettersSenderService} from '../form-letters-sender/form-letters-sender.service';
@@ -79,34 +80,29 @@ describe('RecipientsComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [RecipientsComponent],
-            providers: [
-                {provide: WINDOW, useValue: window},
-                {provide: DOCUMENT, useValue: document},
-                {provide: RecipientsService, useValue: recipientsServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: GeneralElectionCommitteesService, useValue: generalElectionCommitteesServiceMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                provideNativeDateAdapter(),
-                {
-                    provide: AuthService,
-                    useValue: MockService(AuthService, {
-                        isAdmin$: of(true),
-                        isDepartmentUser$: of(false),
-                        isOfficeUser$: of(false),
-                        isSecretariatUser$: of(false),
-                        isObserver$: of(false),
-                    }),
-                },
-                {provide: FormLettersSenderService, useValue: formLettersSenderServiceMock},
-            ],
-        }).overrideComponent(RecipientsComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(RecipientsComponent, [
+            {provide: WINDOW, useValue: window},
+            {provide: DOCUMENT, useValue: document},
+            {provide: RecipientsService, useValue: recipientsServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: GeneralElectionCommitteesService, useValue: generalElectionCommitteesServiceMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            provideNativeDateAdapter(),
+            {
+                provide: AuthService,
+                useValue: MockService(AuthService, {
+                    isAdmin$: of(true),
+                    isDepartmentUser$: of(false),
+                    isOfficeUser$: of(false),
+                    isSecretariatUser$: of(false),
+                    isObserver$: of(false),
+                }),
+            },
+            {provide: FormLettersSenderService, useValue: formLettersSenderServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(RecipientsComponent);
         component = fixture.componentInstance;

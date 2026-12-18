@@ -11,6 +11,7 @@ import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {BehaviorSubject, of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {Role} from '../../../auth/Role';
 import {CommitteesService} from '../../../committees/committees.service';
@@ -121,23 +122,18 @@ describe('MembershipDataFormComponent', () => {
             getPersonsByName: vi.fn(),
         };
 
-        TestBed.configureTestingModule({
-            imports: [MembershipDataFormComponent],
-            providers: [
-                {provide: Router, useValue: routerMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: PersonsService, useValue: personsServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-            ],
-        }).overrideComponent(MembershipDataFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(MembershipDataFormComponent, [
+            {provide: Router, useValue: routerMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: PersonsService, useValue: personsServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(MembershipDataFormComponent);
         component = fixture.componentInstance;

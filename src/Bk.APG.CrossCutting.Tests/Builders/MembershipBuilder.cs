@@ -39,31 +39,31 @@ public class MembershipBuilder
 
     public MembershipBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _ogdId = TestDataDefaults.NextInt();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _personId = TestDataDefaults.NextGuid();
-        _committeeId = TestDataDefaults.NextGuid();
-        _maximumEmploymentLevel = TestDataDefaults.NextInt();
-        _beginDate = TestDataDefaults.PastDateOnly();
-        _endDate = TestDataDefaults.FutureDateOnly();
-        _electionTypeId = TestDataDefaults.NextGuid();
-        _functionId = TestDataDefaults.NextGuid();
-        _electionOfficeId = TestDataDefaults.NextGuid();
-        _membershipAdditionId = TestDataDefaults.NextGuid();
-        _justificationLongerDuty = TestDataDefaults.NextString();
-        _justificationShorterDuty = TestDataDefaults.NextString();
-        _justificationMemberInFederalDuty = TestDataDefaults.NextString();
-        _justificationMemberInFederalAssembly = TestDataDefaults.NextString();
-        _requirementsProfile = TestDataDefaults.NextString();
-        _remarks = TestDataDefaults.NextString();
-        _remarksStatus = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _ogdId = TestValues.NextInt();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _personId = Guid.NewGuid();
+        _committeeId = Guid.NewGuid();
+        _maximumEmploymentLevel = TestValues.NextInt();
+        _beginDate = TestValues.PastDateOnly();
+        _endDate = TestValues.FutureDateOnly();
+        _electionTypeId = Guid.NewGuid();
+        _functionId = Guid.NewGuid();
+        _electionOfficeId = Guid.NewGuid();
+        _membershipAdditionId = Guid.NewGuid();
+        _justificationLongerDuty = TestValues.NextString();
+        _justificationShorterDuty = TestValues.NextString();
+        _justificationMemberInFederalDuty = TestValues.NextString();
+        _justificationMemberInFederalAssembly = TestValues.NextString();
+        _requirementsProfile = TestValues.NextString();
+        _remarks = TestValues.NextString();
+        _remarksStatus = TestValues.NextString();
         _inCorrelationWithFederalDuty = false;
         _isDeleted = false;
-        _oldId = TestDataDefaults.NextInt();
+        _oldId = TestValues.NextInt();
     }
 
     public MembershipBuilder WithId(Guid id)

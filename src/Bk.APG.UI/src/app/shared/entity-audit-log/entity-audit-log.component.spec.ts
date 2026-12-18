@@ -3,6 +3,7 @@ import {EntityAuditLog} from '@api/EntityAuditLog';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {of, Subject} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {EntityAuditLogComponent} from './entity-audit-log.component';
 
 describe('EntityAuditLogComponent', () => {
@@ -46,12 +47,7 @@ describe('EntityAuditLogComponent', () => {
             ),
         };
 
-        TestBed.configureTestingModule({
-            imports: [EntityAuditLogComponent],
-            providers: [{provide: EntityAuditLogService, useValue: entityAuditLogServiceMock}],
-        }).overrideComponent(EntityAuditLogComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(EntityAuditLogComponent, [{provide: EntityAuditLogService, useValue: entityAuditLogServiceMock}]);
 
         fixture = TestBed.createComponent(EntityAuditLogComponent);
         fixture.componentRef.setInput('entityId', '123');

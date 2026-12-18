@@ -36,34 +36,34 @@ public class CommitteeTypeBuilder
 
     public CommitteeTypeBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _ogdId = TestDataDefaults.NextInt();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _uri = TestDataDefaults.NextUrl();
+        _id = Guid.NewGuid();
+        _ogdId = TestValues.NextInt();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _uri = TestValues.NextUrl();
         _isDeleted = false;
-        _textDe = TestDataDefaults.NextText();
-        _textFr = TestDataDefaults.NextText();
-        _textIt = TestDataDefaults.NextText();
-        _textRm = TestDataDefaults.NextText();
-        _descriptionDe = TestDataDefaults.NextText();
-        _descriptionFr = TestDataDefaults.NextText();
-        _descriptionIt = TestDataDefaults.NextText();
-        _descriptionRm = TestDataDefaults.NextText();
-        _sort = TestDataDefaults.NextInt();
-        _oldId = TestDataDefaults.NextInt();
-        _femaleThreshold = TestDataDefaults.NextDouble();
-        _maleThreshold = TestDataDefaults.NextDouble();
-        _germanMinimalThreshold = TestDataDefaults.NextInt();
-        _frenchMinimalThreshold = TestDataDefaults.NextInt();
-        _italianMinimalThreshold = TestDataDefaults.NextInt();
-        _romanshMinimalThreshold = TestDataDefaults.NextInt();
-        _germanThresholdPercentage = TestDataDefaults.NextDouble();
-        _frenchThresholdPercentage = TestDataDefaults.NextDouble();
-        _italianThresholdPercentage = TestDataDefaults.NextDouble();
-        _romanshThresholdPercentage = TestDataDefaults.NextDouble();
+        _textDe = TestValues.NextText();
+        _textFr = TestValues.NextText();
+        _textIt = TestValues.NextText();
+        _textRm = TestValues.NextText();
+        _descriptionDe = TestValues.NextText();
+        _descriptionFr = TestValues.NextText();
+        _descriptionIt = TestValues.NextText();
+        _descriptionRm = TestValues.NextText();
+        _sort = TestValues.NextInt();
+        _oldId = TestValues.NextInt();
+        _femaleThreshold = 25.0;
+        _maleThreshold = 25.0;
+        _germanMinimalThreshold = TestValues.NextInt();
+        _frenchMinimalThreshold = TestValues.NextInt();
+        _italianMinimalThreshold = TestValues.NextInt();
+        _romanshMinimalThreshold = TestValues.NextInt();
+        _germanThresholdPercentage = 25.0;
+        _frenchThresholdPercentage = 25.0;
+        _italianThresholdPercentage = 25.0;
+        _romanshThresholdPercentage = 25.0;
     }
 
     public CommitteeTypeBuilder WithId(Guid id)

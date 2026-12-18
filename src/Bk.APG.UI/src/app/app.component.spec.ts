@@ -5,6 +5,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateService} from '@ngx-translate/core';
 import {FroalaService} from '@shared/froala.service';
 import {BehaviorSubject, Subject} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../tests/component-test-helpers';
 import {AppComponent} from './app.component';
 import {AuthService} from './auth/auth.service';
 import {Role} from './auth/Role';
@@ -52,21 +53,16 @@ describe('AppComponent', () => {
     };
 
     beforeEach(async () => {
-        TestBed.configureTestingModule({
-            imports: [AppComponent],
-            providers: [
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-                {provide: GeneralElectionService, useValue: generalElectionServiceMock},
-                {provide: InformationService, useValue: informationServiceMock},
-                {provide: FroalaService, useValue: froalaServiceMock},
-                provideHttpClient(withXhr()),
-                provideHttpClientTesting(),
-            ],
-        }).overrideComponent(AppComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(AppComponent, [
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+            {provide: GeneralElectionService, useValue: generalElectionServiceMock},
+            {provide: InformationService, useValue: informationServiceMock},
+            {provide: FroalaService, useValue: froalaServiceMock},
+            provideHttpClient(withXhr()),
+            provideHttpClientTesting(),
+        ]);
 
         fixture = TestBed.createComponent(AppComponent);
         component = fixture.componentInstance;

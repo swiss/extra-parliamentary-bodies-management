@@ -5,6 +5,7 @@ import {Office} from '@api/Office';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
 import {BehaviorSubject} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
 import {CommitteesFilterComponent} from './committees-filter.component';
@@ -39,17 +40,12 @@ describe('CommitteesFilterComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [CommitteesFilterComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: Router, useValue: routerMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: SearchStorageService, useValue: searchStorageServiceMock},
-            ],
-        }).overrideComponent(CommitteesFilterComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(CommitteesFilterComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: Router, useValue: routerMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: SearchStorageService, useValue: searchStorageServiceMock},
+        ]);
 
         vi.useFakeTimers();
 

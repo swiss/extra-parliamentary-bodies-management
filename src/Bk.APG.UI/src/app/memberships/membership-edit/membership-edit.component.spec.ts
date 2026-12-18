@@ -9,6 +9,7 @@ import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {BehaviorSubject, of, throwError} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent, stubViewChild} from '../../../../tests/component-test-helpers';
 import {CommitteesService} from '../../committees/committees.service';
 import {PersonsService} from '../../persons/persons.service';
 import {MembershipsService} from '../memberships.service';
@@ -87,22 +88,17 @@ describe('MembershipEditComponent', () => {
             updateMembership: vi.fn().mockReturnValue(of({})),
         };
 
-        TestBed.configureTestingModule({
-            imports: [MembershipEditComponent],
-            providers: [
-                {provide: Router, useValue: routerMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: PersonsService, useValue: personsServiceMock},
-                {provide: MembershipsService, useValue: membershipsServiceMock},
-            ],
-        }).overrideComponent(MembershipEditComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(MembershipEditComponent, [
+            {provide: Router, useValue: routerMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: PersonsService, useValue: personsServiceMock},
+            {provide: MembershipsService, useValue: membershipsServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(MembershipEditComponent);
         component = fixture.componentInstance;
@@ -112,11 +108,8 @@ describe('MembershipEditComponent', () => {
             markAsTouched: vi.fn(),
             reset: vi.fn(),
         });
-        Object.defineProperty(component, 'formComponent', {
-            value: () => ({
-                buildMembershipModification: () => component.membershipToUpdate(),
-            }),
-            configurable: true,
+        stubViewChild(component, 'formComponent', {
+            buildMembershipModification: () => component.membershipToUpdate(),
         });
 
         fixture.detectChanges();

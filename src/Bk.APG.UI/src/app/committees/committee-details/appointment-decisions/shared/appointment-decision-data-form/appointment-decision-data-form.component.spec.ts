@@ -6,6 +6,7 @@ import {ObEUploadEventType, ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../../../tests/component-test-helpers';
 import {ConfigsService} from '../../../../../configs.service';
 import {AppointmentDecisionService} from '../../appointment-decision.service';
 import {AppointmentDecisionDataFormComponent} from './appointment-decision-data-form.component';
@@ -84,18 +85,13 @@ describe('AppointmentDecisionDataFormComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [AppointmentDecisionDataFormComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: AppointmentDecisionService, useValue: appointmentDecisionServiceMock},
-            ],
-        }).overrideComponent(AppointmentDecisionDataFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(AppointmentDecisionDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: AppointmentDecisionService, useValue: appointmentDecisionServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(AppointmentDecisionDataFormComponent);
         component = fixture.componentInstance;

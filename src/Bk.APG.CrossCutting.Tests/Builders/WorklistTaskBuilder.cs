@@ -34,26 +34,26 @@ public class WorklistTaskBuilder
 
     public WorklistTaskBuilder()
     {
-        _description = TestDataDefaults.NextSentence();
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _parentTaskId = TestDataDefaults.NextGuid();
-        _assignedToId = TestDataDefaults.NextGuid();
-        _assignedById = TestDataDefaults.NextGuid();
-        _dueDate = TestDataDefaults.FutureDateOnly();
-        _worklistTaskTypeId = TestDataDefaults.NextGuid();
-        _worklistTaskStateId = TestDataDefaults.NextGuid();
-        _committeeId = TestDataDefaults.NextGuid();
-        _membershipId = TestDataDefaults.NextGuid();
-        _personId = TestDataDefaults.NextGuid();
-        _generalElectionCommitteeId = TestDataDefaults.NextGuid();
-        _membershipCandidateId = TestDataDefaults.NextGuid();
-        _termOfOfficeDateId = TestDataDefaults.NextGuid();
-        _departmentId = TestDataDefaults.NextGuid();
-        _officeId = TestDataDefaults.NextGuid();
+        _description = TestValues.NextSentence();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _parentTaskId = Guid.NewGuid();
+        _assignedToId = Guid.NewGuid();
+        _assignedById = Guid.NewGuid();
+        _dueDate = TestValues.FutureDateOnly();
+        _worklistTaskTypeId = Guid.NewGuid();
+        _worklistTaskStateId = Guid.NewGuid();
+        _committeeId = Guid.NewGuid();
+        _membershipId = Guid.NewGuid();
+        _personId = Guid.NewGuid();
+        _generalElectionCommitteeId = Guid.NewGuid();
+        _membershipCandidateId = Guid.NewGuid();
+        _termOfOfficeDateId = Guid.NewGuid();
+        _departmentId = Guid.NewGuid();
+        _officeId = Guid.NewGuid();
     }
 
     public WorklistTaskBuilder WithId(Guid id)

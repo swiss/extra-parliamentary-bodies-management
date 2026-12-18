@@ -32,21 +32,21 @@ public class InterestBuilder
 
     public InterestBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _ogdId = TestDataDefaults.NextInt();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _personId = TestDataDefaults.NextGuid();
-        _text = TestDataDefaults.NextText();
-        _interestText = TestDataDefaults.NextText();
-        _beginDate = TestDataDefaults.PastDateOnly();
-        _endDate = TestDataDefaults.FutureDateOnly();
-        _uidOrganisationId = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _ogdId = TestValues.NextInt();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _personId = Guid.NewGuid();
+        _text = TestValues.NextText();
+        _interestText = TestValues.NextText();
+        _beginDate = TestValues.PastDateOnly();
+        _endDate = TestValues.FutureDateOnly();
+        _uidOrganisationId = TestValues.NextString();
         _isDeleted = false;
-        _rowVersion = TestDataDefaults.NextUInt();
-        _oldId = TestDataDefaults.NextInt();
+        _rowVersion = TestValues.NextUInt();
+        _oldId = TestValues.NextInt();
         _verifiedSuccessfully = false;
     }
 

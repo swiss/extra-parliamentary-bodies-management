@@ -16,14 +16,14 @@ public class GeneralLanguageMeasureBuilder
 
     public GeneralLanguageMeasureBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
+        _id = Guid.NewGuid();
         _departmentId = Guid.Parse("ABE93902-C1E9-4140-8457-D681BF31B809");
         _department = new DepartmentBuilder().Build();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _description = TestDataDefaults.NextString();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _description = TestValues.NextString();
     }
 
     public GeneralLanguageMeasureBuilder WithId(Guid id)

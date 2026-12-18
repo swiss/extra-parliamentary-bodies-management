@@ -7,6 +7,7 @@ import {Address} from '@api/Address';
 import {Office} from '@api/Office';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {ContactPointFormComponent} from './contact-point-form.component';
 
 describe('ContactPointFormComponent', () => {
@@ -28,18 +29,13 @@ describe('ContactPointFormComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [ContactPointFormComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: Router, useValue: routerMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(withXhr()),
-                provideHttpClientTesting(),
-            ],
-        }).overrideComponent(ContactPointFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(ContactPointFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: Router, useValue: routerMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            provideHttpClient(withXhr()),
+            provideHttpClientTesting(),
+        ]);
 
         fixture = TestBed.createComponent(ContactPointFormComponent);
         component = fixture.componentInstance;

@@ -14,11 +14,11 @@ public class ApgGeneralSettingsBuilder
 
     public ApgGeneralSettingsBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
         _isOgdExportActivated = false;
     }
 

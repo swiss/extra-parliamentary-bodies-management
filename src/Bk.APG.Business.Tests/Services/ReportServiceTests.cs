@@ -74,11 +74,11 @@ internal class ReportServiceTests
 
         var (fileName, content) = await _service.GetReport(filterDto);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(fileName, Is.EqualTo("electoral.docx"));
             Assert.That(content, Is.SameAs(expectedStream));
-        });
+        }
         await _electoralListService.Received(1).GenerateDocument(filterDto, expectedTemplate);
     }
 
@@ -91,19 +91,23 @@ internal class ReportServiceTests
 
         var (fileName, content) = await _service.GetReport(filterDto);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(fileName, Is.EqualTo("compare.docx"));
             Assert.That(content, Is.SameAs(expectedStream));
-        });
+        }
         await _compareListService.Received(1).GenerateDocument(filterDto);
     }
 
-    [TestCase("de", "Templates/Vacancies_Report_German.docx")]
-    [TestCase("fr", "Templates/Vacancies_Report_French.docx")]
-    [TestCase("it", "Templates/Vacancies_Report_Italian.docx")]
-    public async Task GetReport_ForVacancies_SelectsCultureTemplateAndExcludesBkDepartment(string cultureName, string expectedTemplatePath)
+    [TestCaseSource(typeof(ReportTestCases), nameof(ReportTestCases.ReportCultures))]
+    public async Task GetReport_ForVacancies_SelectsCultureTemplateAndExcludesBkDepartment(string cultureName)
     {
+        var expectedTemplatePath = cultureName switch
+        {
+            "fr" => "Templates/Vacancies_Report_French.docx",
+            "it" => "Templates/Vacancies_Report_Italian.docx",
+            _ => "Templates/Vacancies_Report_German.docx"
+        };
         var eda = new DepartmentBuilder().WithUri("https://example.com/dept/eda").Build();
         var bk = new DepartmentBuilder().WithUri(Department.BkUri).Build();
         var committee = new CommitteeBuilder()
@@ -133,7 +137,7 @@ internal class ReportServiceTests
 
         var (fileName, content) = await _service.GetReport(filterDto);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(fileName, Does.EndWith(".docx"));
             Assert.That(content, Is.SameAs(expectedStream));
@@ -141,7 +145,7 @@ internal class ReportServiceTests
             Assert.That(capturedDto!.OnlyReleased, Is.True);
             Assert.That(capturedDto.TermOfOfficeDateRange, Does.Contain("2028").And.Contain("2031"));
             Assert.That(capturedDto.Departments, Is.Not.Null);
-            Assert.That(capturedDto.Departments!.Any(d => d.Name == bk.GetText()), Is.False);
-        });
+            Assert.That(capturedDto.Departments, Has.None.Matches<ReportDepartmentWithCommitteesDto>(d => d.Name == bk.GetText()));
+        }
     }
 }

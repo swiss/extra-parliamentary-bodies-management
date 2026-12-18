@@ -3,6 +3,7 @@ import {TranslateService} from '@ngx-translate/core';
 import {ObEUploadEventType, ObIUploadEvent} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {FormLettersSenderDataFormComponent} from './form-letters-sender-data-form.component';
 
 describe('FormLettersSenderDataFormComponent', () => {
@@ -24,16 +25,11 @@ describe('FormLettersSenderDataFormComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [FormLettersSenderDataFormComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
-            ],
-        }).overrideComponent(FormLettersSenderDataFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(FormLettersSenderDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
+        ]);
 
         fixture = TestBed.createComponent(FormLettersSenderDataFormComponent);
         component = fixture.componentInstance;

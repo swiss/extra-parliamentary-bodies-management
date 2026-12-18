@@ -50,7 +50,7 @@ internal class CommitteeMapperTests
         var committeeDetailDto = CommitteeMapper.ToCommitteeDetailDto(committee);
 
         Assert.That(committeeDetailDto, Is.Not.Null);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(committeeDetailDto.Id, Is.EqualTo(committee.Id));
             Assert.That(committeeDetailDto.CommitteeNumber, Is.EqualTo(committee.CommitteeNumber));
@@ -115,7 +115,7 @@ internal class CommitteeMapperTests
             Assert.That(committeeDetailDto.NeedsAttentionSecretariat, Is.EqualTo(committee.NeedsAttentionSecretariat));
             Assert.That(committeeDetailDto.NeedsAttentionBasicData, Is.EqualTo(committee.NeedsAttentionBasicData));
             Assert.That(committeeDetailDto.NeedsAttentionMembershipExpired, Is.EqualTo(committee.NeedsAttentionMembershipExpired));
-        });
+        }
     }
 
     [Test]
@@ -126,7 +126,7 @@ internal class CommitteeMapperTests
         var committeeDetailDto = CommitteeMapper.ToCommitteeDetailDto(committee);
 
         Assert.That(committeeDetailDto, Is.Not.Null);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(committeeDetailDto.IsPercentageBased, Is.False);
             Assert.That(committeeDetailDto.GermanThreshold, Is.EqualTo(2));
@@ -137,7 +137,7 @@ internal class CommitteeMapperTests
             Assert.That(committeeDetailDto.ItalianQuota, Is.EqualTo(0));
             Assert.That(committeeDetailDto.RomanshThreshold, Is.EqualTo(0));
             Assert.That(committeeDetailDto.RomanshQuota, Is.EqualTo(0));
-        });
+        }
     }
 
     [Test]

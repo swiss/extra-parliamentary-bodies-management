@@ -5,6 +5,7 @@ import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap, Rou
 import {PersonMembership} from '@api/PersonMembership';
 import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {BehaviorSubject, of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {PersonsService} from '../../persons.service';
 import {PersonDetailsService} from '../person-details.service';
 import {PersonMembershipsComponent} from './person-memberships.component';
@@ -40,18 +41,13 @@ describe('PersonMembershipsComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
 
-        TestBed.configureTestingModule({
-            imports: [PersonMembershipsComponent],
-            providers: [
-                {provide: Router, useValue: routerMock},
-                {provide: PersonsService, useValue: personsServiceMock},
-                {provide: PersonDetailsService, useValue: personDetailsServiceMock},
-                {provide: ActivatedRoute, useValue: routeMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-            ],
-        }).overrideComponent(PersonMembershipsComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(PersonMembershipsComponent, [
+            {provide: Router, useValue: routerMock},
+            {provide: PersonsService, useValue: personsServiceMock},
+            {provide: PersonDetailsService, useValue: personDetailsServiceMock},
+            {provide: ActivatedRoute, useValue: routeMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(PersonMembershipsComponent);
         component = fixture.componentInstance;

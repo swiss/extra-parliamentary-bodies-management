@@ -49,7 +49,7 @@ internal class FormLetterSenderCreateValidatorTests
         var result = _validator.Validate(dto);
 
         var propertyNames = result.Errors.Select(e => e.PropertyName).Distinct().ToList();
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(result.IsValid, Is.False);
             Assert.That(propertyNames, Does.Contain(nameof(FormLetterSenderCreateDto.Description)));
@@ -66,7 +66,7 @@ internal class FormLetterSenderCreateValidatorTests
             Assert.That(propertyNames, Does.Contain(nameof(FormLetterSenderCreateDto.Zip)));
             Assert.That(propertyNames, Does.Contain(nameof(FormLetterSenderCreateDto.SenderFunctionId)));
             Assert.That(propertyNames, Does.Contain(nameof(FormLetterSenderCreateDto.DepartmentId)));
-        });
+        }
     }
 
     [Test]
@@ -77,11 +77,11 @@ internal class FormLetterSenderCreateValidatorTests
 
         var result = _validator.Validate(dto);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors.Any(e => e.PropertyName == nameof(FormLetterSenderCreateDto.Email)), Is.True);
-        });
+            Assert.That(result.Errors.Select(e => e.PropertyName), Does.Contain(nameof(FormLetterSenderCreateDto.Email)));
+        }
     }
 
     [Test]
@@ -93,12 +93,12 @@ internal class FormLetterSenderCreateValidatorTests
 
         var result = _validator.Validate(dto);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(result.IsValid, Is.False);
-            Assert.That(result.Errors.Any(e => e.PropertyName == nameof(FormLetterSenderCreateDto.Phone)), Is.True);
-            Assert.That(result.Errors.Any(e => e.PropertyName == nameof(FormLetterSenderCreateDto.Website)), Is.True);
-        });
+            Assert.That(result.Errors.Select(e => e.PropertyName), Does.Contain(nameof(FormLetterSenderCreateDto.Phone)));
+            Assert.That(result.Errors.Select(e => e.PropertyName), Does.Contain(nameof(FormLetterSenderCreateDto.Website)));
+        }
     }
 
     [TestCase("sig.png", 1024, true)]

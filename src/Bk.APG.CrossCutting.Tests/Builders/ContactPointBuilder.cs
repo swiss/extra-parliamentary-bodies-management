@@ -39,34 +39,34 @@ public class ContactPointBuilder
 
     public ContactPointBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _ogdId = TestDataDefaults.NextInt();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _committeeId = TestDataDefaults.NextGuid();
-        _contactPointTypeId = TestDataDefaults.NextGuid();
-        _companyName = TestDataDefaults.NextString();
-        _section = TestDataDefaults.NextString();
-        _beginDate = TestDataDefaults.PastDateOnly();
-        _endDate = TestDataDefaults.FutureDateOnly();
-        _street = TestDataDefaults.NextStreet();
-        _poBox = TestDataDefaults.NextString();
-        _zip = TestDataDefaults.NextZip();
-        _city = TestDataDefaults.NextCity();
-        _phone = TestDataDefaults.NextPhone();
-        _email = TestDataDefaults.NextEmail();
-        _surname = TestDataDefaults.NextWord();
-        _givenname = TestDataDefaults.NextWord();
-        _title = TestDataDefaults.NextWord();
-        _languageId = TestDataDefaults.NextGuid();
-        _genderId = TestDataDefaults.NextGuid();
-        _personalPhone = TestDataDefaults.NextPhone();
-        _personalMobile = TestDataDefaults.NextPhone();
-        _personalEmail = TestDataDefaults.NextEmail();
+        _id = Guid.NewGuid();
+        _ogdId = TestValues.NextInt();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _committeeId = Guid.NewGuid();
+        _contactPointTypeId = Guid.NewGuid();
+        _companyName = TestValues.NextString();
+        _section = TestValues.NextString();
+        _beginDate = TestValues.PastDateOnly();
+        _endDate = TestValues.FutureDateOnly();
+        _street = TestValues.NextStreet();
+        _poBox = TestValues.NextString();
+        _zip = TestValues.DefaultZip;
+        _city = TestValues.NextCity();
+        _phone = TestValues.DefaultPhone;
+        _email = TestValues.NextEmail();
+        _surname = TestValues.NextWord();
+        _givenname = TestValues.NextWord();
+        _title = TestValues.NextWord();
+        _languageId = Guid.NewGuid();
+        _genderId = Guid.NewGuid();
+        _personalPhone = TestValues.DefaultPhone;
+        _personalMobile = TestValues.DefaultPhone;
+        _personalEmail = TestValues.NextEmail();
         _releasePersonData = false;
-        _oldId = TestDataDefaults.NextInt();
+        _oldId = TestValues.NextInt();
     }
 
     public ContactPointBuilder WithId(Guid id)

@@ -17,14 +17,14 @@ public class MembershipCandidateLogMessageBuilder
 
     public MembershipCandidateLogMessageBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _generalElectionCommitteeId = TestDataDefaults.NextGuid();
-        _personId = TestDataDefaults.NextGuid();
-        _logMessage = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _generalElectionCommitteeId = Guid.NewGuid();
+        _personId = Guid.NewGuid();
+        _logMessage = TestValues.NextString();
     }
 
     public MembershipCandidateLogMessageBuilder WithId(Guid id)

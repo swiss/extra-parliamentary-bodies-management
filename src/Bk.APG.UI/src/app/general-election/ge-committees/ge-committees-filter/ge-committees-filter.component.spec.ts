@@ -7,6 +7,7 @@ import {MasterDataService} from '@shared/master-data.service';
 import {EiamAssignmentService} from '@shared/services/eiam-assignment.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
 import {BehaviorSubject, of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionCommitteesFilterComponent} from './ge-committees-filter.component';
 
@@ -44,18 +45,13 @@ describe('GeCommitteesFilterComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [GeneralElectionCommitteesFilterComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: Router, useValue: routerMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: EiamAssignmentService, useValue: eiamAssignmentServiceMock},
-                {provide: SearchStorageService, useValue: searchStorageServiceMock},
-            ],
-        }).overrideComponent(GeneralElectionCommitteesFilterComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(GeneralElectionCommitteesFilterComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: Router, useValue: routerMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: EiamAssignmentService, useValue: eiamAssignmentServiceMock},
+            {provide: SearchStorageService, useValue: searchStorageServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(GeneralElectionCommitteesFilterComponent);
         component = fixture.componentInstance;

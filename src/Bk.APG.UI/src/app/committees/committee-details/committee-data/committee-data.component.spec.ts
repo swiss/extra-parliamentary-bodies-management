@@ -10,6 +10,7 @@ import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/obliqu
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent, stubViewChild} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionService} from '../../../general-election/general-election.service';
 import {CommitteesService} from '../../committees.service';
@@ -84,24 +85,19 @@ describe('CommitteeDataComponent', () => {
             isGeneralElectionVisible: vi.fn(),
         } as any;
 
-        TestBed.configureTestingModule({
-            imports: [CommitteeDataComponent],
-            providers: [
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: Router, useValue: routerMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
-                {provide: EntityAuditLogService, useValue: entityAuditLogServiceMock},
-                {provide: MatDialog, useValue: matDialogMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: GeneralElectionService, useValue: mockGeneralElectionService},
-            ],
-        }).overrideComponent(CommitteeDataComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(CommitteeDataComponent, [
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: Router, useValue: routerMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
+            {provide: EntityAuditLogService, useValue: entityAuditLogServiceMock},
+            {provide: MatDialog, useValue: matDialogMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: GeneralElectionService, useValue: mockGeneralElectionService},
+        ]);
 
         fixture = TestBed.createComponent(CommitteeDataComponent);
         component = fixture.componentInstance;
@@ -116,12 +112,9 @@ describe('CommitteeDataComponent', () => {
         });
         component.form = form;
         component.committeeUpdate = signal({} as unknown as CommitteeUpdate);
-        Object.defineProperty(component, 'formComponent', {
-            value: () => ({
-                buildCommitteeModification: () => component.committeeUpdate(),
-                markEndDateAsSaved: vi.fn(),
-            }),
-            configurable: true,
+        stubViewChild(component, 'formComponent', {
+            buildCommitteeModification: () => component.committeeUpdate(),
+            markEndDateAsSaved: vi.fn(),
         });
 
         (committeesServiceMock.getCommitteeForUpdate as Mock).mockReturnValue(of({id: '123', committeeNumber: 1337, isActive: true}));
@@ -210,11 +203,7 @@ describe('CommitteeDataComponent', () => {
                 markEndDateAsSaved: vi.fn(),
             };
 
-            // Override the viewChild to return our mock
-            Object.defineProperty(component, 'formComponent', {
-                value: () => formComponentMock,
-                writable: true,
-            });
+            stubViewChild(component, 'formComponent', formComponentMock);
 
             (matDialogMock.open as Mock).mockReturnValue(dialogRefMock);
         });

@@ -18,15 +18,15 @@ public class EiamAssignmentBuilder
 
     public EiamAssignmentBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _externalId = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _externalId = TestValues.NextString();
         _role = Role.Admin;
         _committee = null;
-        _committeeId = TestDataDefaults.NextGuid();
+        _committeeId = Guid.NewGuid();
         _department = null;
         _children = [];
-        _departmentId = TestDataDefaults.NextGuid();
-        _parentId = TestDataDefaults.NextGuid();
+        _departmentId = Guid.NewGuid();
+        _parentId = Guid.NewGuid();
         _parent = null;
     }
 

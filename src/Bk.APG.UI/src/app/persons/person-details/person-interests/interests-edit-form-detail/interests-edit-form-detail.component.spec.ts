@@ -6,6 +6,7 @@ import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {PersonInterestsService} from '../person-interests.service';
 import {InterestsEditFormDetailComponent} from './interests-edit-form-detail.component';
 
@@ -29,18 +30,13 @@ describe('InterestsEditFormDetailComponent', () => {
     } as unknown as Partial<MasterDataService>;
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [InterestsEditFormDetailComponent],
-            providers: [
-                {provide: PersonInterestsService, useValue: personInterestsServiceMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(withXhr()),
-                provideHttpClientTesting(),
-            ],
-        }).overrideComponent(InterestsEditFormDetailComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(InterestsEditFormDetailComponent, [
+            {provide: PersonInterestsService, useValue: personInterestsServiceMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            provideHttpClient(withXhr()),
+            provideHttpClientTesting(),
+        ]);
 
         fixture = TestBed.createComponent(InterestsEditFormDetailComponent);
         component = fixture.componentInstance;

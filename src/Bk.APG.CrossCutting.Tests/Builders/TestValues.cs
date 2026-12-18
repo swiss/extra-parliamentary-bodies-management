@@ -1,20 +1,18 @@
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
-internal static class TestDataDefaults
+internal static class TestValues
 {
+    public const int DefaultBirthYear = 1980;
+    public const string DefaultZip = "3000";
+    public const string DefaultPhone = "+41 44 123 45 67";
+
     private static int _counter;
 
     public static int NextInt() => Interlocked.Increment(ref _counter);
 
     public static uint NextUInt() => (uint)NextInt();
 
-    public static double NextDouble() => 25.0;
-
-    public static bool NextBool() => false;
-
-    public static Guid NextGuid() => Guid.NewGuid();
-
-    public static string NextString(string prefix = "text") => $"{prefix}-{NextInt()}";
+    public static string NextString() => $"text-{NextInt()}";
 
     public static string NextWord() => $"word{NextInt()}";
 
@@ -28,17 +26,11 @@ internal static class TestDataDefaults
 
     public static string NextLastName() => $"Last{NextInt()}";
 
-    public static int BirthYear() => 1980;
-
     public static string NextCompanyName() => $"Company {NextInt()}";
 
     public static string NextStreet() => $"Teststrasse {NextInt()}";
 
-    public static string NextZip() => "3000";
-
     public static string NextCity() => $"Bern {NextInt()}";
-
-    public static string NextPhone() => "+41 44 123 45 67";
 
     public static string NextUrl() => $"https://example.com/{NextInt()}";
 

@@ -25,22 +25,22 @@ public class AddressBuilder
 
     public AddressBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _companyName = TestDataDefaults.NextCompanyName();
-        _street = TestDataDefaults.NextStreet();
-        _poBox = TestDataDefaults.NextString();
-        _zip = TestDataDefaults.NextZip();
-        _city = TestDataDefaults.NextCity();
-        _cantonId = TestDataDefaults.NextGuid();
-        _countryId = TestDataDefaults.NextGuid();
-        _phone = TestDataDefaults.NextPhone();
-        _mobile = TestDataDefaults.NextPhone();
-        _email = TestDataDefaults.NextEmail();
-        _oldId = TestDataDefaults.NextInt();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _companyName = TestValues.NextCompanyName();
+        _street = TestValues.NextStreet();
+        _poBox = TestValues.NextString();
+        _zip = TestValues.DefaultZip;
+        _city = TestValues.NextCity();
+        _cantonId = Guid.NewGuid();
+        _countryId = Guid.NewGuid();
+        _phone = TestValues.DefaultPhone;
+        _mobile = TestValues.DefaultPhone;
+        _email = TestValues.NextEmail();
+        _oldId = TestValues.NextInt();
     }
 
     public AddressBuilder WithId(Guid id)

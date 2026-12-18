@@ -10,6 +10,7 @@ import {MasterDataService} from '@shared/master-data.service';
 import {MockService} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
 import {Mocked} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {CommitteesService} from '../../committees/committees.service';
 import {ReportType} from '../ReportType';
@@ -69,32 +70,27 @@ describe('RequestsAndReportsComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [RequestsAndReportsComponent],
-            providers: [
-                {provide: WINDOW, useValue: window},
-                {provide: DOCUMENT, useValue: document},
-                {provide: RequestsAndReportsService, useValue: requestsAndReportsServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {
-                    provide: AuthService,
-                    useValue: MockService(AuthService, {
-                        isAdmin$: of(true),
-                        isDepartmentUser$: of(false),
-                        isOfficeUser$: of(false),
-                        isSecretariatUser$: of(false),
-                        isObserver$: of(false),
-                    }),
-                },
-            ],
-        }).overrideComponent(RequestsAndReportsComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(RequestsAndReportsComponent, [
+            {provide: WINDOW, useValue: window},
+            {provide: DOCUMENT, useValue: document},
+            {provide: RequestsAndReportsService, useValue: requestsAndReportsServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {
+                provide: AuthService,
+                useValue: MockService(AuthService, {
+                    isAdmin$: of(true),
+                    isDepartmentUser$: of(false),
+                    isOfficeUser$: of(false),
+                    isSecretariatUser$: of(false),
+                    isObserver$: of(false),
+                }),
+            },
+        ]);
 
         fixture = TestBed.createComponent(RequestsAndReportsComponent);
         component = fixture.componentInstance;

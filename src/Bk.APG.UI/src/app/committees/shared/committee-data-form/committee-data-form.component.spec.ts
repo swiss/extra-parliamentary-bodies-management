@@ -10,6 +10,7 @@ import {Office} from '@api/Office';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {BehaviorSubject} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {Role} from '../../../auth/Role';
 import {ConfigsService} from '../../../configs.service';
@@ -78,17 +79,12 @@ describe('CommitteeDataFormComponent', () => {
 
     beforeEach(() => {
         extraFixtures = [];
-        TestBed.configureTestingModule({
-            imports: [CommitteeDataFormComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-            ],
-        }).overrideComponent(CommitteeDataFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(CommitteeDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+        ]);
 
         updateFixture = TestBed.createComponent(CommitteeDataFormComponent);
 

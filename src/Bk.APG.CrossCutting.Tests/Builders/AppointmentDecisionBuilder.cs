@@ -32,23 +32,23 @@ public class AppointmentDecisionBuilder
 
     public AppointmentDecisionBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _appointmentDecisionDate = DateOnly.FromDateTime(TestDataDefaults.PastDateTime());
-        _text = TestDataDefaults.NextCompanyName();
-        _link = TestDataDefaults.NextStreet();
-        _fileReferenceGermanId = TestDataDefaults.NextGuid();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _appointmentDecisionDate = DateOnly.FromDateTime(TestValues.PastDateTime());
+        _text = TestValues.NextCompanyName();
+        _link = TestValues.NextStreet();
+        _fileReferenceGermanId = Guid.NewGuid();
         _fileReferenceGerman = new DocumentStorageBuilder().WithId((Guid)_fileReferenceGermanId).Build();
-        _fileReferenceFrenchId = TestDataDefaults.NextGuid();
-        _fileReferenceItalianId = TestDataDefaults.NextGuid();
-        _fileReferenceRomanshId = TestDataDefaults.NextGuid();
-        _committeeId = TestDataDefaults.NextGuid();
-        _appointmentDecisionTypeId = TestDataDefaults.NextGuid();
-        _appointmentDecisionLinkTypeId = TestDataDefaults.NextGuid();
-        _oldId = TestDataDefaults.NextInt();
+        _fileReferenceFrenchId = Guid.NewGuid();
+        _fileReferenceItalianId = Guid.NewGuid();
+        _fileReferenceRomanshId = Guid.NewGuid();
+        _committeeId = Guid.NewGuid();
+        _appointmentDecisionTypeId = Guid.NewGuid();
+        _appointmentDecisionLinkTypeId = Guid.NewGuid();
+        _oldId = TestValues.NextInt();
     }
 
     public AppointmentDecisionBuilder WithId(Guid id)

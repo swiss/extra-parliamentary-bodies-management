@@ -25,23 +25,23 @@ public class MembershipAdditionBuilder
 
     public MembershipAdditionBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _uri = TestDataDefaults.NextUrl();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _uri = TestValues.NextUrl();
         _isDeleted = false;
-        _textDe = TestDataDefaults.NextString();
-        _textFr = TestDataDefaults.NextString();
-        _textIt = TestDataDefaults.NextString();
-        _textRm = TestDataDefaults.NextString();
-        _descriptionDe = TestDataDefaults.NextString();
-        _descriptionFr = TestDataDefaults.NextString();
-        _descriptionIt = TestDataDefaults.NextString();
-        _descriptionRm = TestDataDefaults.NextString();
-        _sort = TestDataDefaults.NextInt();
-        _oldId = TestDataDefaults.NextInt();
+        _textDe = TestValues.NextString();
+        _textFr = TestValues.NextString();
+        _textIt = TestValues.NextString();
+        _textRm = TestValues.NextString();
+        _descriptionDe = TestValues.NextString();
+        _descriptionFr = TestValues.NextString();
+        _descriptionIt = TestValues.NextString();
+        _descriptionRm = TestValues.NextString();
+        _sort = TestValues.NextInt();
+        _oldId = TestValues.NextInt();
     }
 
     public MembershipAdditionBuilder WithId(Guid id)

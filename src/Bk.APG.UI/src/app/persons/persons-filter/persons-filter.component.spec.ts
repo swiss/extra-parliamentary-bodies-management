@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
 import {BehaviorSubject} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
 import {PersonsFilterComponent} from './persons-filter.component';
@@ -35,17 +36,12 @@ describe('PersonFilterComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [PersonsFilterComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: Router, useValue: routerMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: SearchStorageService, useValue: searchStorageServiceMock},
-            ],
-        }).overrideComponent(PersonsFilterComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(PersonsFilterComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: Router, useValue: routerMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: SearchStorageService, useValue: searchStorageServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(PersonsFilterComponent);
         component = fixture.componentInstance;

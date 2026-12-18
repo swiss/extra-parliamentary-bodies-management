@@ -9,8 +9,8 @@ public class CouncilBuilder
 
     public CouncilBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _textDe = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _textDe = TestValues.NextString();
     }
 
     public CouncilBuilder WithId(Guid id)

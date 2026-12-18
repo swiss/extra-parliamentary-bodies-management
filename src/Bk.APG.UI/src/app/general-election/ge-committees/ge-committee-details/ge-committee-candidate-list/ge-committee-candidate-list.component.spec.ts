@@ -11,6 +11,7 @@ import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@obliqu
 import {DOCUMENT} from '@shared/injection.tokens';
 import {MasterDataService} from '@shared/master-data.service';
 import {of, Subject, throwError} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../../auth/auth.service';
 import {GeneralElectionCommitteesService} from '../../ge-committees.service';
 import {GeneralElectionCommitteeDetailsService} from '../ge-committee-details.service';
@@ -133,25 +134,20 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             updateGeneralElectionCommitteeVacancies: vi.fn(),
         };
 
-        TestBed.configureTestingModule({
-            imports: [GeneralElectionCommitteeCandidateListComponent],
-            providers: [
-                FormBuilder,
-                {provide: GeneralElectionCommitteeCandidateListService, useValue: membershipCandidateListServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: GeneralElectionCommitteeDetailsService, useValue: generalElectionCommitteeDetailsServiceMock},
-                {provide: GeneralElectionCommitteesService, useValue: generalElectionCommitteeServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
-                {provide: WINDOW, useValue: window},
-                {provide: DOCUMENT, useValue: document},
-                provideHttpClient(withXhr()),
-            ],
-        }).overrideComponent(GeneralElectionCommitteeCandidateListComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(GeneralElectionCommitteeCandidateListComponent, [
+            FormBuilder,
+            {provide: GeneralElectionCommitteeCandidateListService, useValue: membershipCandidateListServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: GeneralElectionCommitteeDetailsService, useValue: generalElectionCommitteeDetailsServiceMock},
+            {provide: GeneralElectionCommitteesService, useValue: generalElectionCommitteeServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
+            {provide: WINDOW, useValue: window},
+            {provide: DOCUMENT, useValue: document},
+            provideHttpClient(withXhr()),
+        ]);
 
         fixture = TestBed.createComponent(GeneralElectionCommitteeCandidateListComponent);
         component = fixture.componentInstance;

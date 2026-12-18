@@ -42,11 +42,12 @@ internal class CompareListServiceTests
         Assert.That(async () => await _service.GenerateDocument(null!), Throws.TypeOf<ArgumentNullException>());
     }
 
-    [TestCase("de", "Templates/Compare_List_German.docx")]
-    [TestCase("fr", "Templates/Compare_List_French.docx")]
-    [TestCase("it", "Templates/Compare_List_German.docx")]
-    public async Task GenerateDocument_FiltersDepartmentsAndCommitteeTypesAndSelectsTemplate(string cultureName, string expectedTemplatePath)
+    [TestCaseSource(typeof(ReportTestCases), nameof(ReportTestCases.ReportCultures))]
+    public async Task GenerateDocument_WithMixedDepartmentsAndCommitteeTypes_FiltersAndSelectsCultureTemplate(string cultureName)
     {
+        var expectedTemplatePath = cultureName == "fr"
+            ? "Templates/Compare_List_French.docx"
+            : "Templates/Compare_List_German.docx";
         var allowedType = new CommitteeTypeBuilder().WithId(CommitteeType.AuthoritiesCommissionGuid).Build();
         var excludedType = new CommitteeTypeBuilder().WithId(Guid.NewGuid()).Build();
         var eda = new DepartmentBuilder().WithUri("https://example.com/dept/eda").Build();
@@ -92,7 +93,7 @@ internal class CompareListServiceTests
 
         var (fileName, content) = await _service.GenerateDocument(filterDto);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(fileName, Does.EndWith(".docx"));
             Assert.That(content, Is.SameAs(expectedStream));
@@ -101,8 +102,8 @@ internal class CompareListServiceTests
             Assert.That(capturedDto.EndYear, Is.EqualTo("2028"));
             Assert.That(capturedDto.CommitteeTypes!.Select(t => t.CommitteeTypeId), Is.EquivalentTo(new[] { CommitteeType.AuthoritiesCommissionGuid }));
             Assert.That(capturedDto.CommitteeTypes!.Single().Departments!.Select(d => d.DepartmentId), Is.EquivalentTo(new[] { eda.Id }));
-            Assert.That(capturedDto.NewCommittees!.Count(), Is.EqualTo(1));
-            Assert.That(capturedDto.DisbandedCommittees!.Count(), Is.EqualTo(1));
-        });
+            Assert.That(capturedDto.NewCommittees, Has.Exactly(1).Items);
+            Assert.That(capturedDto.DisbandedCommittees, Has.Exactly(1).Items);
+        }
     }
 }

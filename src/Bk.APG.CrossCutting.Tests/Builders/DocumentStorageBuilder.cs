@@ -15,13 +15,13 @@ public class DocumentStorageBuilder
 
     public DocumentStorageBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _documentName = TestDataDefaults.NextString();
-        _documentStorageId = TestDataDefaults.NextString();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _documentName = TestValues.NextString();
+        _documentStorageId = TestValues.NextString();
     }
 
     public DocumentStorageBuilder WithId(Guid id)

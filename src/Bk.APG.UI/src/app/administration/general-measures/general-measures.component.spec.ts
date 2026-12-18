@@ -10,6 +10,7 @@ import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/obliqu
 import {MasterDataService} from '@shared/master-data.service';
 import {of, throwError} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {GeneralMeasuresComponent} from './general-measures.component';
 import {GeneralMeasuresService} from './general-measures.service';
 
@@ -96,20 +97,15 @@ describe('GeneralMeasuresComponent', () => {
             instant: vi.fn((key: string) => key),
         };
 
-        TestBed.configureTestingModule({
-            imports: [GeneralMeasuresComponent],
-            providers: [
-                {provide: MasterDataService, useValue: mockMasterDataService},
-                {provide: GeneralMeasuresService, useValue: mockGeneralMeasuresService},
-                {provide: ObNotificationService, useValue: mockNotificationService},
-                {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
-                {provide: MatDialog, useValue: mockDialog},
-                {provide: TranslateService, useValue: mockTranslateService},
-                provideHttpClient(withXhr()),
-            ],
-        }).overrideComponent(GeneralMeasuresComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(GeneralMeasuresComponent, [
+            {provide: MasterDataService, useValue: mockMasterDataService},
+            {provide: GeneralMeasuresService, useValue: mockGeneralMeasuresService},
+            {provide: ObNotificationService, useValue: mockNotificationService},
+            {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
+            {provide: MatDialog, useValue: mockDialog},
+            {provide: TranslateService, useValue: mockTranslateService},
+            provideHttpClient(withXhr()),
+        ]);
 
         fixture = TestBed.createComponent(GeneralMeasuresComponent);
         component = fixture.componentInstance;

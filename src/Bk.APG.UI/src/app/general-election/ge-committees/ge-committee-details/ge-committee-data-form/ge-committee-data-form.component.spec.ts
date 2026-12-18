@@ -9,6 +9,7 @@ import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {BehaviorSubject} from 'rxjs';
 import {MockInstance} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../../auth/auth.service';
 import {ConfigsService} from '../../../../configs.service';
 import {GeneralElectionCommitteeDataFormComponent} from './ge-committee-data-form.component';
@@ -62,17 +63,12 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [GeneralElectionCommitteeDataFormComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-            ],
-        }).overrideComponent(GeneralElectionCommitteeDataFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(GeneralElectionCommitteeDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(GeneralElectionCommitteeDataFormComponent);
         component = fixture.componentInstance;

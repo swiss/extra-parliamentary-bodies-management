@@ -6,6 +6,7 @@ import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
 import {worklistSearchStorageKey} from '@shared/storage-keys';
 import {of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {WorklistFilterComponent} from './worklist-filter.component';
 
@@ -45,17 +46,12 @@ describe('WorklistFilterComponent', () => {
         vi.useFakeTimers();
         searchStorageServiceMock.getParams.mockReturnValue(undefined);
 
-        TestBed.configureTestingModule({
-            imports: [WorklistFilterComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: AuthService, useValue: {isAdmin$: of(true), isDepartmentUser$: of(false)}},
-                {provide: Router, useValue: routerMock},
-                {provide: SearchStorageService, useValue: searchStorageServiceMock},
-            ],
-        }).overrideComponent(WorklistFilterComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(WorklistFilterComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: AuthService, useValue: {isAdmin$: of(true), isDepartmentUser$: of(false)}},
+            {provide: Router, useValue: routerMock},
+            {provide: SearchStorageService, useValue: searchStorageServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(WorklistFilterComponent);
         component = fixture.componentInstance;

@@ -50,7 +50,7 @@ internal class FormLetterServiceTests
 
     [TestCase("single", "word", ".docx")]
     [TestCase("combined", "pdf", ".pdf")]
-    public async Task CreateFormLetterAsZipFile_GeneratesExpectedArchiveEntriesAndSortsRecipients(string exportType, string exportFileType, string expectedExtension)
+    public async Task CreateFormLetterAsZipFile_WithSelectedCandidates_CreatesSortedArchiveEntry(string exportType, string exportFileType, string expectedExtension)
     {
         var senderId = Guid.NewGuid();
         var department = new DepartmentBuilder().Build();
@@ -65,25 +65,7 @@ internal class FormLetterServiceTests
             DepartmentId = department.Id,
             Office = office,
             OfficeId = office.Id,
-            SenderFunction = new FormLetterSenderFunction
-            {
-                Id = Guid.NewGuid(),
-                Uri = "https://example.com/fn",
-                TextDe = "Leiter",
-                TextFr = "Chef",
-                TextIt = "Capo",
-                TextRm = "Chef",
-                DescriptionDe = "Leiter",
-                DescriptionFr = "Chef",
-                DescriptionIt = "Capo",
-                DescriptionRm = "Chef",
-                IsDeleted = false,
-                Sort = 1,
-                Created = DateTime.UtcNow,
-                Modified = DateTime.UtcNow,
-                CreatedBy = "test@example.com",
-                ModifiedBy = "test@example.com"
-            },
+            SenderFunction = new FormLetterSenderFunctionBuilder().Build(),
             StreetGerman = "Bundesgasse 1",
             CityGerman = "Bern",
             StreetFrench = "Rue Fédérale 1",
@@ -115,15 +97,15 @@ internal class FormLetterServiceTests
 
         var candidate1 = new MembershipCandidateBuilder()
             .WithPerson(personZ)
+            .WithElectionTypeId(ElectionType.NewElectionGuid)
             .WithIsSelected(true)
             .Build();
-        candidate1.ElectionTypeId = ElectionType.NewElectionGuid;
 
         var candidate2 = new MembershipCandidateBuilder()
             .WithPerson(personA)
+            .WithElectionTypeId(ElectionType.ReElectionGuid)
             .WithIsSelected(true)
             .Build();
-        candidate2.ElectionTypeId = ElectionType.ReElectionGuid;
 
         var geCommittee = new GeneralElectionCommitteeBuilder()
             .WithGermanDescription("Test Committee Alpha")
@@ -158,13 +140,13 @@ internal class FormLetterServiceTests
         var (fileName, content) = await _service.CreateFormLetterAsZipFile(filterDto);
 
         using var archive = new ZipArchive(content, ZipArchiveMode.Read);
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(fileName, Does.EndWith(".zip"));
             Assert.That(archive.Entries, Has.Count.EqualTo(1));
             Assert.That(archive.Entries[0].Name, Does.EndWith($"_DE{expectedExtension}"));
             Assert.That(capturedReport, Is.Not.Null);
             Assert.That(capturedReport!.Memberships!.Select(m => m.Surname).ToArray(), Is.EqualTo(new[] { "Aebi", "Zimmermann" }));
-        });
+        }
     }
 }

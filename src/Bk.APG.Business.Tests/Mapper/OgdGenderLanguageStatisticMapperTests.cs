@@ -54,7 +54,7 @@ internal class OgdGenderLanguageStatisticMapperTests
         var ns = OgdExportConstants.NamespaceCommitteeGenderLanguageStatistic;
         var valuesByPredicate = row.Values.ToDictionary(v => v.Predicate, v => v.Object);
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(row.KeyUri, Is.EqualTo($"{ns}:42"));
             Assert.That(row.KeyDimensionLinks.Select(k => k.Predicate), Is.EquivalentTo(new[]
@@ -71,13 +71,8 @@ internal class OgdGenderLanguageStatisticMapperTests
             Assert.That(valuesByPredicate[$"{ns}:frenchCount"], Is.EqualTo("3"));
             Assert.That(valuesByPredicate[$"{ns}:italianCount"], Is.EqualTo("1"));
             Assert.That(valuesByPredicate[$"{ns}:romanshCount"], Is.EqualTo("1"));
-            Assert.That(row.Values.Select(v => v.Predicate).Distinct().Count(), Is.EqualTo(row.Values.Count));
-            Assert.That(row.Values.All(v =>
-                !string.IsNullOrWhiteSpace(v.ShapePropertyMetadata?.NameDe) &&
-                !string.IsNullOrWhiteSpace(v.ShapePropertyMetadata?.NameFr) &&
-                !string.IsNullOrWhiteSpace(v.ShapePropertyMetadata?.NameIt) &&
-                !string.IsNullOrWhiteSpace(v.ShapePropertyMetadata?.NameEn)), Is.True);
-        });
+            OgdObservationAssertions.AssertValidDimensionValues(row);
+        }
     }
 
     [Test]
@@ -92,12 +87,12 @@ internal class OgdGenderLanguageStatisticMapperTests
         var row = OgdGenderLanguageStatisticMapper.ToGenderLanguageStatisticObservation(dto);
         var ns = OgdExportConstants.NamespaceCommitteeGenderLanguageStatistic;
 
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(row.KeyUri, Is.EqualTo($"{ns}:{OgdExportConstants.NamespaceCommitteeType}-3"));
             Assert.That(row.KeyDimensionLinks, Has.Count.EqualTo(1));
             Assert.That(row.KeyDimensionLinks[0].Predicate, Is.EqualTo($"{ns}:hasCommitteeType"));
-        });
+        }
     }
 
     [Test]

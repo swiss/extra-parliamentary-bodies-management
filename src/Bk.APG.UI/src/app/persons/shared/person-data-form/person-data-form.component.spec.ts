@@ -13,6 +13,7 @@ import {AddressService} from '@shared/address.service';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {ConfigsService} from '../../../configs.service';
 import {PersonsService} from '../../persons.service';
@@ -91,21 +92,16 @@ describe('PersonDataFormComponent', () => {
     };
 
     beforeEach(() => {
-        TestBed.configureTestingModule({
-            imports: [PersonDataFormComponent],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: PersonsService, useValue: personsServiceMock},
-                {provide: AddressService, useValue: addressServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-            ],
-        }).overrideComponent(PersonDataFormComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(PersonDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: PersonsService, useValue: personsServiceMock},
+            {provide: AddressService, useValue: addressServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(PersonDataFormComponent);
         component = fixture.componentInstance;

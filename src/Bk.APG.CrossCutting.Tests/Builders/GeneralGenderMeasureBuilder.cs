@@ -16,14 +16,14 @@ public class GeneralGenderMeasureBuilder
 
     public GeneralGenderMeasureBuilder()
     {
-        _id = TestDataDefaults.NextGuid();
+        _id = Guid.NewGuid();
         _departmentId = Guid.Parse("ACC1370E-9A87-413F-89EB-EA1FE7B3A724");
         _department = new DepartmentBuilder().Build();
-        _created = TestDataDefaults.PastDateTime();
-        _createdBy = TestDataDefaults.NextEmail();
-        _modified = TestDataDefaults.PastDateTime();
-        _modifiedBy = TestDataDefaults.NextEmail();
-        _description = TestDataDefaults.NextString();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _description = TestValues.NextString();
     }
 
     public GeneralGenderMeasureBuilder WithId(Guid id)

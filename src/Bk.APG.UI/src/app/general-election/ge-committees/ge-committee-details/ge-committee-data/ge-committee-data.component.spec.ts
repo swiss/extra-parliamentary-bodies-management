@@ -11,6 +11,7 @@ import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.comp
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
 import {of, Subject, throwError} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent, stubViewChild} from '../../../../../../tests/component-test-helpers';
 import {GeneralElectionCommitteeDetailsService} from '../ge-committee-details.service';
 import {GeneralElectionCommitteeDataComponent} from './ge-committee-data.component';
 import {GeneralElectionCommitteeDataService} from './ge-committee-data.service';
@@ -78,33 +79,25 @@ describe('GeneralElectionCommitteeDataComponent', () => {
         notificationServiceMock = {success: vi.fn(), warning: vi.fn(), error: vi.fn()};
         dialogMock = {open: vi.fn()};
 
-        TestBed.configureTestingModule({
-            imports: [GeneralElectionCommitteeDataComponent],
-            providers: [
-                {provide: GeneralElectionCommitteeDataService, useValue: dataServiceMock},
-                {provide: GeneralElectionCommitteeDetailsService, useValue: detailsServiceMock},
-                {provide: Router, useValue: routerMock},
-                {
-                    provide: ActivatedRoute,
-                    useValue: {snapshot: {params: {id: 'ge-123'}} as unknown as ActivatedRouteSnapshot},
-                },
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
-                {provide: EntityAuditLogService, useValue: {reload$: entityAuditLogReload$}},
-                {provide: MatDialog, useValue: dialogMock},
-            ],
-        }).overrideComponent(GeneralElectionCommitteeDataComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(GeneralElectionCommitteeDataComponent, [
+            {provide: GeneralElectionCommitteeDataService, useValue: dataServiceMock},
+            {provide: GeneralElectionCommitteeDetailsService, useValue: detailsServiceMock},
+            {provide: Router, useValue: routerMock},
+            {
+                provide: ActivatedRoute,
+                useValue: {snapshot: {params: {id: 'ge-123'}} as unknown as ActivatedRouteSnapshot},
+            },
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
+            {provide: EntityAuditLogService, useValue: {reload$: entityAuditLogReload$}},
+            {provide: MatDialog, useValue: dialogMock},
+        ]);
 
         fixture = TestBed.createComponent(GeneralElectionCommitteeDataComponent);
         component = fixture.componentInstance;
-        Object.defineProperty(component, 'formComponent', {
-            value: () => ({
-                committeeForm: formMock as unknown as FormGroup,
-                buildCommitteeModification: buildCommitteeModificationMock,
-            }),
-            configurable: true,
+        stubViewChild(component, 'formComponent', {
+            committeeForm: formMock as unknown as FormGroup,
+            buildCommitteeModification: buildCommitteeModificationMock,
         });
         detailsServiceMock.reload$.next();
         fixture.detectChanges();

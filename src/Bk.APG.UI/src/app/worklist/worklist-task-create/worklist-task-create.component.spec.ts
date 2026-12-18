@@ -12,6 +12,7 @@ import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.comp
 import {MasterDataService} from '@shared/master-data.service';
 import {EiamAssignmentService} from '@shared/services/eiam-assignment.service';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {ConfigsService} from '../../configs.service';
 import {GeneralElectionCommitteesService} from '../../general-election/ge-committees/ge-committees.service';
@@ -95,27 +96,22 @@ describe('WorklistTaskCreateComponent', () => {
             },
         } as Partial<ConfigsService>;
 
-        TestBed.configureTestingModule({
-            imports: [WorklistTaskCreateComponent],
-            providers: [
-                FormBuilder,
-                {provide: MasterDataService, useValue: mockMasterDataService},
-                {provide: WorklistService, useValue: mockWorklistService},
-                {provide: ObNotificationService, useValue: mockNotificationService},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: GeneralElectionService, useValue: {}},
-                {provide: ConfigsService, useValue: configsServiceMock},
-                {provide: Router, useValue: mockRouter},
-                {provide: EiamAssignmentService, useValue: mockEiamAssignmentService},
-                {provide: AuthService, useValue: mockAuthService},
-                {provide: GeneralElectionCommitteesService, useValue: mockGeneralElectionCommitteesService},
-                {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
-                {provide: MatDialog, useValue: mockDialog},
-                provideHttpClient(withXhr()),
-            ],
-        }).overrideComponent(WorklistTaskCreateComponent, {
-            set: {template: '', imports: []},
-        });
+        configureLogicOnlyComponent(WorklistTaskCreateComponent, [
+            FormBuilder,
+            {provide: MasterDataService, useValue: mockMasterDataService},
+            {provide: WorklistService, useValue: mockWorklistService},
+            {provide: ObNotificationService, useValue: mockNotificationService},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: GeneralElectionService, useValue: {}},
+            {provide: ConfigsService, useValue: configsServiceMock},
+            {provide: Router, useValue: mockRouter},
+            {provide: EiamAssignmentService, useValue: mockEiamAssignmentService},
+            {provide: AuthService, useValue: mockAuthService},
+            {provide: GeneralElectionCommitteesService, useValue: mockGeneralElectionCommitteesService},
+            {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
+            {provide: MatDialog, useValue: mockDialog},
+            provideHttpClient(withXhr()),
+        ]);
 
         fixture = TestBed.createComponent(WorklistTaskCreateComponent);
         component = fixture.componentInstance;
