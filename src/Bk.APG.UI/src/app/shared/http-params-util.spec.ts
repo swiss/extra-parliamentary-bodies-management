@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpParams} from '@angular/common/http';
 import {PagingParameters} from '../../api/PagingParameters';
 import {SortParameter} from '../../api/SortParameter';

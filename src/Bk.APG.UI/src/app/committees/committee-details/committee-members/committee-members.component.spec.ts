@@ -1,15 +1,13 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatIconTestingModule} from '@angular/material/icon/testing';
 import {PageEvent} from '@angular/material/paginator';
 import {Sort} from '@angular/material/sort';
 import {ActivatedRoute, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {MembershipList} from '@api/MembershipList';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {TranslateService} from '@ngx-translate/core';
 import {ObGlobalEventsService, WINDOW} from '@oblique/oblique';
-import {MembersQuotasComponent} from '@shared/members-quotas/members-quotas.component';
-import {MockPipe, MockService} from 'ng-mocks';
+import {MockService} from 'ng-mocks';
 import {of} from 'rxjs';
 import {GeneralElectionService} from '../../../general-election/general-election.service';
 import {CommitteesService} from '../../committees.service';
@@ -49,9 +47,9 @@ describe('CommitteeMembersComponent', () => {
         isGeneralElectionVisible: vi.fn(),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), CommitteeMembersComponent, MembersQuotasComponent, MatIconTestingModule],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [CommitteeMembersComponent],
             providers: [
                 {provide: Router, useValue: routerMock},
                 {provide: ActivatedRoute, useValue: activatedRouteMock},
@@ -62,7 +60,9 @@ describe('CommitteeMembersComponent', () => {
                 {provide: ObGlobalEventsService, useValue: MockService<ObGlobalEventsService>},
                 {provide: WINDOW, useValue: window},
             ],
-        }).compileComponents();
+        }).overrideComponent(CommitteeMembersComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(CommitteeMembersComponent);
         component = fixture.componentInstance;

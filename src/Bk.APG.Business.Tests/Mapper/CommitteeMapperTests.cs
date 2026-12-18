@@ -43,14 +43,11 @@ internal class CommitteeMapperTests
     }
 
     [Test]
-    public void ToCommitteeDetailDto_ShouldMapCorrectly()
+    public void ToCommitteeDetailDto_WithPercentageBasedCommitteeType_ShouldMapQuotasAndThresholds()
     {
-        var committee = GenerateTestData();
+        var committee = GenerateTestData(isPercentageBased: true);
 
         var committeeDetailDto = CommitteeMapper.ToCommitteeDetailDto(committee);
-
-        var activeMembers = committee.Memberships.Where(x => x.IsActive || x.NeedsAttention).ToList();
-        var activeMembersCount = activeMembers.Count;
 
         Assert.That(committeeDetailDto, Is.Not.Null);
         Assert.Multiple(() =>
@@ -74,8 +71,8 @@ internal class CommitteeMapperTests
             Assert.That(committeeDetailDto.EndDate, Is.EqualTo(committee.EndDate));
             Assert.That(committeeDetailDto.TermOfOffice, Is.EqualTo(committee.TermOfOffice!.GetText()));
             Assert.That(committeeDetailDto.Period4YearsInGeneralElection, Is.True);
-            Assert.That(committeeDetailDto.MembersCount, Is.EqualTo(activeMembersCount));
-            Assert.That(committeeDetailDto.MinimalMembers, Is.EqualTo(committee.MinimalMembers));
+            Assert.That(committeeDetailDto.MembersCount, Is.EqualTo(2));
+            Assert.That(committeeDetailDto.MinimalMembers, Is.EqualTo(5));
             Assert.That(committeeDetailDto.MaximalMembers, Is.EqualTo(committee.MaximalMembers));
             Assert.That(committeeDetailDto.VacanciesGeneralElection, Is.EqualTo(committee.VacanciesGeneralElection));
             Assert.That(committeeDetailDto.AdditionalAuthorityMembers, Is.EqualTo(committee.AdditionalAuthorityMembers));
@@ -85,28 +82,26 @@ internal class CommitteeMapperTests
             Assert.That(committeeDetailDto.IsDeleted, Is.EqualTo(committee.IsDeleted));
             Assert.That(committeeDetailDto.IsActive, Is.EqualTo(committee.IsActive));
             Assert.That(committeeDetailDto.CanCreateMembership, Is.EqualTo(committee.CanCreateMembership));
-            Assert.That(committeeDetailDto.VacanciesInCurrentTermOfOffice, Is.EqualTo(activeMembersCount - committee.MinimalMembers >= 0 ? 0 : (activeMembersCount - committee.MinimalMembers) * -1));
+            Assert.That(committeeDetailDto.VacanciesInCurrentTermOfOffice, Is.EqualTo(3));
 
             Assert.That(committeeDetailDto.JustificationMembers, Is.EqualTo(committee.JustificationMembers));
 
-            Assert.That(committeeDetailDto.FemaleThreshold, Is.EqualTo(committee.CommitteeType!.FemaleThreshold));
-            Assert.That(committeeDetailDto.FemaleQuota, Is.EqualTo(activeMembersCount > 0 ? (double)activeMembers.Count(x => x.Person!.Gender!.Uri == Gender.Female) / activeMembersCount * 100 : 0));
-            Assert.That(committeeDetailDto.MaleThreshold, Is.EqualTo(committee.CommitteeType!.MaleThreshold));
-            Assert.That(committeeDetailDto.MaleQuota, Is.EqualTo(activeMembersCount > 0 ? (double)activeMembers.Count(x => x.Person!.Gender!.Uri == Gender.Male) / activeMembersCount * 100 : 0));
+            Assert.That(committeeDetailDto.FemaleThreshold, Is.EqualTo(30.0));
+            Assert.That(committeeDetailDto.FemaleQuota, Is.EqualTo(50.0));
+            Assert.That(committeeDetailDto.MaleThreshold, Is.EqualTo(30.0));
+            Assert.That(committeeDetailDto.MaleQuota, Is.EqualTo(50.0));
             Assert.That(committeeDetailDto.JustificationGenders, Is.EqualTo(committee.JustificationGenders));
             Assert.That(committeeDetailDto.MeasuresGenders, Is.EqualTo(committee.MeasuresGenders));
 
-            var committeeType = committee.CommitteeType!;
-            var isPercentageBased = committeeType.GermanThresholdPercentage is not null;
-            Assert.That(committeeDetailDto.IsPercentageBased, Is.EqualTo(isPercentageBased));
-            Assert.That(committeeDetailDto.GermanThreshold, Is.EqualTo((isPercentageBased ? committeeType.GermanThresholdPercentage : committeeType.GermanMinimalThreshold) ?? 0));
-            Assert.That(committeeDetailDto.GermanQuota, Is.EqualTo(isPercentageBased ? committee.GermanQuota : committee.GermanCount));
-            Assert.That(committeeDetailDto.FrenchThreshold, Is.EqualTo((isPercentageBased ? committeeType.FrenchThresholdPercentage : committeeType.FrenchMinimalThreshold) ?? 0));
-            Assert.That(committeeDetailDto.FrenchQuota, Is.EqualTo(isPercentageBased ? committee.FrenchQuota : committee.FrenchCount));
-            Assert.That(committeeDetailDto.ItalianThreshold, Is.EqualTo((isPercentageBased ? committeeType.ItalianThresholdPercentage : committeeType.ItalianMinimalThreshold) ?? 0));
-            Assert.That(committeeDetailDto.ItalianQuota, Is.EqualTo(isPercentageBased ? committee.ItalianQuota : committee.ItalianCount));
-            Assert.That(committeeDetailDto.RomanshThreshold, Is.EqualTo((isPercentageBased ? committeeType.RomanshThresholdPercentage : committeeType.RomanshMinimalThreshold) ?? 0));
-            Assert.That(committeeDetailDto.RomanshQuota, Is.EqualTo(isPercentageBased ? committee.RomanshQuota : committee.RomanshCount));
+            Assert.That(committeeDetailDto.IsPercentageBased, Is.True);
+            Assert.That(committeeDetailDto.GermanThreshold, Is.EqualTo(65.5));
+            Assert.That(committeeDetailDto.GermanQuota, Is.EqualTo(50.0));
+            Assert.That(committeeDetailDto.FrenchThreshold, Is.EqualTo(22.8));
+            Assert.That(committeeDetailDto.FrenchQuota, Is.EqualTo(50.0));
+            Assert.That(committeeDetailDto.ItalianThreshold, Is.EqualTo(8.4));
+            Assert.That(committeeDetailDto.ItalianQuota, Is.EqualTo(0.0));
+            Assert.That(committeeDetailDto.RomanshThreshold, Is.EqualTo(0.6));
+            Assert.That(committeeDetailDto.RomanshQuota, Is.EqualTo(0.0));
             Assert.That(committeeDetailDto.JustificationLanguages, Is.EqualTo(committee.JustificationLanguages));
             Assert.That(committeeDetailDto.MeasuresLanguages, Is.EqualTo(committee.MeasuresLanguages));
 
@@ -120,6 +115,28 @@ internal class CommitteeMapperTests
             Assert.That(committeeDetailDto.NeedsAttentionSecretariat, Is.EqualTo(committee.NeedsAttentionSecretariat));
             Assert.That(committeeDetailDto.NeedsAttentionBasicData, Is.EqualTo(committee.NeedsAttentionBasicData));
             Assert.That(committeeDetailDto.NeedsAttentionMembershipExpired, Is.EqualTo(committee.NeedsAttentionMembershipExpired));
+        });
+    }
+
+    [Test]
+    public void ToCommitteeDetailDto_WithCountBasedCommitteeType_ShouldMapCountsAndMinimalThresholds()
+    {
+        var committee = GenerateTestData(isPercentageBased: false);
+
+        var committeeDetailDto = CommitteeMapper.ToCommitteeDetailDto(committee);
+
+        Assert.That(committeeDetailDto, Is.Not.Null);
+        Assert.Multiple(() =>
+        {
+            Assert.That(committeeDetailDto.IsPercentageBased, Is.False);
+            Assert.That(committeeDetailDto.GermanThreshold, Is.EqualTo(2));
+            Assert.That(committeeDetailDto.GermanQuota, Is.EqualTo(1));
+            Assert.That(committeeDetailDto.FrenchThreshold, Is.EqualTo(1));
+            Assert.That(committeeDetailDto.FrenchQuota, Is.EqualTo(1));
+            Assert.That(committeeDetailDto.ItalianThreshold, Is.EqualTo(1));
+            Assert.That(committeeDetailDto.ItalianQuota, Is.EqualTo(0));
+            Assert.That(committeeDetailDto.RomanshThreshold, Is.EqualTo(0));
+            Assert.That(committeeDetailDto.RomanshQuota, Is.EqualTo(0));
         });
     }
 
@@ -290,18 +307,36 @@ internal class CommitteeMapperTests
         });
     }
 
-    private static Committee GenerateTestData()
+    private static Committee GenerateTestData(bool isPercentageBased = true)
     {
-        var person1 = new PersonBuilder().WithLanguage(new LanguageBuilder().Build()).WithGender(new GenderBuilder().Build()).Build();
-        var person2 = new PersonBuilder().WithLanguage(new LanguageBuilder().Build()).WithGender(new GenderBuilder().Build()).Build();
+        var person1 = new PersonBuilder()
+            .WithLanguage(new LanguageBuilder().WithUri(Language.GermanUri).Build())
+            .WithGender(new GenderBuilder().WithUri(Gender.Female).Build())
+            .Build();
+        var person2 = new PersonBuilder()
+            .WithLanguage(new LanguageBuilder().WithUri(Language.FrenchUri).Build())
+            .WithGender(new GenderBuilder().WithUri(Gender.Male).Build())
+            .Build();
+
+        var committeeTypeBuilder = new CommitteeTypeBuilder()
+            .WithFemaleAndMaleThreshold(30.0, 30.0);
+
+        committeeTypeBuilder = isPercentageBased
+            ? committeeTypeBuilder
+                .WithLanguagesPercentageThreshold(65.5, 22.8, 8.4, 0.6)
+                .WithLanguagesThreshold(null, null, null, null)
+            : committeeTypeBuilder
+                .WithLanguagesPercentageThreshold(null, null, null, null)
+                .WithLanguagesThreshold(2, 1, 1, 0);
 
         var committee = new CommitteeBuilder()
             .WithBeginDate(DateOnly.FromDateTime(DateTime.Now.AddDays(-3)))
             .WithEndDate(DateOnly.FromDateTime(DateTime.Now.AddDays(2)))
+            .WithMinimalMembers(5)
             .WithDepartment(new DepartmentBuilder().Build())
             .WithOffice(new OfficeBuilder().Build())
             .WithTermOfOffice(new TermOfOfficeBuilder().WithId(TermOfOffice.Period4YearsInGeneralElectionGuid).Build())
-            .WithCommitteeType(new CommitteeTypeBuilder().Build())
+            .WithCommitteeType(committeeTypeBuilder.Build())
             .WithCommitteeLevel(new CommitteeLevelBuilder().WithId(CommitteeLevel.FederalCouncilGuid).Build())
             .Build();
 

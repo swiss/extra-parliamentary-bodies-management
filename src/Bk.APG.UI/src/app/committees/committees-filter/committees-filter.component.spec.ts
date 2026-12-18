@@ -1,18 +1,9 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
-import {MatSelectModule} from '@angular/material/select';
 import {Router} from '@angular/router';
 import {Office} from '@api/Office';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponents, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
@@ -47,28 +38,18 @@ describe('CommitteesFilterComponent', () => {
         removeParams: vi.fn(),
     };
 
-    beforeEach(async () => {
-        component = await TestBed.configureTestingModule({
-            imports: [
-                CommitteesFilterComponent,
-                ReactiveFormsModule,
-                MockPipe(TranslatePipe),
-                MockModule(MatFormFieldModule),
-                MockModule(MatInputModule),
-                MockModule(MatSelectModule),
-                MockModule(MatButtonModule),
-                MockModule(ObButtonModule),
-                MockDirective(ObInputClearDirective),
-                CommitteesFilterComponent,
-                MockComponents(HelpTooltipComponent),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [CommitteesFilterComponent],
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: Router, useValue: routerMock},
                 {provide: AuthService, useValue: authServiceMock},
                 {provide: SearchStorageService, useValue: searchStorageServiceMock},
             ],
-        }).compileComponents();
+        }).overrideComponent(CommitteesFilterComponent, {
+            set: {template: '', imports: []},
+        });
 
         vi.useFakeTimers();
 

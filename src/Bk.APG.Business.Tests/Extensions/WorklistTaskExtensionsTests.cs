@@ -9,12 +9,6 @@ internal class WorklistTaskExtensionsTests
 {
     private WorklistTask _worklistTask = null!;
 
-    [SetUp]
-    public void Setup()
-    {
-        _worklistTask = new WorklistTaskBuilder().Build();
-    }
-
     [TestFixture]
     internal class GetCanBeForwarded : WorklistTaskExtensionsTests
     {

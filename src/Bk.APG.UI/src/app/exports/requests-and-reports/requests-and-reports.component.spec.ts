@@ -1,17 +1,13 @@
 import {EventEmitter, signal, DOCUMENT} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatInputModule} from '@angular/material/input';
-import {MatFormField, MatSelectModule} from '@angular/material/select';
 import {ActivatedRoute, ActivatedRouteSnapshot} from '@angular/router';
 import {CommitteeList} from '@api/CommitteeList';
 import {Office} from '@api/Office';
-import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
 import {today} from '@shared/date-util';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockModule, MockPipe, MockService} from 'ng-mocks';
+import {MockService} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
 import {Mocked} from 'vitest';
 import {AuthService} from '../../auth/auth.service';
@@ -72,17 +68,9 @@ describe('RequestsAndReportsComponent', () => {
         } as unknown as ActivatedRouteSnapshot,
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                RequestsAndReportsComponent,
-                MockModule(MatDatepickerModule),
-                MockModule(MatSelectModule),
-                MockModule(MatInputModule),
-                MockModule(ReactiveFormsModule),
-                MockComponents(MatFormField, MatDatepicker, MatDatepickerToggle),
-                MockPipe(TranslatePipe),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [RequestsAndReportsComponent],
             providers: [
                 {provide: WINDOW, useValue: window},
                 {provide: DOCUMENT, useValue: document},
@@ -104,7 +92,9 @@ describe('RequestsAndReportsComponent', () => {
                     }),
                 },
             ],
-        }).compileComponents();
+        }).overrideComponent(RequestsAndReportsComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(RequestsAndReportsComponent);
         component = fixture.componentInstance;

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpRequest} from '@angular/common/http';
 import {TranslateService} from '@ngx-translate/core';
 import {LanguageHeaderInterceptor} from './language-header.interceptor';

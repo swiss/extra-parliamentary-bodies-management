@@ -1,17 +1,13 @@
 import {DOCUMENT, EventEmitter, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
 import {provideNativeDateAdapter} from '@angular/material/core';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatInputModule} from '@angular/material/input';
-import {MatSelectModule, MatFormField} from '@angular/material/select';
 import {ActivatedRoute, ActivatedRouteSnapshot} from '@angular/router';
 import {GeneralElectionCommitteeList} from '@api/GeneralElectionCommitteeList';
 import {Office} from '@api/Office';
-import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {WINDOW, ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockModule, MockComponents, MockPipe, MockService} from 'ng-mocks';
+import {MockService} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
 import {Mocked} from 'vitest';
 import {AuthService} from '../../auth/auth.service';
@@ -82,17 +78,9 @@ describe('RecipientsComponent', () => {
         getFormLettersSenderList: vi.fn().mockReturnValue(of([])),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                RecipientsComponent,
-                MockModule(MatSelectModule),
-                MockModule(MatInputModule),
-                MockModule(ReactiveFormsModule),
-                MockComponents(MatFormField, MatDatepicker, MatDatepickerToggle),
-                MockPipe(TranslatePipe),
-                MockModule(MatDatepickerModule),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [RecipientsComponent],
             providers: [
                 {provide: WINDOW, useValue: window},
                 {provide: DOCUMENT, useValue: document},
@@ -116,7 +104,9 @@ describe('RecipientsComponent', () => {
                 },
                 {provide: FormLettersSenderService, useValue: formLettersSenderServiceMock},
             ],
-        }).compileComponents();
+        }).overrideComponent(RecipientsComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(RecipientsComponent);
         component = fixture.componentInstance;

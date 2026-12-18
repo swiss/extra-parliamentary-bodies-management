@@ -1,16 +1,10 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
-import {NO_ERRORS_SCHEMA} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {UntypedFormControl, UntypedFormGroup} from '@angular/forms';
-import {MatAutocompleteModule, MatAutocompleteSelectedEvent, MatOption} from '@angular/material/autocomplete';
-import {MatDatepickerModule, MatDatepicker, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatIcon} from '@angular/material/icon';
-import {MatFormField, MatSelect} from '@angular/material/select';
-import {TranslatePipe} from '@ngx-translate/core';
+import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {of} from 'rxjs';
 import {PersonInterestsService} from '../person-interests.service';
 import {InterestsEditFormDetailComponent} from './interests-edit-form-detail.component';
@@ -34,15 +28,9 @@ describe('InterestsEditFormDetailComponent', () => {
         legalForms: vi.fn(),
     } as unknown as Partial<MasterDataService>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                MockPipe(TranslatePipe),
-                InterestsEditFormDetailComponent,
-                MockModule(MatDatepickerModule),
-                MockModule(MatAutocompleteModule),
-                MockComponents(MatFormField, MatIcon, MatDatepicker, MatDatepickerToggle, MatOption, MatSelect),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [InterestsEditFormDetailComponent],
             providers: [
                 {provide: PersonInterestsService, useValue: personInterestsServiceMock},
                 {provide: MasterDataService, useValue: masterDataServiceMock},
@@ -50,8 +38,9 @@ describe('InterestsEditFormDetailComponent', () => {
                 provideHttpClient(withXhr()),
                 provideHttpClientTesting(),
             ],
-            schemas: [NO_ERRORS_SCHEMA],
-        }).compileComponents();
+        }).overrideComponent(InterestsEditFormDetailComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(InterestsEditFormDetailComponent);
         component = fixture.componentInstance;

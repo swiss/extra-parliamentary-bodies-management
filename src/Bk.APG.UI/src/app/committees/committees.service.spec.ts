@@ -89,18 +89,12 @@ describe('CommitteesService', () => {
         expect(response).toBeTruthy();
         expect(response).toHaveLength(2);
 
-        expect(httpClientMock.get).toHaveBeenCalledWith('/api/committees/listExport', {
-            params: {
-                cloneFrom: {cloneFrom: null, encoder: {}, map: null, updates: null},
-                encoder: {},
-                map: null,
-                updates: [
-                    {op: 'a', param: 'departmentIds', value: 'department1'},
-                    {op: 'a', param: 'officeIds', value: 'office1'},
-                    {op: 'a', param: 'committeeTypeIds', value: 'committeeType1'},
-                ],
-            },
-        });
+        expect(httpClientMock.get).toHaveBeenCalledTimes(1);
+        const [url, options] = httpClientMock.get.mock.calls[0] as [string, {params: HttpParams}];
+        expect(url).toBe('/api/committees/listExport');
+        expect(options.params.getAll('departmentIds')).toEqual(['department1']);
+        expect(options.params.getAll('officeIds')).toEqual(['office1']);
+        expect(options.params.getAll('committeeTypeIds')).toEqual(['committeeType1']);
     });
 
     it('should add filter params for valid filter-parameter', () => {

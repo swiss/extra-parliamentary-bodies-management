@@ -1,28 +1,17 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
-import {MatTooltipModule} from '@angular/material/tooltip';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
-import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValidationResult';
 import {PersonDetails} from '@api/PersonDetails';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
+import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule, MockPipe, ngMocks} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
 import {Mock} from 'vitest';
-import {CommitteeOverviewBasicDataComponent} from '../../committees/committee-details/committee-overview/committee-overview-basic-data/committee-overview-basic-data.component';
 import {CommitteesService} from '../../committees/committees.service';
 import {PersonsService} from '../../persons/persons.service';
 import {MembershipsService} from '../memberships.service';
-import {MembershipDataFormComponent} from '../shared/membership-data-form/membership-data-form.component';
 import {MembershipCreateComponent} from './membership-create.component';
 
 describe('MembershipCreateComponent', () => {
@@ -43,13 +32,7 @@ describe('MembershipCreateComponent', () => {
         instant: vi.fn(),
     };
 
-    beforeEach(async () => {
-        // The mocked form component has no class field initializers, so provide the signals the template reads.
-        ngMocks.defaultMock(MembershipDataFormComponent, () => ({
-            validationResults: signal({hasErrors: false} as CommitteeMembershipValidationResult),
-            formEvent: signal(undefined),
-        }));
-
+    beforeEach(() => {
         activatedRouteMock = {
             snapshot: {
                 params: {id: '123'},
@@ -102,24 +85,8 @@ describe('MembershipCreateComponent', () => {
             getMembershipForUpdate: vi.fn().mockReturnValue(of({})),
         };
 
-        await TestBed.configureTestingModule({
-            imports: [
-                MockPipe(TranslatePipe),
-                MockModule(ReactiveFormsModule),
-                MockModule(MatDatepickerModule),
-                MockModule(MatTooltipModule),
-                MockComponents(
-                    MatFormField,
-                    MatOption,
-                    MatSelect,
-                    MatDatepicker,
-                    MatDatepickerToggle,
-                    MembershipDataFormComponent,
-                    CommitteeOverviewBasicDataComponent
-                ),
-                MockDirectives(MatInput, MatLabel, ObUnsavedChangesDirective),
-                MembershipCreateComponent,
-            ],
+        TestBed.configureTestingModule({
+            imports: [MembershipCreateComponent],
             providers: [
                 {provide: Router, useValue: routerMock},
                 {provide: ActivatedRoute, useValue: activatedRouteMock},
@@ -131,7 +98,9 @@ describe('MembershipCreateComponent', () => {
                 {provide: PersonsService, useValue: personsServiceMock},
                 {provide: MembershipsService, useValue: membershipsServiceMock},
             ],
-        }).compileComponents();
+        }).overrideComponent(MembershipCreateComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(MembershipCreateComponent);
         component = fixture.componentInstance;
@@ -141,6 +110,12 @@ describe('MembershipCreateComponent', () => {
             pristine: true,
             markAsTouched: vi.fn(),
             reset: vi.fn(),
+        });
+        Object.defineProperty(component, 'formComponent', {
+            value: () => ({
+                buildMembershipModification: () => component.membershipToCreate(),
+            }),
+            configurable: true,
         });
         fixture.detectChanges();
     });

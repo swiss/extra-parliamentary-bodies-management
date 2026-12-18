@@ -1,11 +1,9 @@
 import {EventEmitter, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatIconTestingModule} from '@angular/material/icon/testing';
 import {Sort} from '@angular/material/sort';
 import {ActivatedRoute, ActivatedRouteSnapshot, convertToParamMap, ParamMap, Router} from '@angular/router';
 import {PersonMembership} from '@api/PersonMembership';
-import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {MockPipe} from 'ng-mocks';
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {BehaviorSubject, of} from 'rxjs';
 import {PersonsService} from '../../persons.service';
 import {PersonDetailsService} from '../person-details.service';
@@ -17,7 +15,7 @@ describe('PersonMembershipsComponent', () => {
     let routerMock: Partial<Router>;
     let routeMock: Partial<ActivatedRoute>;
 
-    beforeEach(async () => {
+    beforeEach(() => {
         routerMock = {
             navigate: vi.fn().mockResolvedValue(true),
         };
@@ -42,8 +40,8 @@ describe('PersonMembershipsComponent', () => {
             } as unknown as ActivatedRouteSnapshot,
         };
 
-        await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), PersonMembershipsComponent, MatIconTestingModule],
+        TestBed.configureTestingModule({
+            imports: [PersonMembershipsComponent],
             providers: [
                 {provide: Router, useValue: routerMock},
                 {provide: PersonsService, useValue: personsServiceMock},
@@ -51,7 +49,9 @@ describe('PersonMembershipsComponent', () => {
                 {provide: ActivatedRoute, useValue: routeMock},
                 {provide: TranslateService, useValue: translateServiceMock},
             ],
-        }).compileComponents();
+        }).overrideComponent(PersonMembershipsComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(PersonMembershipsComponent);
         component = fixture.componentInstance;

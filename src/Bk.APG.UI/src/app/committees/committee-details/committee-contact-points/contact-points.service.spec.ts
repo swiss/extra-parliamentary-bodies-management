@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpClient} from '@angular/common/http';
 import {ContactPointCreate} from '@api/ContactPointCreate';
 import {firstValueFrom, of} from 'rxjs';

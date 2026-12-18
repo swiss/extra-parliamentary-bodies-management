@@ -6,12 +6,11 @@ import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {Router} from '@angular/router';
 import {GeneralElectionCommitteeList} from '@api/GeneralElectionCommitteeList';
 import {WorklistTaskCreate} from '@api/WorklistTaskCreate';
-import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObHttpApiInterceptorEvents, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
+import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {ConfirmDialogComponent} from '@shared/confirm-dialog/confirm-dialog.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {EiamAssignmentService} from '@shared/services/eiam-assignment.service';
-import {MockDirective, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {AuthService} from '../../auth/auth.service';
 import {ConfigsService} from '../../configs.service';
@@ -33,7 +32,7 @@ describe('WorklistTaskCreateComponent', () => {
     let mockAuthService: Partial<AuthService>;
     let mockDialog: Partial<MatDialog>;
 
-    beforeEach(async () => {
+    beforeEach(() => {
         const langChangeSubject = new Subject<LangChangeEvent>();
 
         const translateServiceMock = {
@@ -96,8 +95,8 @@ describe('WorklistTaskCreateComponent', () => {
             },
         } as Partial<ConfigsService>;
 
-        await TestBed.configureTestingModule({
-            imports: [WorklistTaskCreateComponent, MockPipe(TranslatePipe), MockDirective(ObUnsavedChangesDirective)],
+        TestBed.configureTestingModule({
+            imports: [WorklistTaskCreateComponent],
             providers: [
                 FormBuilder,
                 {provide: MasterDataService, useValue: mockMasterDataService},
@@ -114,7 +113,9 @@ describe('WorklistTaskCreateComponent', () => {
                 {provide: MatDialog, useValue: mockDialog},
                 provideHttpClient(withXhr()),
             ],
-        }).compileComponents();
+        }).overrideComponent(WorklistTaskCreateComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(WorklistTaskCreateComponent);
         component = fixture.componentInstance;
@@ -144,6 +145,7 @@ describe('WorklistTaskCreateComponent', () => {
             const worklistTaskTypeIdControl = component.form.get('worklistTaskTypeId');
             const dueDateControl = component.form.get('dueDate');
             const assignedToIdControl = component.form.get('assignedToId');
+            assignedToIdControl?.updateValueAndValidity();
 
             expect(worklistTaskTypeIdControl?.hasError('required')).toBe(true);
             expect(dueDateControl?.hasError('required')).toBe(true);

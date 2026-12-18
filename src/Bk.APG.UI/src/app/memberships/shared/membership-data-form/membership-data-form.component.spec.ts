@@ -1,32 +1,21 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatOption} from '@angular/material/autocomplete';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormField, MatFormFieldModule, MatLabel} from '@angular/material/form-field';
-import {MatInput} from '@angular/material/input';
-import {MatSelect} from '@angular/material/select';
-import {MatTooltipModule} from '@angular/material/tooltip';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {CommitteeMembershipValidationResult} from '@api/CommitteeMembershipValidationResult';
 import {MembershipCreate} from '@api/MembershipCreate';
 import {MembershipUpdate} from '@api/MembershipUpdate';
 import {PersonDetails} from '@api/PersonDetails';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
+import {ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
 import {AuthService} from '../../../auth/auth.service';
 import {Role} from '../../../auth/Role';
-import {CommitteeOverviewBasicDataComponent} from '../../../committees/committee-details/committee-overview/committee-overview-basic-data/committee-overview-basic-data.component';
 import {CommitteesService} from '../../../committees/committees.service';
 import {ConfigsService} from '../../../configs.service';
 import {PersonsService} from '../../../persons/persons.service';
-import {PersonSearchComponent} from '../../../persons/shared/person-search/person-search.component';
-import {CommitteeSearchComponent} from '../committee-search/committee-search.component';
 import {federalDutyJustificationTexts} from '../federal-duty-justification';
 import {MembershipDataFormComponent} from './membership-data-form.component';
 
@@ -52,7 +41,7 @@ describe('MembershipDataFormComponent', () => {
     };
     let masterDataServiceMock: Partial<MasterDataService>;
 
-    beforeEach(async () => {
+    beforeEach(() => {
         activatedRouteMock = {
             snapshot: {
                 params: {id: '123'},
@@ -132,26 +121,8 @@ describe('MembershipDataFormComponent', () => {
             getPersonsByName: vi.fn(),
         };
 
-        await TestBed.configureTestingModule({
-            imports: [
-                MembershipDataFormComponent,
-                MockPipe(TranslatePipe),
-                MockModule(ReactiveFormsModule),
-                MockModule(MatFormFieldModule),
-                MockModule(MatDatepickerModule),
-                MockModule(MatTooltipModule),
-                MockComponents(
-                    MatFormField,
-                    MatOption,
-                    MatSelect,
-                    MatDatepicker,
-                    MatDatepickerToggle,
-                    PersonSearchComponent,
-                    CommitteeSearchComponent,
-                    CommitteeOverviewBasicDataComponent
-                ),
-                MockDirectives(MatInput, MatLabel, ObUnsavedChangesDirective),
-            ],
+        TestBed.configureTestingModule({
+            imports: [MembershipDataFormComponent],
             providers: [
                 {provide: Router, useValue: routerMock},
                 {provide: ActivatedRoute, useValue: activatedRouteMock},
@@ -164,9 +135,9 @@ describe('MembershipDataFormComponent', () => {
                 {provide: AuthService, useValue: authServiceMock},
                 {provide: ConfigsService, useValue: configsServiceMock},
             ],
-        })
-            .overrideTemplateUsingTestingModule(MembershipDataFormComponent, '')
-            .compileComponents();
+        }).overrideComponent(MembershipDataFormComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(MembershipDataFormComponent);
         component = fixture.componentInstance;

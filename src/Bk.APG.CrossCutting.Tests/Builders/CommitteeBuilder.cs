@@ -37,7 +37,7 @@ public class CommitteeBuilder
     private TermOfOfficeDate? _termOfOfficeDate;
     private bool _termOfOfficeDateSpecified;
     private Guid _termOfOfficeDateId;
-    private readonly int _minimalMembers;
+    private int _minimalMembers;
     private int _maximalMembers;
     private readonly int _vacanciesGeneralElection;
     private readonly bool _additionalAuthorityMembers;
@@ -249,6 +249,12 @@ public class CommitteeBuilder
     public CommitteeBuilder WithSupervisionDuty(bool supervisionDuty)
     {
         _supervisionDuty = supervisionDuty;
+        return this;
+    }
+
+    public CommitteeBuilder WithMinimalMembers(int minimalMembers)
+    {
+        _minimalMembers = minimalMembers;
         return this;
     }
 

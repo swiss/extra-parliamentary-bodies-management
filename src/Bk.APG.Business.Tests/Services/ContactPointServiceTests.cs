@@ -47,15 +47,18 @@ internal class ContactPointServiceTests
 
         _committee = new CommitteeBuilder()
             .WithId(_committeeId)
+            .WithGermanDescription("Test Gremium")
             .WithBeginDate(DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-100)))
             .Build();
+
+        var contactPointType = new ContactPointTypeBuilder().WithId(_contactPointTypeId).Build();
 
         _contactPoint1 = new ContactPointBuilder()
             .WithId(Guid.Parse("8697753c-f57a-4805-b1e9-bb1e546f4101"))
             .WithBeginDate(new DateOnly(2025, 1, 1))
             .WithEndDate(new DateOnly(2027, 12, 31))
-            .WithCommittee(new CommitteeBuilder().WithId(_committeeId).WithGermanDescription("Test Gremium").Build())
-            .WithContactPointType(new ContactPointTypeBuilder().WithId(_contactPointTypeId).Build())
+            .WithCommittee(_committee)
+            .WithContactPointType(contactPointType)
             .WithGenderId(Guid.Parse("9061213B-0E20-4B44-AA1C-4860372E15DA"))
             .WithCompanyName("Test Firma")
             .WithSurnameAndGivenName("Berger", "Rüdiger")
@@ -63,8 +66,8 @@ internal class ContactPointServiceTests
 
         _contactPoint2 = new ContactPointBuilder()
             .WithId(Guid.Parse("9C6F1A13-4535-404C-ABDD-EEB854B5494A"))
-            .WithCommittee(new CommitteeBuilder().WithId(_committeeId).WithGermanDescription("Test Gremium 2").Build())
-            .WithContactPointType(new ContactPointTypeBuilder().WithId(_contactPointTypeId).Build())
+            .WithCommittee(_committee)
+            .WithContactPointType(contactPointType)
             .WithGenderId(Guid.Parse("9061213B-0E20-4B44-AA1C-4860372E15DA"))
             .WithCompanyName("Test Firma 2")
             .WithSurnameAndGivenName("Tanner", "René")

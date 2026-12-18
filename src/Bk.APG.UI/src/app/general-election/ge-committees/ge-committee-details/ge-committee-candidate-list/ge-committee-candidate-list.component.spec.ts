@@ -1,8 +1,7 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
-import {MatIconModule} from '@angular/material/icon';
+import {FormBuilder} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
 import {DuplicateReason} from '@api/DuplicateReason';
 import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDetails';
@@ -11,7 +10,6 @@ import {PersonDetails} from '@api/PersonDetails';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
 import {DOCUMENT} from '@shared/injection.tokens';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockModule} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
 import {AuthService} from '../../../../auth/auth.service';
 import {GeneralElectionCommitteesService} from '../../ge-committees.service';
@@ -113,7 +111,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         },
     };
 
-    beforeEach(async () => {
+    beforeEach(() => {
         isAdminSubject = new Subject<boolean>();
         isSecretariatSubject = new Subject<boolean>();
         isDepartmentSubject = new Subject<boolean>();
@@ -135,8 +133,8 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             updateGeneralElectionCommitteeVacancies: vi.fn(),
         };
 
-        await TestBed.configureTestingModule({
-            imports: [GeneralElectionCommitteeCandidateListComponent, MockModule(ReactiveFormsModule), MockModule(MatIconModule)],
+        TestBed.configureTestingModule({
+            imports: [GeneralElectionCommitteeCandidateListComponent],
             providers: [
                 FormBuilder,
                 {provide: GeneralElectionCommitteeCandidateListService, useValue: membershipCandidateListServiceMock},
@@ -151,9 +149,9 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
                 {provide: DOCUMENT, useValue: document},
                 provideHttpClient(withXhr()),
             ],
-        })
-            .overrideTemplate(GeneralElectionCommitteeCandidateListComponent, '')
-            .compileComponents();
+        }).overrideComponent(GeneralElectionCommitteeCandidateListComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(GeneralElectionCommitteeCandidateListComponent);
         component = fixture.componentInstance;

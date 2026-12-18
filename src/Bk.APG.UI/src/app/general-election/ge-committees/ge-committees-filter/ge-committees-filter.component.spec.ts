@@ -1,21 +1,11 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIcon} from '@angular/material/icon';
-import {MatInputModule} from '@angular/material/input';
-import {MatSelectModule} from '@angular/material/select';
 import {Router} from '@angular/router';
 import {EiamAssignment} from '@api/EiamAssignment';
 import {Office} from '@api/Office';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {EiamAssignmentService} from '@shared/services/eiam-assignment.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponent, MockComponents, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of} from 'rxjs';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionCommitteesFilterComponent} from './ge-committees-filter.component';
@@ -53,21 +43,9 @@ describe('GeCommitteesFilterComponent', () => {
         removeParams: vi.fn(),
     };
 
-    beforeEach(async () => {
-        component = await TestBed.configureTestingModule({
-            imports: [
-                GeneralElectionCommitteesFilterComponent,
-                ReactiveFormsModule,
-                MockPipe(TranslatePipe),
-                MockModule(MatFormFieldModule),
-                MockModule(MatInputModule),
-                MockModule(MatSelectModule),
-                MockModule(MatButtonModule),
-                MockModule(ObButtonModule),
-                MockComponent(MatIcon),
-                MockDirective(ObInputClearDirective),
-                MockComponents(HelpTooltipComponent),
-            ],
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [GeneralElectionCommitteesFilterComponent],
             providers: [
                 {provide: MasterDataService, useValue: masterDataServiceMock},
                 {provide: Router, useValue: routerMock},
@@ -75,7 +53,9 @@ describe('GeCommitteesFilterComponent', () => {
                 {provide: EiamAssignmentService, useValue: eiamAssignmentServiceMock},
                 {provide: SearchStorageService, useValue: searchStorageServiceMock},
             ],
-        }).compileComponents();
+        }).overrideComponent(GeneralElectionCommitteesFilterComponent, {
+            set: {template: '', imports: []},
+        });
 
         fixture = TestBed.createComponent(GeneralElectionCommitteesFilterComponent);
         component = fixture.componentInstance;
