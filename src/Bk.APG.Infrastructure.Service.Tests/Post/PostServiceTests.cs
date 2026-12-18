@@ -77,12 +77,12 @@ internal class PostServiceTests
     }
 
     [Test]
-    public void Search_WithNotSuccessStatusCode_ShouldThrowPostApiException()
+    public async Task Search_WithNotSuccessStatusCode_ShouldThrowPostApiException()
     {
         _mockHttpMessageHandler.When("https://post.ch/api/autocomplete4")
             .Respond(HttpStatusCode.InternalServerError);
 
-        Assert.ThrowsAsync<PostApiException>(async () => await _postService.Search(new AddressSearchDto()));
+        await Assert.ThrowsAsync<PostApiException>(async () => await _postService.Search(new AddressSearchDto()));
     }
 
     [Test]
@@ -138,11 +138,11 @@ internal class PostServiceTests
     }
 
     [Test]
-    public void Verify_WithNotSuccessStatusCode_ShouldThrowPostApiException()
+    public async Task Verify_WithNotSuccessStatusCode_ShouldThrowPostApiException()
     {
         _mockHttpMessageHandler.When("https://post.ch/api/buildingverification4*")
             .Respond(HttpStatusCode.InternalServerError);
 
-        Assert.ThrowsAsync<PostApiException>(async () => await _postService.Verify(new AddressSearchDto()));
+        await Assert.ThrowsAsync<PostApiException>(async () => await _postService.Verify(new AddressSearchDto()));
     }
 }

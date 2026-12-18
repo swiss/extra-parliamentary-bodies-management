@@ -924,7 +924,7 @@ internal class MembershipServiceTests
         _membershipRepository.GetByIdForUpdate(updateDto.Id, updateDto.RowVersion).Returns(membership);
         _membershipRepository.GetById(updateDto.Id).Returns(membership);
 
-        var ex = Assert.ThrowsAsync<BusinessValidationException>(
+        var ex = await Assert.ThrowsAsync<BusinessValidationException>(
             async () => await _service.UpdateMembership(updateDto.Id, updateDto));
 
         Assert.That(ex?.Message, Does.Contain("Committee dissolution withdrawal election type can only be set by the backend."));
@@ -973,14 +973,14 @@ internal class MembershipServiceTests
         _membershipRepository.GetByIdForUpdate(updateDto.Id, updateDto.RowVersion).Returns(membership);
         _membershipRepository.GetById(updateDto.Id).Returns(membership);
 
-        var ex = Assert.ThrowsAsync<BusinessValidationException>(
+        var ex = await Assert.ThrowsAsync<BusinessValidationException>(
             async () => await _service.UpdateMembership(updateDto.Id, updateDto));
 
         Assert.That(ex?.Message, Does.Contain("Election type cannot be manually changed for this membership."));
     }
 
     [Test]
-    public void CreateMembership_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task CreateMembership_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var createDto = new MembershipCreateDto
@@ -995,14 +995,14 @@ internal class MembershipServiceTests
         _committeeRepository.GetById(committeeId).Returns(committee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.CreateMembership(createDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to create membership"));
     }
 
     [Test]
-    public void UpdateMembership_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task UpdateMembership_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var membershipId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -1026,14 +1026,14 @@ internal class MembershipServiceTests
         _membershipRepository.GetByIdForUpdate(membershipId, 0).Returns(membership);
         _authorizationService.HasAccessToCommittee(membership.Committee!).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.UpdateMembership(membershipId, updateDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to update membership"));
     }
 
     [Test]
-    public void DeleteMembership_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task DeleteMembership_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var membershipId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -1045,14 +1045,14 @@ internal class MembershipServiceTests
         _membershipRepository.GetByIdForUpdate(membershipId).Returns(membership);
         _authorizationService.HasAccessToCommittee(membership.Committee!).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.DeleteMembership(membershipId));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to delete membership"));
     }
 
     [Test]
-    public void GetMembershipForUpdate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task GetMembershipForUpdate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var membershipId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -1064,7 +1064,7 @@ internal class MembershipServiceTests
         _membershipRepository.GetById(membershipId).Returns(membership);
         _authorizationService.HasAccessToCommittee(membership.Committee!).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.GetMembershipForUpdate(membershipId));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to access membership"));

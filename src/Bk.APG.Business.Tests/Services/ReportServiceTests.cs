@@ -145,7 +145,7 @@ internal class ReportServiceTests
             Assert.That(capturedDto!.OnlyReleased, Is.True);
             Assert.That(capturedDto.TermOfOfficeDateRange, Does.Contain("2028").And.Contain("2031"));
             Assert.That(capturedDto.Departments, Is.Not.Null);
-            Assert.That(capturedDto.Departments, Has.None.Matches<ReportDepartmentWithCommitteesDto>(d => d.Name == bk.GetText()));
+            Assert.That(capturedDto.Departments, Has.None.Matches<ReportDepartmentWithCommitteesDto>(d => d is not null && d.Name == bk.GetText()));
         }
     }
 }

@@ -155,26 +155,10 @@ internal class FormLetterSenderServiceTests
     }
 
     [Test]
-    public void CreateFormLetterSender_WithSignatureUploadFailure_RollsBackAndThrowsException()
+    public async Task CreateFormLetterSender_WhenRepositoryThrows_RethrowsException()
     {
         var createDto = CreateFormLetterSenderCreateDto();
-        var signature = CreateFormFile("signature.png", "image/png");
-        createDto.Signature = signature;
-
-        var documentStorageId = Guid.NewGuid();
-        _documentService.UploadDocument(Arg.Any<byte[]>()).Returns(documentStorageId.ToString());
-
-        _formLetterSenderRepository.Create(Arg.Any<FormLetterSender>()).Throws(new InvalidOperationException("Database error"));
-
-        Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateFormLetterSender(createDto));
-    }
-
-    [Test]
-    public void CreateFormLetterSender_RepositoryThrows_CleanupSignatureAndThrows()
-    {
-        var createDto = CreateFormLetterSenderCreateDto();
-        var signature = CreateFormFile("signature.png", "image/png");
-        createDto.Signature = signature;
+        createDto.Signature = CreateFormFile("signature.png", "image/png");
 
         var documentStorageId = Guid.NewGuid();
         _documentService.UploadDocument(Arg.Any<byte[]>()).Returns(documentStorageId.ToString());
@@ -182,7 +166,7 @@ internal class FormLetterSenderServiceTests
         const string exceptionMessage = "Repository error";
         _formLetterSenderRepository.Create(Arg.Any<FormLetterSender>()).Throws(new InvalidOperationException(exceptionMessage));
 
-        var ex = Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateFormLetterSender(createDto));
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(async () => await _service.CreateFormLetterSender(createDto));
         Assert.That(ex.Message, Is.EqualTo(exceptionMessage));
     }
 
@@ -663,7 +647,7 @@ internal class FormLetterSenderServiceTests
     }
 
     [Test]
-    public void UpdateFormLetterSender_WhenDepartmentUserUpdatesOwnDepartment_ShouldSucceed()
+    public async Task UpdateFormLetterSender_WhenDepartmentUserUpdatesOwnDepartment_ShouldSucceed()
     {
         var departmentId = Guid.NewGuid();
         var formLetterSenderId = Guid.NewGuid();
@@ -698,11 +682,11 @@ internal class FormLetterSenderServiceTests
         _authorizationService.GetDepartment().Returns(department);
         _formLetterSenderRepository.GetByIdForUpdate(formLetterSenderId).Returns(existingFormLetterSender);
 
-        Assert.DoesNotThrowAsync(async () => await _service.UpdateFormLetterSender(formLetterSenderId, updateDto));
+        await Assert.DoesNotThrowAsync(async () => await _service.UpdateFormLetterSender(formLetterSenderId, updateDto));
     }
 
     [Test]
-    public void UpdateFormLetterSender_WhenDepartmentUserUpdatesDifferentDepartment_ShouldThrowAuthorizationException()
+    public async Task UpdateFormLetterSender_WhenDepartmentUserUpdatesDifferentDepartment_ShouldThrowAuthorizationException()
     {
         var userDepartmentId = Guid.NewGuid();
         var otherDepartmentId = Guid.NewGuid();
@@ -738,14 +722,14 @@ internal class FormLetterSenderServiceTests
         _authorizationService.GetDepartment().Returns(department);
         _formLetterSenderRepository.GetByIdForUpdate(formLetterSenderId).Returns(existingFormLetterSender);
 
-        var ex = Assert.ThrowsAsync<CrossCutting.Exception.AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<CrossCutting.Exception.AuthorizationException>(
             async () => await _service.UpdateFormLetterSender(formLetterSenderId, updateDto));
 
         Assert.That(ex!.Message, Does.Contain("not authorized to update"));
     }
 
     [Test]
-    public void DeleteFormLetterSender_WhenDepartmentUserDeletesOwnDepartment_ShouldSucceed()
+    public async Task DeleteFormLetterSender_WhenDepartmentUserDeletesOwnDepartment_ShouldSucceed()
     {
         var departmentId = Guid.NewGuid();
         var formLetterSenderId = Guid.NewGuid();
@@ -758,11 +742,11 @@ internal class FormLetterSenderServiceTests
         _authorizationService.GetDepartment().Returns(department);
         _formLetterSenderRepository.GetByIdForUpdate(formLetterSenderId).Returns(existingFormLetterSender);
 
-        Assert.DoesNotThrowAsync(async () => await _service.DeleteFormLetterSender(formLetterSenderId));
+        await Assert.DoesNotThrowAsync(async () => await _service.DeleteFormLetterSender(formLetterSenderId));
     }
 
     [Test]
-    public void DeleteFormLetterSender_WhenDepartmentUserDeletesDifferentDepartment_ShouldThrowAuthorizationException()
+    public async Task DeleteFormLetterSender_WhenDepartmentUserDeletesDifferentDepartment_ShouldThrowAuthorizationException()
     {
         var userDepartmentId = Guid.NewGuid();
         var otherDepartmentId = Guid.NewGuid();
@@ -776,7 +760,7 @@ internal class FormLetterSenderServiceTests
         _authorizationService.GetDepartment().Returns(department);
         _formLetterSenderRepository.GetByIdForUpdate(formLetterSenderId).Returns(existingFormLetterSender);
 
-        var ex = Assert.ThrowsAsync<CrossCutting.Exception.AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<CrossCutting.Exception.AuthorizationException>(
             async () => await _service.DeleteFormLetterSender(formLetterSenderId));
 
         Assert.That(ex!.Message, Does.Contain("not authorized to delete"));

@@ -80,11 +80,9 @@ describe('WorklistFilterComponent', () => {
         expect(component.departmentOffices().map(o => o.id)).toEqual(['off1', 'off2']);
 
         component.form.controls.departments.setValue(['dep1']);
-        fixture.detectChanges();
         expect(component.departmentOffices().map(o => o.id)).toEqual(['off1']);
 
         component.form.controls.departments.setValue([]);
-        fixture.detectChanges();
         expect(component.departmentOffices().map(o => o.id)).toEqual(['off1', 'off2']);
     });
 

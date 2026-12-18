@@ -452,12 +452,12 @@ internal class ContactPointServiceTests
     }
 
     [Test]
-    public async Task DeleteContactPoint_WhenUserIsNotAuthorized_ShouldThrow()
+    public async Task Delete_WhenUserHasNoAccessToCommittee_ThrowsAuthorizationException()
     {
         _authorizationService.HasAccessToCommittee(_committee).Returns(false);
         _contactPointRepository.GetByIdForUpdate(_guid).Returns(_contactPointToUpdate);
 
-        Assert.ThrowsAsync<AuthorizationException>(async () => await _service.Delete(_guid));
+        await Assert.ThrowsAsync<AuthorizationException>(async () => await _service.Delete(_guid));
         _contactPointRepository.DidNotReceive().Delete(Arg.Any<ContactPoint>());
         await _contactPointRepository.Received(0).CommitChanges();
     }
@@ -668,7 +668,7 @@ internal class ContactPointServiceTests
     }
 
     [Test]
-    public void GetEmpty_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task GetEmpty_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var committee = new CommitteeBuilder().WithId(committeeId).Build();
@@ -676,14 +676,14 @@ internal class ContactPointServiceTests
         _committeeRepository.GetById(committeeId).Returns(committee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.GetEmpty(committeeId));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to access committee"));
     }
 
     [Test]
-    public void Create_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task Create_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var createDto = new ContactPointCreateDto
@@ -699,14 +699,14 @@ internal class ContactPointServiceTests
         _committeeRepository.GetById(committeeId).Returns(committee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.Create(createDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to create contact point"));
     }
 
     [Test]
-    public void Update_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task Update_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var contactPointId = Guid.NewGuid();
@@ -725,7 +725,7 @@ internal class ContactPointServiceTests
         _committeeRepository.GetById(committeeId).Returns(committee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.Update(contactPointId, updateDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to update contact point"));
