@@ -138,8 +138,7 @@ public class ElectoralListService : IElectoralListService
                                         FederalDuty = membership.Person!.FederalDuty ? BusinessTexts.Common_Yes : BusinessTexts.Common_No,
                                         Interests = membership.Person!.NoInterest || membership.Person!.Interests.Count == 0
                                             ? BusinessTexts.Common_None
-                                            : string.Join(" - ", membership.Person!.Interests.Select(interest => $"[ {interest.Text} | {interest.InterestLegalForm?.GetText() ?? "-"} | {interest.InterestCommittee?.GetText() ?? "-"} | {interest.InterestFunction?.GetText() ?? "-"} ]")
-                                                .Where(x => !string.IsNullOrWhiteSpace(x))),
+                                            : string.Join(" - ", membership.Person!.Interests.Select(FormatInterest)),
                                         OtherMemberships = GetOtherMemberships(membership, committee.Id, allMembershipsByPerson, otherGeneralElectionMembershipsByPerson)
                                     })
                                 }),
@@ -198,4 +197,9 @@ public class ElectoralListService : IElectoralListService
 
         return distinctMemberships.Count != 0 ? string.Join($"{Environment.NewLine}", distinctMemberships) : null;
     }
+
+    private static string FormatInterest(Interest interest) =>
+        $"[ {ValueOrDash(interest.InterestText)} | {ValueOrDash(interest.LegalForm?.GetText())} | {ValueOrDash(interest.InterestCommittee?.GetText())} | {ValueOrDash(interest.InterestFunction?.GetText())} ]";
+
+    private static string ValueOrDash(string? value) => string.IsNullOrWhiteSpace(value) ? "-" : value;
 }
