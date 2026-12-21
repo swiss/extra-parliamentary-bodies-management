@@ -837,6 +837,7 @@
   "committee.details.warning.membershipJustificationOrStatus": "Per almeno una persona mancano le motivazioni o lo status deve essere aggiornato.",
   "person.delete.title": "Cancellare",
   "common.delete": "Cancellare",
+  "common.clear": "Cancellare il contenuto",
   "onlinePublication.toggle.activated": "Pubblicazione online attivata",
   "onlinePublication.toggle.deactivated": "Pubblicazione online disattivata",
   "generalElection.candidateList.download": "Scaricare",

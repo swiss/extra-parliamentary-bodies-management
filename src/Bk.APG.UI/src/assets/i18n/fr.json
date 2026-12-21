@@ -837,6 +837,7 @@
   "committee.details.warning.interests": "Liens d'intérêts incomplets - veuillez compléter ou sélectionner 'Aucun lien d'intérêts'. Remarque : le lien à côté du champ du nom vous permet d'accéder au niveau personnel.",
   "person.helpTooltip.salutationText": "Pour la génération automatique de la formule de politesse, le nom, le sexe et la langue sont utilisés par défaut ; pour l'allemand, le titre est également utilisé. La formule de politesse peut être modifiée manuellement.",
   "common.delete": "Supprimer",
+  "common.clear": "Effacer la saisie",
   "onlinePublication.toggle.activated": "Publication en ligne activée",
   "onlinePublication.toggle.deactivated": "Publication en ligne désactivée",
   "generalElection.candidateList.download": "Importer",
