@@ -2,14 +2,10 @@ import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatButtonModule} from '@angular/material/button';
-import {MatIconModule} from '@angular/material/icon';
-import {MatTooltipModule} from '@angular/material/tooltip';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObMasterLayoutComponent, ObOutlineDirective} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
 import {FroalaService} from '@shared/froala.service';
-import {MockComponent, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, Subject} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../tests/component-test-helpers';
 import {AppComponent} from './app.component';
 import {AuthService} from './auth/auth.service';
 import {Role} from './auth/Role';
@@ -57,27 +53,16 @@ describe('AppComponent', () => {
     };
 
     beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                MockComponent(ObMasterLayoutComponent),
-                MockDirective(ObOutlineDirective),
-                MockModule(MatButtonModule),
-                MockModule(MatIconModule),
-                MockModule(MatTooltipModule),
-                MockPipe(TranslatePipe),
-                AppComponent,
-            ],
-            providers: [
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-                {provide: GeneralElectionService, useValue: generalElectionServiceMock},
-                {provide: InformationService, useValue: informationServiceMock},
-                {provide: FroalaService, useValue: froalaServiceMock},
-                provideHttpClient(withXhr()),
-                provideHttpClientTesting(),
-            ],
-        }).compileComponents();
+        configureLogicOnlyComponent(AppComponent, [
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+            {provide: GeneralElectionService, useValue: generalElectionServiceMock},
+            {provide: InformationService, useValue: informationServiceMock},
+            {provide: FroalaService, useValue: froalaServiceMock},
+            provideHttpClient(withXhr()),
+            provideHttpClientTesting(),
+        ]);
 
         fixture = TestBed.createComponent(AppComponent);
         component = fixture.componentInstance;

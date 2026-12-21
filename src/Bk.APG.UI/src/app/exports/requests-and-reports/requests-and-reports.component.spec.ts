@@ -1,19 +1,16 @@
 import {EventEmitter, signal, DOCUMENT} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatInputModule} from '@angular/material/input';
-import {MatFormField, MatSelectModule} from '@angular/material/select';
 import {ActivatedRoute, ActivatedRouteSnapshot} from '@angular/router';
 import {CommitteeList} from '@api/CommitteeList';
 import {Office} from '@api/Office';
-import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
 import {today} from '@shared/date-util';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockModule, MockPipe, MockService} from 'ng-mocks';
+import {MockService} from 'ng-mocks';
 import {BehaviorSubject, of, throwError} from 'rxjs';
 import {Mocked} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {CommitteesService} from '../../committees/committees.service';
 import {ReportType} from '../ReportType';
@@ -72,39 +69,28 @@ describe('RequestsAndReportsComponent', () => {
         } as unknown as ActivatedRouteSnapshot,
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                RequestsAndReportsComponent,
-                MockModule(MatDatepickerModule),
-                MockModule(MatSelectModule),
-                MockModule(MatInputModule),
-                MockModule(ReactiveFormsModule),
-                MockComponents(MatFormField, MatDatepicker, MatDatepickerToggle),
-                MockPipe(TranslatePipe),
-            ],
-            providers: [
-                {provide: WINDOW, useValue: window},
-                {provide: DOCUMENT, useValue: document},
-                {provide: RequestsAndReportsService, useValue: requestsAndReportsServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {
-                    provide: AuthService,
-                    useValue: MockService(AuthService, {
-                        isAdmin$: of(true),
-                        isDepartmentUser$: of(false),
-                        isOfficeUser$: of(false),
-                        isSecretariatUser$: of(false),
-                        isObserver$: of(false),
-                    }),
-                },
-            ],
-        }).compileComponents();
+    beforeEach(() => {
+        configureLogicOnlyComponent(RequestsAndReportsComponent, [
+            {provide: WINDOW, useValue: window},
+            {provide: DOCUMENT, useValue: document},
+            {provide: RequestsAndReportsService, useValue: requestsAndReportsServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: interceptorEventsMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {
+                provide: AuthService,
+                useValue: MockService(AuthService, {
+                    isAdmin$: of(true),
+                    isDepartmentUser$: of(false),
+                    isOfficeUser$: of(false),
+                    isSecretariatUser$: of(false),
+                    isObserver$: of(false),
+                }),
+            },
+        ]);
 
         fixture = TestBed.createComponent(RequestsAndReportsComponent);
         component = fixture.componentInstance;

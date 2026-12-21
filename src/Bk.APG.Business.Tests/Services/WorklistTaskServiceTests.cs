@@ -626,7 +626,7 @@ internal class WorklistTaskServiceTests
     }
 
     [Test]
-    public void ForwardWorklistTask_WithUnsupportedTaskType_ShouldThrowNotSupportedException()
+    public async Task ForwardWorklistTask_WithUnsupportedTaskType_ShouldThrowNotSupportedException()
     {
         var worklistTask = new WorklistTaskBuilder()
             .WithWorklistTaskTypeId(Guid.NewGuid())
@@ -636,11 +636,11 @@ internal class WorklistTaskServiceTests
         _worklistTaskRepository.GetByIdForForward(worklistTask.Id).Returns(worklistTask);
         _authorizationService.GetCurrentEiamAssignment().Returns(worklistTask.AssignedTo!);
 
-        Assert.ThrowsAsync<NotSupportedException>(async () => await _service.ForwardWorklistTask(worklistTask.Id, forwardDto));
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await _service.ForwardWorklistTask(worklistTask.Id, forwardDto));
     }
 
     [Test]
-    public void ForwardWorklistTask_WhenCannotBeForwarded_ShouldThrowNotSupportedException()
+    public async Task ForwardWorklistTask_WhenCannotBeForwarded_ShouldThrowNotSupportedException()
     {
         var worklistTask = new WorklistTaskBuilder()
             .WithWorklistTaskTypeId(WorklistTaskType.GeneralElectionDispatch)
@@ -650,7 +650,7 @@ internal class WorklistTaskServiceTests
         _worklistTaskRepository.GetByIdForForward(worklistTask.Id).Returns(worklistTask);
         _authorizationService.GetCurrentEiamAssignment().Returns(new EiamAssignment { Id = Guid.NewGuid(), ExternalId = "other", Role = Role.Department });
 
-        Assert.ThrowsAsync<NotSupportedException>(async () => await _service.ForwardWorklistTask(worklistTask.Id, forwardDto));
+        await Assert.ThrowsAsync<NotSupportedException>(async () => await _service.ForwardWorklistTask(worklistTask.Id, forwardDto));
     }
 
     [Test]

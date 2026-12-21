@@ -1,26 +1,13 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
-import {MatCheckbox} from '@angular/material/checkbox';
-import {MatOption} from '@angular/material/core';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormField, MatLabel} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatInput} from '@angular/material/input';
-import {MatRadioModule} from '@angular/material/radio';
-import {MatSelect} from '@angular/material/select';
-import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {Router} from '@angular/router';
 import {Address} from '@api/Address';
 import {Office} from '@api/Office';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObErrorMessagesModule, ObInputClearModule, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockModule, MockPipe} from 'ng-mocks';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {ContactPointFormComponent} from './contact-point-form.component';
 
 describe('ContactPointFormComponent', () => {
@@ -41,30 +28,14 @@ describe('ContactPointFormComponent', () => {
         getControlError: vi.fn(),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                MockModule(ReactiveFormsModule),
-                MockModule(ObErrorMessagesModule),
-                MockModule(MatIconModule),
-                MockModule(ObInputClearModule),
-                MockModule(MatDatepickerModule),
-                MockModule(MatAutocompleteModule),
-                MockModule(MatRadioModule),
-                MockModule(MatTooltipModule),
-                MockComponents(MatFormField, MatCheckbox, MatOption, MatSelect, MatDatepicker, MatDatepickerToggle, HelpTooltipComponent),
-                MockDirectives(MatInput, MatLabel, ObUnsavedChangesDirective),
-                MockPipe(TranslatePipe),
-                ContactPointFormComponent,
-            ],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: Router, useValue: routerMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                provideHttpClient(withXhr()),
-                provideHttpClientTesting(),
-            ],
-        }).compileComponents();
+    beforeEach(() => {
+        configureLogicOnlyComponent(ContactPointFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: Router, useValue: routerMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            provideHttpClient(withXhr()),
+            provideHttpClientTesting(),
+        ]);
 
         fixture = TestBed.createComponent(ContactPointFormComponent);
         component = fixture.componentInstance;

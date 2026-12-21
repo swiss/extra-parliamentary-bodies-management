@@ -1,16 +1,12 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule, FormGroup, Validators} from '@angular/forms';
-import {MatOption} from '@angular/material/core';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormField, MatFormFieldModule} from '@angular/material/form-field';
-import {MatSelect, MatSelectChange} from '@angular/material/select';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObErrorMessagesDirective, ObEUploadEventType, ObFileUploadModule, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {FormGroup, Validators} from '@angular/forms';
+import {MatSelectChange} from '@angular/material/select';
+import {ObEUploadEventType, ObNotificationService} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../../../tests/component-test-helpers';
 import {ConfigsService} from '../../../../../configs.service';
 import {AppointmentDecisionService} from '../../appointment-decision.service';
 import {AppointmentDecisionDataFormComponent} from './appointment-decision-data-form.component';
@@ -88,27 +84,14 @@ describe('AppointmentDecisionDataFormComponent', () => {
         downloadFile: vi.fn().mockReturnValue(of()),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                AppointmentDecisionDataFormComponent,
-                MockModule(ReactiveFormsModule),
-                MockModule(MatFormFieldModule),
-                MockModule(MatDatepickerModule),
-                MockModule(ObFileUploadModule),
-                MockComponents(MatFormField, MatOption, MatSelect, MatDatepicker, MatDatepickerToggle),
-                MockPipe(TranslatePipe),
-                MockDirective(ObUnsavedChangesDirective),
-                MockDirective(ObErrorMessagesDirective),
-            ],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: ConfigsService, useValue: configsServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: AppointmentDecisionService, useValue: appointmentDecisionServiceMock},
-            ],
-        }).compileComponents();
+    beforeEach(() => {
+        configureLogicOnlyComponent(AppointmentDecisionDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: ConfigsService, useValue: configsServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: AppointmentDecisionService, useValue: appointmentDecisionServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(AppointmentDecisionDataFormComponent);
         component = fixture.componentInstance;

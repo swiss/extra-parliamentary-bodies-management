@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {CandidateListForward} from '@api/CandidateListForward';
 import {MembershipCandidateCreate} from '@api/MembershipCandidateCreate';

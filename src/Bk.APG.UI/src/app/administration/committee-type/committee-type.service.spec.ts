@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom, of} from 'rxjs';
 import {Mocked} from 'vitest';

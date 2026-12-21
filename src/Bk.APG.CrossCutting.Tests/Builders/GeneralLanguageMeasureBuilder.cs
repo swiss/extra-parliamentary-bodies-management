@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class GeneralLanguageMeasureBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private Guid _departmentId;
@@ -18,14 +16,14 @@ public class GeneralLanguageMeasureBuilder
 
     public GeneralLanguageMeasureBuilder()
     {
-        _id = _faker.Random.Guid();
+        _id = Guid.NewGuid();
         _departmentId = Guid.Parse("ABE93902-C1E9-4140-8457-D681BF31B809");
         _department = new DepartmentBuilder().Build();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _description = _faker.Random.String();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _description = TestValues.NextString();
     }
 
     public GeneralLanguageMeasureBuilder WithId(Guid id)

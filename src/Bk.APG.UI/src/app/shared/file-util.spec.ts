@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpResponse} from '@angular/common/http';
 import {downloadFileFromHttpResponse} from './file-util';
 

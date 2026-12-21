@@ -277,7 +277,7 @@ internal class MembershipCandidateServiceTests
             RowVersion = 0,
             CanEditBeginDate = false
         };
-        var ex = Assert.ThrowsAsync<AuthorizationException>(async () => await _service.UpdateMembershipCandidate(membershipCandidateId, updateDto));
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(async () => await _service.UpdateMembershipCandidate(membershipCandidateId, updateDto));
         Assert.That(ex.Message, Is.EqualTo($"Start date for candidate {existingMembershipCandidate.Id} cannot be changed"));
     }
 
@@ -308,7 +308,7 @@ internal class MembershipCandidateServiceTests
             FunctionId = Guid.NewGuid(),
             RowVersion = 0
         };
-        var ex = Assert.ThrowsAsync<AuthorizationException>(async () => await _service.UpdateMembershipCandidate(membershipCandidateId, updateDto));
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(async () => await _service.UpdateMembershipCandidate(membershipCandidateId, updateDto));
         Assert.That(ex.Message, Is.EqualTo($"End date for candidate {existingMembershipCandidate.Id} cannot be changed"));
     }
 
@@ -327,7 +327,7 @@ internal class MembershipCandidateServiceTests
     }
 
     [Test]
-    public void DeleteMembershipCandidate_WithPersonRelationAndNotNewElectionType_ShouldThrowBusinessException()
+    public async Task DeleteMembershipCandidate_WithPersonRelationAndNotNewElectionType_ShouldThrowBusinessException()
     {
         var membershipCandidateId = Guid.NewGuid();
         var existingMembershipCandidate = new MembershipCandidateBuilder()
@@ -336,7 +336,7 @@ internal class MembershipCandidateServiceTests
             .Build();
         _membershipCandidateRepository.GetByIdForUpdate(membershipCandidateId).Returns(existingMembershipCandidate);
 
-        var ex = Assert.ThrowsAsync<BusinessValidationException>(async () => await _service.DeleteMembershipCandidate(membershipCandidateId));
+        var ex = await Assert.ThrowsAsync<BusinessValidationException>(async () => await _service.DeleteMembershipCandidate(membershipCandidateId));
         Assert.That(ex.Message, Is.EqualTo("Only membership candidates without a linked person or with election type 'New Election' can be deleted."));
     }
 
@@ -958,7 +958,7 @@ internal class MembershipCandidateServiceTests
     }
 
     [Test]
-    public void CalculateMembershipCandidateTerm_WithoutAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task CalculateMembershipCandidateTerm_WithoutAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var candidateId = Guid.NewGuid();
         var membershipCandidate = new MembershipCandidateBuilder()
@@ -974,7 +974,7 @@ internal class MembershipCandidateServiceTests
             EndDate = new DateOnly(2023, 1, 1)
         };
 
-        Assert.ThrowsAsync<AuthorizationException>(() => _service.CalculateMembershipCandidateTerm(candidateId, request));
+        await Assert.ThrowsAsync<AuthorizationException>(() => _service.CalculateMembershipCandidateTerm(candidateId, request));
     }
 
     [Test]
@@ -2304,7 +2304,7 @@ internal class MembershipCandidateServiceTests
     }
 
     [Test]
-    public void CreateMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task CreateMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var createDto = new MembershipCandidateCreateDto
@@ -2325,14 +2325,14 @@ internal class MembershipCandidateServiceTests
         _generalElectionCommitteeRepository.GetByCommitteeId(committeeId).Returns(generalElectionCommittee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.CreateMembershipCandidate(createDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to create membership candidate"));
     }
 
     [Test]
-    public void UpdateMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task UpdateMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var candidateId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -2363,14 +2363,14 @@ internal class MembershipCandidateServiceTests
         _membershipCandidateRepository.GetByIdForUpdate(candidateId).Returns(candidate);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.UpdateMembershipCandidate(candidateId, updateDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to update membership candidate"));
     }
 
     [Test]
-    public void PartialUpdateMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task PartialUpdateMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var candidateId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -2391,14 +2391,14 @@ internal class MembershipCandidateServiceTests
         _membershipCandidateRepository.GetByIdForUpdate(candidateId).Returns(candidate);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.PartialUpdateMembershipCandidate(candidateId, partialUpdateDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to update membership candidate"));
     }
 
     [Test]
-    public void DeleteMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task DeleteMembershipCandidate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var candidateId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -2414,14 +2414,14 @@ internal class MembershipCandidateServiceTests
         _membershipCandidateRepository.GetByIdForUpdate(candidateId).Returns(candidate);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.DeleteMembershipCandidate(candidateId));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to delete membership candidate"));
     }
 
     [Test]
-    public void ValidateCandidateList_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task ValidateCandidateList_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var committee = new CommitteeBuilder().WithId(committeeId).Build();
@@ -2432,14 +2432,14 @@ internal class MembershipCandidateServiceTests
         _generalElectionCommitteeRepository.GetByCommitteeIdForUpdate(committeeId).Returns(generalElectionCommittee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.ValidateCandidateList(committeeId, [], false));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to validate candidate list"));
     }
 
     [Test]
-    public void SaveCandidateList_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task SaveCandidateList_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var committee = new CommitteeBuilder().WithId(committeeId).Build();
@@ -2450,14 +2450,14 @@ internal class MembershipCandidateServiceTests
         _generalElectionCommitteeRepository.GetByCommitteeIdForUpdate(committeeId).Returns(generalElectionCommittee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.SaveCandidateList(committeeId, []));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to save candidate list"));
     }
 
     [Test]
-    public void ForwardCandidateList_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task ForwardCandidateList_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var committee = new CommitteeBuilder().WithId(committeeId).Build();
@@ -2474,14 +2474,14 @@ internal class MembershipCandidateServiceTests
         _generalElectionCommitteeRepository.GetByCommitteeIdForUpdate(committeeId).Returns(generalElectionCommittee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.ForwardCandidateList(committeeId, forwardDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to forward candidate list"));
     }
 
     [Test]
-    public void ForwardReadyForProposal_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task ForwardReadyForProposal_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var committeeId = Guid.NewGuid();
         var committee = new CommitteeBuilder().WithId(committeeId).Build();
@@ -2497,14 +2497,14 @@ internal class MembershipCandidateServiceTests
         _generalElectionCommitteeRepository.GetByCommitteeIdForUpdate(committeeId).Returns(generalElectionCommittee);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.ForwardReadyForProposal(committeeId, forwardDto));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to forward ready-for-proposal"));
     }
 
     [Test]
-    public void GetMembershipCandidateForUpdate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
+    public async Task GetMembershipCandidateForUpdate_WhenUserHasNoAccessToCommittee_ShouldThrowAuthorizationException()
     {
         var candidateId = Guid.NewGuid();
         var committeeId = Guid.NewGuid();
@@ -2520,7 +2520,7 @@ internal class MembershipCandidateServiceTests
         _membershipCandidateRepository.GetByIdForUpdate(candidateId).Returns(candidate);
         _authorizationService.HasAccessToCommittee(committee).Returns(false);
 
-        var ex = Assert.ThrowsAsync<AuthorizationException>(
+        var ex = await Assert.ThrowsAsync<AuthorizationException>(
             async () => await _service.GetMembershipCandidateForUpdate(candidateId));
 
         Assert.That(ex?.Message, Does.Contain("Not permitted to access membership candidate"));

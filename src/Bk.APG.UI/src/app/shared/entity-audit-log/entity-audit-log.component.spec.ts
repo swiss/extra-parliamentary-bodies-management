@@ -1,10 +1,9 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {EntityAuditLog} from '@api/EntityAuditLog';
-import {TranslatePipe} from '@ngx-translate/core';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
-import {MockPipe} from 'ng-mocks';
 import {of, Subject} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {EntityAuditLogComponent} from './entity-audit-log.component';
 
 describe('EntityAuditLogComponent', () => {
@@ -36,7 +35,7 @@ describe('EntityAuditLogComponent', () => {
         },
     ];
 
-    beforeEach(async () => {
+    beforeEach(() => {
         const reload$ = new Subject<void>();
         entityAuditLogServiceMock = {
             reload$,
@@ -48,10 +47,7 @@ describe('EntityAuditLogComponent', () => {
             ),
         };
 
-        await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), EntityAuditLogComponent],
-            providers: [{provide: EntityAuditLogService, useValue: entityAuditLogServiceMock}],
-        }).compileComponents();
+        configureLogicOnlyComponent(EntityAuditLogComponent, [{provide: EntityAuditLogService, useValue: entityAuditLogServiceMock}]);
 
         fixture = TestBed.createComponent(EntityAuditLogComponent);
         fixture.componentRef.setInput('entityId', '123');

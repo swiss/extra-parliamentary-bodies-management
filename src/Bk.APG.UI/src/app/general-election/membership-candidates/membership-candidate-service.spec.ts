@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpClient} from '@angular/common/http';
 import {MembershipCandidateUpdate} from '@api/MembershipCandidateUpdate';
 import {of} from 'rxjs';

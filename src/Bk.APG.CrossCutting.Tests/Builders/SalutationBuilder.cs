@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class SalutationBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private readonly DateTime _created;
@@ -19,33 +17,33 @@ public class SalutationBuilder
     private readonly string _textIt;
     private readonly string _textRm;
     private string _descriptionDe;
-    private readonly string _descriptionFr;
-    private readonly string _descriptionIt;
-    private readonly string _descriptionRm;
+    private string _descriptionFr;
+    private string _descriptionIt;
+    private string _descriptionRm;
     private readonly int _sort;
     private readonly int _oldId;
     private Guid? _genderId;
 
     public SalutationBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _uri = _faker.Internet.Url();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _uri = TestValues.NextUrl();
         _isDeleted = false;
-        _textDe = _faker.Random.String();
-        _textFr = _faker.Random.String();
-        _textIt = _faker.Random.String();
-        _textRm = _faker.Random.String();
-        _descriptionDe = _faker.Random.String();
-        _descriptionFr = _faker.Random.String();
-        _descriptionIt = _faker.Random.String();
-        _descriptionRm = _faker.Random.String();
-        _sort = _faker.Random.Int(0);
-        _oldId = _faker.Random.Int(1);
-        _genderId = _faker.Random.Guid();
+        _textDe = TestValues.NextString();
+        _textFr = TestValues.NextString();
+        _textIt = TestValues.NextString();
+        _textRm = TestValues.NextString();
+        _descriptionDe = TestValues.NextString();
+        _descriptionFr = TestValues.NextString();
+        _descriptionIt = TestValues.NextString();
+        _descriptionRm = TestValues.NextString();
+        _sort = TestValues.NextInt();
+        _oldId = TestValues.NextInt();
+        _genderId = Guid.NewGuid();
     }
 
     public SalutationBuilder WithId(Guid id)
@@ -63,6 +61,24 @@ public class SalutationBuilder
     public SalutationBuilder WithDescriptionDe(string description)
     {
         _descriptionDe = description;
+        return this;
+    }
+
+    public SalutationBuilder WithDescriptionFr(string description)
+    {
+        _descriptionFr = description;
+        return this;
+    }
+
+    public SalutationBuilder WithDescriptionIt(string description)
+    {
+        _descriptionIt = description;
+        return this;
+    }
+
+    public SalutationBuilder WithDescriptionRm(string description)
+    {
+        _descriptionRm = description;
         return this;
     }
 

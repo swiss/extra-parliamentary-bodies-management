@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class AppointmentDecisionBuilder
 {
-    private readonly Faker _faker = new();
     private Guid _id;
     private readonly DateTime _created;
     private readonly string _createdBy;
@@ -34,23 +32,23 @@ public class AppointmentDecisionBuilder
 
     public AppointmentDecisionBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _appointmentDecisionDate = DateOnly.FromDateTime(_faker.Date.Past());
-        _text = _faker.Company.CompanyName().OrNull(_faker);
-        _link = _faker.Address.StreetName().OrNull(_faker);
-        _fileReferenceGermanId = _faker.Random.Guid();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _appointmentDecisionDate = DateOnly.FromDateTime(TestValues.PastDateTime());
+        _text = TestValues.NextCompanyName();
+        _link = TestValues.NextStreet();
+        _fileReferenceGermanId = Guid.NewGuid();
         _fileReferenceGerman = new DocumentStorageBuilder().WithId((Guid)_fileReferenceGermanId).Build();
-        _fileReferenceFrenchId = _faker.Random.Guid().OrNull(_faker);
-        _fileReferenceItalianId = _faker.Random.Guid().OrNull(_faker);
-        _fileReferenceRomanshId = _faker.Random.Guid().OrNull(_faker);
-        _committeeId = _faker.Random.Guid();
-        _appointmentDecisionTypeId = _faker.Random.Guid().OrNull(_faker);
-        _appointmentDecisionLinkTypeId = _faker.Random.Guid().OrNull(_faker);
-        _oldId = _faker.Random.Int(1);
+        _fileReferenceFrenchId = Guid.NewGuid();
+        _fileReferenceItalianId = Guid.NewGuid();
+        _fileReferenceRomanshId = Guid.NewGuid();
+        _committeeId = Guid.NewGuid();
+        _appointmentDecisionTypeId = Guid.NewGuid();
+        _appointmentDecisionLinkTypeId = Guid.NewGuid();
+        _oldId = TestValues.NextInt();
     }
 
     public AppointmentDecisionBuilder WithId(Guid id)

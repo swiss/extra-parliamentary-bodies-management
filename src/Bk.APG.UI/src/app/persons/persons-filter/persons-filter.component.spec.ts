@@ -1,17 +1,10 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
-import {MatButtonModule} from '@angular/material/button';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIcon} from '@angular/material/icon';
-import {MatInputModule} from '@angular/material/input';
-import {MatSelectModule} from '@angular/material/select';
+import {FormBuilder} from '@angular/forms';
 import {Router} from '@angular/router';
-import {TranslatePipe} from '@ngx-translate/core';
-import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponent, MockDirective, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {Role} from '../../auth/Role';
 import {PersonsFilterComponent} from './persons-filter.component';
@@ -42,28 +35,13 @@ describe('PersonFilterComponent', () => {
         removeParams: vi.fn(),
     };
 
-    beforeEach(async () => {
-        component = await TestBed.configureTestingModule({
-            imports: [
-                PersonsFilterComponent,
-                ReactiveFormsModule,
-                MockPipe(TranslatePipe),
-                MockModule(MatFormFieldModule),
-                MockModule(MatInputModule),
-                MockModule(MatSelectModule),
-                MockModule(MatButtonModule),
-                MockModule(ObButtonModule),
-                MockComponent(MatIcon),
-                PersonsFilterComponent,
-                MockDirective(ObInputClearDirective),
-            ],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: Router, useValue: routerMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: SearchStorageService, useValue: searchStorageServiceMock},
-            ],
-        }).compileComponents();
+    beforeEach(() => {
+        configureLogicOnlyComponent(PersonsFilterComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: Router, useValue: routerMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: SearchStorageService, useValue: searchStorageServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(PersonsFilterComponent);
         component = fixture.componentInstance;

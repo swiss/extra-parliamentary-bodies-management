@@ -1,10 +1,9 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObDropZoneComponent, ObErrorMessagesDirective, ObEUploadEventType, ObIUploadEvent, ObUnsavedChangesDirective} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
+import {ObEUploadEventType, ObIUploadEvent} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {FormLettersSenderDataFormComponent} from './form-letters-sender-data-form.component';
 
 describe('FormLettersSenderDataFormComponent', () => {
@@ -25,21 +24,12 @@ describe('FormLettersSenderDataFormComponent', () => {
         getControlError: vi.fn(),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                FormLettersSenderDataFormComponent,
-                ReactiveFormsModule,
-                MockComponents(ObDropZoneComponent),
-                MockDirectives(ObUnsavedChangesDirective, ObErrorMessagesDirective),
-                MockPipe(TranslatePipe),
-            ],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ErrorService, useValue: errorServiceMock},
-                {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
-            ],
-        }).compileComponents();
+    beforeEach(() => {
+        configureLogicOnlyComponent(FormLettersSenderDataFormComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ErrorService, useValue: errorServiceMock},
+            {provide: TranslateService, useValue: {instant: vi.fn((key: string) => key)}},
+        ]);
 
         fixture = TestBed.createComponent(FormLettersSenderDataFormComponent);
         component = fixture.componentInstance;

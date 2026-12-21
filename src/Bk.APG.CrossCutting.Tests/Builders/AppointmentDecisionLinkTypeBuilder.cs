@@ -1,11 +1,9 @@
 using Bk.APG.Business.Models;
-using Bogus;
 
 namespace Bk.APG.CrossCutting.Tests.Builders;
 
 public class AppointmentDecisionLinkTypeBuilder
 {
-    private readonly Faker _faker = new();
 
     private Guid _id;
     private readonly DateTime _created;
@@ -27,23 +25,23 @@ public class AppointmentDecisionLinkTypeBuilder
 
     public AppointmentDecisionLinkTypeBuilder()
     {
-        _id = _faker.Random.Guid();
-        _created = _faker.Date.Past();
-        _createdBy = _faker.Person.Email;
-        _modified = _faker.Date.Past();
-        _modifiedBy = _faker.Person.Email;
-        _uri = _faker.Internet.Url();
+        _id = Guid.NewGuid();
+        _created = TestValues.PastDateTime();
+        _createdBy = TestValues.NextEmail();
+        _modified = TestValues.PastDateTime();
+        _modifiedBy = TestValues.NextEmail();
+        _uri = TestValues.NextUrl();
         _isDeleted = false;
-        _textDe = _faker.Random.String();
-        _textFr = _faker.Random.String();
-        _textIt = _faker.Random.String();
-        _textRm = _faker.Random.String();
-        _descriptionDe = _faker.Random.String();
-        _descriptionFr = _faker.Random.String();
-        _descriptionIt = _faker.Random.String();
-        _descriptionRm = _faker.Random.String();
-        _sort = _faker.Random.Int(0);
-        _oldId = _faker.Random.Int(1);
+        _textDe = TestValues.NextString();
+        _textFr = TestValues.NextString();
+        _textIt = TestValues.NextString();
+        _textRm = TestValues.NextString();
+        _descriptionDe = TestValues.NextString();
+        _descriptionFr = TestValues.NextString();
+        _descriptionIt = TestValues.NextString();
+        _descriptionRm = TestValues.NextString();
+        _sort = TestValues.NextInt();
+        _oldId = TestValues.NextInt();
     }
 
     public AppointmentDecisionLinkTypeBuilder WithId(Guid id)

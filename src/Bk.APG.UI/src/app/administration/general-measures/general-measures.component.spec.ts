@@ -1,20 +1,16 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MatButton} from '@angular/material/button';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
-import {MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle} from '@angular/material/expansion';
 import {Department} from '@api/Department';
 import {GeneralMeasure} from '@api/GeneralMeasure';
 import {GeneralMeasureUpdate} from '@api/GeneralMeasureUpdate';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObButtonDirective, ObErrorMessagesDirective, ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
+import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {MasterDataService} from '@shared/master-data.service';
-import {RichTextEditorComponent} from '@shared/rich-text-editor/rich-text-editor.component';
-import {MockComponent, MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
 import {of, throwError} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {GeneralMeasuresComponent} from './general-measures.component';
 import {GeneralMeasuresService} from './general-measures.service';
 
@@ -70,7 +66,7 @@ describe('GeneralMeasuresComponent', () => {
         },
     ];
 
-    beforeEach(async () => {
+    beforeEach(() => {
         mockMasterDataService = {
             departments: signal<Department[]>([]),
         };
@@ -101,27 +97,15 @@ describe('GeneralMeasuresComponent', () => {
             instant: vi.fn((key: string) => key),
         };
 
-        await TestBed.configureTestingModule({
-            imports: [
-                GeneralMeasuresComponent,
-                ReactiveFormsModule,
-                MockComponents(MatButton, MatExpansionPanel, MatExpansionPanelHeader),
-                MockDirectives(MatExpansionPanelTitle, ObButtonDirective, ObErrorMessagesDirective),
-                MockComponent(RichTextEditorComponent),
-                MockPipe(TranslatePipe),
-            ],
-            providers: [
-                {provide: MasterDataService, useValue: mockMasterDataService},
-                {provide: GeneralMeasuresService, useValue: mockGeneralMeasuresService},
-                {provide: ObNotificationService, useValue: mockNotificationService},
-                {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
-                {provide: MatDialog, useValue: mockDialog},
-                {provide: TranslateService, useValue: mockTranslateService},
-                provideHttpClient(withXhr()),
-            ],
-        })
-            .overrideTemplateUsingTestingModule(GeneralMeasuresComponent, '')
-            .compileComponents();
+        configureLogicOnlyComponent(GeneralMeasuresComponent, [
+            {provide: MasterDataService, useValue: mockMasterDataService},
+            {provide: GeneralMeasuresService, useValue: mockGeneralMeasuresService},
+            {provide: ObNotificationService, useValue: mockNotificationService},
+            {provide: ObHttpApiInterceptorEvents, useValue: mockHttpApiInterceptorEvents},
+            {provide: MatDialog, useValue: mockDialog},
+            {provide: TranslateService, useValue: mockTranslateService},
+            provideHttpClient(withXhr()),
+        ]);
 
         fixture = TestBed.createComponent(GeneralMeasuresComponent);
         component = fixture.componentInstance;

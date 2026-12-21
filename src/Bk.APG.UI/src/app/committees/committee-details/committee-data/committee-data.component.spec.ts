@@ -5,16 +5,15 @@ import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {ActivatedRoute, ActivatedRouteSnapshot, Router} from '@angular/router';
 import {CommitteeDetails} from '@api/CommitteeDetails';
 import {CommitteeUpdate} from '@api/CommitteeUpdate';
-import {TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObAlertModule, ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
+import {TranslateService} from '@ngx-translate/core';
+import {ObHttpApiInterceptorEvents, ObNotificationService} from '@oblique/oblique';
 import {EntityAuditLogService} from '@shared/entity-audit-log/entity-audit-log.service';
-import {MockComponents, MockModule, MockPipe} from 'ng-mocks';
 import {BehaviorSubject, of, Subject, throwError} from 'rxjs';
 import {Mock} from 'vitest';
+import {configureLogicOnlyComponent, stubViewChild} from '../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../auth/auth.service';
 import {GeneralElectionService} from '../../../general-election/general-election.service';
 import {CommitteesService} from '../../committees.service';
-import {CommitteeDataFormComponent} from '../../shared/committee-data-form/committee-data-form.component';
 import {CommitteeDetailsService} from '../committee-details.service';
 import {CommitteeDataComponent} from './committee-data.component';
 
@@ -86,22 +85,19 @@ describe('CommitteeDataComponent', () => {
             isGeneralElectionVisible: vi.fn(),
         } as any;
 
-        await TestBed.configureTestingModule({
-            imports: [MockPipe(TranslatePipe), MockComponents(CommitteeDataFormComponent), MockModule(ObAlertModule), CommitteeDataComponent],
-            providers: [
-                {provide: CommitteesService, useValue: committeesServiceMock},
-                {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: Router, useValue: routerMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
-                {provide: EntityAuditLogService, useValue: entityAuditLogServiceMock},
-                {provide: MatDialog, useValue: matDialogMock},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: GeneralElectionService, useValue: mockGeneralElectionService},
-            ],
-        }).compileComponents();
+        configureLogicOnlyComponent(CommitteeDataComponent, [
+            {provide: CommitteesService, useValue: committeesServiceMock},
+            {provide: CommitteeDetailsService, useValue: committeeDetailsServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: Router, useValue: routerMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
+            {provide: EntityAuditLogService, useValue: entityAuditLogServiceMock},
+            {provide: MatDialog, useValue: matDialogMock},
+            {provide: TranslateService, useValue: translateServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: GeneralElectionService, useValue: mockGeneralElectionService},
+        ]);
 
         fixture = TestBed.createComponent(CommitteeDataComponent);
         component = fixture.componentInstance;
@@ -116,6 +112,10 @@ describe('CommitteeDataComponent', () => {
         });
         component.form = form;
         component.committeeUpdate = signal({} as unknown as CommitteeUpdate);
+        stubViewChild(component, 'formComponent', {
+            buildCommitteeModification: () => component.committeeUpdate(),
+            markEndDateAsSaved: vi.fn(),
+        });
 
         (committeesServiceMock.getCommitteeForUpdate as Mock).mockReturnValue(of({id: '123', committeeNumber: 1337, isActive: true}));
         fixture.detectChanges();
@@ -203,11 +203,7 @@ describe('CommitteeDataComponent', () => {
                 markEndDateAsSaved: vi.fn(),
             };
 
-            // Override the viewChild to return our mock
-            Object.defineProperty(component, 'formComponent', {
-                value: () => formComponentMock,
-                writable: true,
-            });
+            stubViewChild(component, 'formComponent', formComponentMock);
 
             (matDialogMock.open as Mock).mockReturnValue(dialogRefMock);
         });

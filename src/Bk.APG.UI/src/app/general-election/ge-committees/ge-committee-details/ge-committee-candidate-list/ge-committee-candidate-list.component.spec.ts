@@ -1,8 +1,7 @@
 import {provideHttpClient, withXhr} from '@angular/common/http';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormBuilder, ReactiveFormsModule} from '@angular/forms';
-import {MatIconModule} from '@angular/material/icon';
+import {FormBuilder} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
 import {DuplicateReason} from '@api/DuplicateReason';
 import {GeneralElectionCommitteeDetails} from '@api/GeneralElectionCommitteeDetails';
@@ -11,8 +10,8 @@ import {PersonDetails} from '@api/PersonDetails';
 import {ObHttpApiInterceptorEvents, ObNotificationService, WINDOW} from '@oblique/oblique';
 import {DOCUMENT} from '@shared/injection.tokens';
 import {MasterDataService} from '@shared/master-data.service';
-import {MockModule} from 'ng-mocks';
 import {of, Subject, throwError} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../../auth/auth.service';
 import {GeneralElectionCommitteesService} from '../../ge-committees.service';
 import {GeneralElectionCommitteeDetailsService} from '../ge-committee-details.service';
@@ -113,7 +112,7 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
         },
     };
 
-    beforeEach(async () => {
+    beforeEach(() => {
         isAdminSubject = new Subject<boolean>();
         isSecretariatSubject = new Subject<boolean>();
         isDepartmentSubject = new Subject<boolean>();
@@ -135,25 +134,20 @@ describe('GeneralElectionCommitteeCandidateListComponent', () => {
             updateGeneralElectionCommitteeVacancies: vi.fn(),
         };
 
-        await TestBed.configureTestingModule({
-            imports: [GeneralElectionCommitteeCandidateListComponent, MockModule(ReactiveFormsModule), MockModule(MatIconModule)],
-            providers: [
-                FormBuilder,
-                {provide: GeneralElectionCommitteeCandidateListService, useValue: membershipCandidateListServiceMock},
-                {provide: AuthService, useValue: authServiceMock},
-                {provide: ObNotificationService, useValue: notificationServiceMock},
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: ActivatedRoute, useValue: activatedRouteMock},
-                {provide: GeneralElectionCommitteeDetailsService, useValue: generalElectionCommitteeDetailsServiceMock},
-                {provide: GeneralElectionCommitteesService, useValue: generalElectionCommitteeServiceMock},
-                {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
-                {provide: WINDOW, useValue: window},
-                {provide: DOCUMENT, useValue: document},
-                provideHttpClient(withXhr()),
-            ],
-        })
-            .overrideTemplate(GeneralElectionCommitteeCandidateListComponent, '')
-            .compileComponents();
+        configureLogicOnlyComponent(GeneralElectionCommitteeCandidateListComponent, [
+            FormBuilder,
+            {provide: GeneralElectionCommitteeCandidateListService, useValue: membershipCandidateListServiceMock},
+            {provide: AuthService, useValue: authServiceMock},
+            {provide: ObNotificationService, useValue: notificationServiceMock},
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: ActivatedRoute, useValue: activatedRouteMock},
+            {provide: GeneralElectionCommitteeDetailsService, useValue: generalElectionCommitteeDetailsServiceMock},
+            {provide: GeneralElectionCommitteesService, useValue: generalElectionCommitteeServiceMock},
+            {provide: ObHttpApiInterceptorEvents, useValue: httpApiInterceptorEventsMock},
+            {provide: WINDOW, useValue: window},
+            {provide: DOCUMENT, useValue: document},
+            provideHttpClient(withXhr()),
+        ]);
 
         fixture = TestBed.createComponent(GeneralElectionCommitteeCandidateListComponent);
         component = fixture.componentInstance;

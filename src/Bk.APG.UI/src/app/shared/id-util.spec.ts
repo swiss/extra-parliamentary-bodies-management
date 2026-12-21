@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {isEmptyId} from './id-util';
 
 describe('IdUtil', () => {

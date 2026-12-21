@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {HttpEvent, HttpRequest, HttpResponse} from '@angular/common/http';
 import {lastValueFrom, of} from 'rxjs';
 import {DateOnlyInterceptor} from './date-only.interceptor';

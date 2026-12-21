@@ -1,3 +1,4 @@
+// @vitest-environment node
 import {today} from './date-util';
 
 describe('DateUtil', () => {

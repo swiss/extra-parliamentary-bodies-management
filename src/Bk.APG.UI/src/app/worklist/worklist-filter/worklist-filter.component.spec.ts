@@ -1,18 +1,12 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MatButtonModule} from '@angular/material/button';
-import {MatDatepicker, MatDatepickerModule, MatDatepickerToggle} from '@angular/material/datepicker';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
-import {MatFormField, MatSelectModule} from '@angular/material/select';
+import {Router} from '@angular/router';
 import {Office} from '@api/Office';
-import {LangChangeEvent, TranslatePipe, TranslateService} from '@ngx-translate/core';
-import {ObButtonModule, ObInputClearDirective} from '@oblique/oblique';
-import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
 import {SearchStorageService} from '@shared/services/search-storage.service';
-import {MockComponents, MockDirective, MockModule, MockPipe, MockService} from 'ng-mocks';
-import {of, Subject} from 'rxjs';
+import {worklistSearchStorageKey} from '@shared/storage-keys';
+import {of} from 'rxjs';
+import {configureLogicOnlyComponent} from '../../../../tests/component-test-helpers';
 import {AuthService} from '../../auth/auth.service';
 import {WorklistFilterComponent} from './worklist-filter.component';
 
@@ -23,8 +17,8 @@ describe('WorklistFilterComponent', () => {
     const masterDataServiceMock = {
         permittedDepartments: vi.fn(),
         permittedOffices: signal([
-            {id: 'off1', text: 'Office 1', description: 'Office 1'},
-            {id: 'off2', text: 'Office 2', description: 'Office 2'},
+            {id: 'off1', departmentId: 'dep1', text: 'Office 1', description: 'Office 1'},
+            {id: 'off2', departmentId: 'dep2', text: 'Office 2', description: 'Office 2'},
         ] as Office[]),
         committeeTypes: vi.fn(),
         worklistTaskTypes: signal([
@@ -37,12 +31,9 @@ describe('WorklistFilterComponent', () => {
         ]),
     } as unknown as Partial<MasterDataService>;
 
-    const langChangeSubject = new Subject<LangChangeEvent>();
-
-    const translateServiceMock = {
-        getCurrentLang: vi.fn(() => 'en'),
-        onLangChange: langChangeSubject,
-        get: vi.fn(),
+    const routerMock = {
+        navigate: vi.fn().mockResolvedValue(true),
+        routerState: {root: {}},
     };
 
     const searchStorageServiceMock = {
@@ -51,34 +42,94 @@ describe('WorklistFilterComponent', () => {
         removeParams: vi.fn(),
     };
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                WorklistFilterComponent,
-                MockModule(MatDatepickerModule),
-                MockPipe(TranslatePipe),
-                MockModule(MatFormFieldModule),
-                MockModule(MatSelectModule),
-                MockModule(MatButtonModule),
-                MockModule(ObButtonModule),
-                MockModule(MatIconModule),
-                MockDirective(ObInputClearDirective),
-                MockComponents(MatFormField, MatDatepicker, MatDatepickerToggle, HelpTooltipComponent),
-            ],
-            providers: [
-                {provide: MasterDataService, useValue: masterDataServiceMock},
-                {provide: AuthService, useValue: MockService(AuthService, {isAdmin$: of(true), isDepartmentUser$: of(false)})},
-                {provide: TranslateService, useValue: translateServiceMock},
-                {provide: SearchStorageService, useValue: searchStorageServiceMock},
-            ],
-        }).compileComponents();
+    beforeEach(() => {
+        vi.useFakeTimers();
+        searchStorageServiceMock.getParams.mockReturnValue(undefined);
+
+        configureLogicOnlyComponent(WorklistFilterComponent, [
+            {provide: MasterDataService, useValue: masterDataServiceMock},
+            {provide: AuthService, useValue: {isAdmin$: of(true), isDepartmentUser$: of(false)}},
+            {provide: Router, useValue: routerMock},
+            {provide: SearchStorageService, useValue: searchStorageServiceMock},
+        ]);
 
         fixture = TestBed.createComponent(WorklistFilterComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+        vi.advanceTimersByTime(0);
     });
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.clearAllMocks();
+    });
+
+    it('hydrates initial filter values from storage on creation', () => {
+        searchStorageServiceMock.getParams.mockReturnValue({committee: 'Finance', departments: ['dep1']});
+
+        const hydratedFixture = TestBed.createComponent(WorklistFilterComponent);
+        const hydrated = hydratedFixture.componentInstance;
+        hydratedFixture.detectChanges();
+
+        expect(hydrated.form.controls.committee.value).toBe('Finance');
+        expect(hydrated.form.controls.departments.value).toEqual(['dep1']);
+        hydratedFixture.destroy();
+    });
+
+    it('filters departmentOffices by selected departments and returns all when none selected', () => {
+        expect(component.departmentOffices().map(o => o.id)).toEqual(['off1', 'off2']);
+
+        component.form.controls.departments.setValue(['dep1']);
+        expect(component.departmentOffices().map(o => o.id)).toEqual(['off1']);
+
+        component.form.controls.departments.setValue([]);
+        expect(component.departmentOffices().map(o => o.id)).toEqual(['off1', 'off2']);
+    });
+
+    it('debounces committee text changes by 300ms and persists emitted filter values', () => {
+        const emitSpy = vi.spyOn(component.filter, 'emit');
+        searchStorageServiceMock.setParams.mockClear();
+
+        component.form.controls.committee.setValue('Commission');
+        vi.advanceTimersByTime(299);
+        expect(emitSpy).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(1);
+        expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({committee: 'Commission'}));
+        expect(searchStorageServiceMock.setParams).toHaveBeenCalledWith(worklistSearchStorageKey, expect.objectContaining({committee: 'Commission'}));
+    });
+
+    it('emits immediately on non-committee filter changes', () => {
+        const emitSpy = vi.spyOn(component.filter, 'emit');
+
+        component.form.controls.departments.setValue(['dep2']);
+        vi.advanceTimersByTime(0);
+
+        expect(emitSpy).toHaveBeenCalledWith(expect.objectContaining({departments: ['dep2']}));
+    });
+
+    it('clears committee control on clearCommittee', () => {
+        component.form.controls.committee.setValue('Energy');
+
+        component.clearCommittee();
+
+        expect(component.form.controls.committee.value).toBeNull();
+    });
+
+    it('removes stored params and resets form on reset', () => {
+        component.form.controls.committee.setValue('Energy');
+        component.form.controls.departments.setValue(['dep1']);
+
+        component.reset();
+
+        expect(searchStorageServiceMock.removeParams).toHaveBeenCalledWith(worklistSearchStorageKey);
+        expect(component.form.controls.committee.value).toBeNull();
+        expect(component.form.controls.departments.value).toBeNull();
+    });
+
+    it('navigates to worklist/create on createTask', () => {
+        component.createTask();
+
+        expect(routerMock.navigate).toHaveBeenCalledWith(['worklist/create'], {relativeTo: routerMock.routerState.root});
     });
 });
