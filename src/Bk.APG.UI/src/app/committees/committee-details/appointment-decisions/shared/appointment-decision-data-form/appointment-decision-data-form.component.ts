@@ -191,6 +191,7 @@ export class AppointmentDecisionDataFormComponent {
                 this.files?.push(element as File);
                 this.addNewToDocumentForm(element as File);
             });
+            this.documentsForm.markAsDirty();
         }
     }
 
@@ -216,6 +217,7 @@ export class AppointmentDecisionDataFormComponent {
     public removeUploadedDocument(i: number) {
         this.documentsForm.removeAt(i);
         this.files!.splice(i, 1);
+        this.documentsForm.markAsDirty();
     }
 
     public addNewToDocumentForm(element: File) {

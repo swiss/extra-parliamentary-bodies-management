@@ -170,6 +170,28 @@ describe('AppointmentDecisionDataFormComponent', () => {
         expect(component.files).toHaveLength(1);
     });
 
+    it('should mark the documents as changed when a document is uploaded', () => {
+        expect(component.documentsForm.dirty).toBe(false);
+
+        component.uploadEvent({files: [{name: 'filename1.pdf'} as File], type: ObEUploadEventType.CHOSEN});
+
+        expect(component.documentsForm.dirty).toBe(true);
+    });
+
+    it('should mark the documents as changed when a loaded document is removed', () => {
+        component.rebuildDocumentsForm({
+            documents: [
+                {displayName: 'decision-de.pdf', id: 'doc1', languageId: 'id1'},
+                {displayName: 'decision-fr.pdf', id: 'doc2', languageId: 'id2'},
+            ],
+        } as unknown as AppointmentDecisionUpdate);
+        expect(component.documentsForm.dirty).toBe(false);
+
+        component.removeUploadedDocument(1);
+
+        expect(component.documentsForm.dirty).toBe(true);
+    });
+
     describe('updateMode', () => {
         beforeEach(() => {
             component.appointmentDecisionModification.set(appointmentDecisionUpdate);
