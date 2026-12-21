@@ -404,6 +404,23 @@ internal class CommitteeServiceTests
     }
 
     [Test]
+    public async Task GetCommitteeDetail_InGeneralElectionForObserver_ShouldNotLoadEiamAssignment()
+    {
+        _authorizationService.IsObserver.Returns(true);
+        _termOfOfficeDateService.CheckForRunningGeneralElection().Returns(true);
+
+        var committeeDetail = await _committeeService.GetCommitteeDetail(_committee.Id);
+
+        await _authorizationService.DidNotReceive().GetCurrentEiamAssignment();
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(committeeDetail, Is.Not.Null);
+            Assert.That(committeeDetail.IsFederalCouncilProposalDirty, Is.True);
+            Assert.That(committeeDetail.IsReadyForProposalForCurrentRole, Is.False);
+        }
+    }
+
+    [Test]
     public async Task GetCommitteeDetail_InGeneralElectionAndReadyForProposalFinalized_ShouldReturnDtoWithGeneralElectionFields()
     {
         var committeeId = Guid.NewGuid();
