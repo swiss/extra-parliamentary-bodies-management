@@ -135,7 +135,7 @@ describe('CommitteeJustificationsComponent', () => {
             component.save();
 
             expect(committeesServiceMock.updateCommitteeJustification).toHaveBeenCalled();
-            expect(routerMock.navigate).toHaveBeenCalledWith([]);
+            expect(routerMock.navigate).not.toHaveBeenCalled();
 
             await fixture.whenStable();
 

@@ -136,7 +136,7 @@ describe('GeCommitteeJustificationsComponent', () => {
             component.save();
 
             expect(generalElectionCommitteesServiceMock.updateGeneralElectionCommitteeJustification).toHaveBeenCalled();
-            expect(routerMock.navigate).toHaveBeenCalledWith([]);
+            expect(routerMock.navigate).not.toHaveBeenCalled();
 
             await fixture.whenStable();
 

@@ -179,7 +179,7 @@ describe('GeneralElectionCommitteeDataComponent', () => {
         expect(dataServiceMock.updateGeneralElectionCommittee).not.toHaveBeenCalled();
     });
 
-    it('saves, reloads, navigates, and notifies on valid save', async () => {
+    it('saves, reloads, stays on the tab, and notifies on valid save', async () => {
         const auditReloadSpy = vi.spyOn(entityAuditLogReload$, 'next');
 
         component.save();
@@ -187,7 +187,7 @@ describe('GeneralElectionCommitteeDataComponent', () => {
 
         expect(dataServiceMock.updateGeneralElectionCommittee).toHaveBeenCalledWith(committeeData);
         expect(auditReloadSpy).toHaveBeenCalledTimes(1);
-        expect(routerMock.navigate).toHaveBeenCalledWith([]);
+        expect(routerMock.navigate).not.toHaveBeenCalled();
         expect(notificationServiceMock.success).toHaveBeenCalledWith('generalElection.committee.details.data.success');
     });
 

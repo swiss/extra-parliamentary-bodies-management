@@ -153,7 +153,7 @@ describe('CommitteeDataComponent', () => {
             expect(committeesServiceMock.updateCommittee).toHaveBeenCalled();
             expect(reloadNextSpy).toHaveBeenCalled();
             expect(reloadEntityAuditLogNextSpy).toHaveBeenCalled();
-            expect(routerMock.navigate).toHaveBeenCalledWith([]);
+            expect(routerMock.navigate).not.toHaveBeenCalled();
 
             await fixture.whenStable();
 

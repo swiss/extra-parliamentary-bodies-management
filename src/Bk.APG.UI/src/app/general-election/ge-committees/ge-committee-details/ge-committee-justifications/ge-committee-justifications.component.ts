@@ -3,7 +3,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatError} from '@angular/material/input';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {GeneralElectionCommitteeJustificationForm} from '@api/GeneralElectionCommitteeJustificationForm';
 import {GeneralElectionCommitteeJustificationUpdate} from '@api/GeneralElectionCommitteeJustificationUpdate';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -33,7 +33,6 @@ export class GeneralElectionCommitteeJustificationsComponent {
     private unmodifiedCommitteeJustification!: GeneralElectionCommitteeJustificationUpdate;
 
     constructor(
-        private readonly router: Router,
         private readonly route: ActivatedRoute,
         protected readonly formBuilder: FormBuilder,
         private readonly generalElectionCommitteeDetailsService: GeneralElectionCommitteeDetailsService,
@@ -94,12 +93,11 @@ export class GeneralElectionCommitteeJustificationsComponent {
         }
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
         this.generalElectionCommitteesService.updateGeneralElectionCommitteeJustification(this.committeeJustificationUpdate()!).subscribe({
-            next: async () => {
+            next: () => {
                 this.committeeJustificationForm.reset(this.committeeJustificationUpdate());
                 this.unmodifiedCommitteeJustification = this.committeeJustificationUpdate()!;
                 this.generalElectionCommitteeDetailsService.reload$.next();
                 this.entityAuditLogService.reload$.next();
-                await this.router.navigate([]);
                 return this.notificationService.success('committee.details.justification.success');
             },
             error: () => this.notificationService.error('committee.details.justification.error'),

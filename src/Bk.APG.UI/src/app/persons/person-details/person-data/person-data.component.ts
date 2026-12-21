@@ -115,13 +115,12 @@ export class PersonDataComponent implements OnInit {
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
 
         this.personsService.updatePerson(personToUpdate).subscribe({
-            next: async person => {
+            next: person => {
                 this.personUpdate.set(person);
                 this.form().reset(this.personUpdate(), {emitEvent: false});
                 this.unmodifiedPerson = this.person!;
                 this.personsService.reload$.next();
                 this.entityAuditLogService.reload$.next();
-                await this.router.navigate([]);
                 return this.notificationService.success('person.details.data.success');
             },
             error: () => this.notificationService.error('person.details.data.error'),
