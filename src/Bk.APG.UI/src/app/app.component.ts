@@ -17,7 +17,7 @@ import {InformationService} from './information.service';
     selector: 'apg-root',
     templateUrl: './app.component.html',
     styleUrl: './app.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, MatTooltip, MatIcon, ObMasterLayoutComponent, ObOutlineDirective, MatAnchor, MatIconButton, GeneralElectionToggleComponent],
 })
 export class AppComponent implements OnInit {

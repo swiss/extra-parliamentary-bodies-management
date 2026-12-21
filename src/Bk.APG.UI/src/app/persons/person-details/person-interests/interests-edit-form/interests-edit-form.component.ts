@@ -1,4 +1,4 @@
-import {Component, Input, OnChanges, signal, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, signal, SimpleChanges} from '@angular/core';
 import {UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
@@ -15,7 +15,7 @@ import {PersonInterestsService} from '../person-interests.service';
     selector: 'apg-interests-edit-form',
     templateUrl: './interests-edit-form.component.html',
     styleUrl: './interests-edit-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [InterestsEditFormDetailComponent, ReactiveFormsModule, MatButton, ObButtonDirective, MatTooltip, MatIcon, TranslatePipe],
 })
 export class InterestsEditFormComponent implements OnChanges {
@@ -27,7 +27,8 @@ export class InterestsEditFormComponent implements OnChanges {
 
     constructor(
         private readonly formBuilder: UntypedFormBuilder,
-        private readonly personInterestsService: PersonInterestsService
+        private readonly personInterestsService: PersonInterestsService,
+        private readonly changeDetectorRef: ChangeDetectorRef
     ) {}
 
     ngOnChanges(changes: SimpleChanges) {
@@ -41,6 +42,8 @@ export class InterestsEditFormComponent implements OnChanges {
 
     reset() {
         this.setupForm(this.interests());
+        // Called by the parent: re-render the rebuilt form array.
+        this.changeDetectorRef.markForCheck();
     }
 
     addInterest() {

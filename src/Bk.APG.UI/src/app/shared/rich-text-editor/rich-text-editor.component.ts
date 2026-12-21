@@ -43,7 +43,7 @@ const userInteractionEvents = ['beforeinput', 'keydown', 'pointerdown', 'paste',
     templateUrl: './rich-text-editor.component.html',
     styleUrls: ['./rich-text-editor.component.scss'],
     imports: [ReactiveFormsModule, FroalaEditorModule, HelpTooltipComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     viewProviders: [
         {
             provide: ControlContainer,

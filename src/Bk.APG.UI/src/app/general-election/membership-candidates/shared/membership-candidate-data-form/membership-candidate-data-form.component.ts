@@ -34,7 +34,7 @@ import {MembershipCandidateService} from '../../membership-candidate-service';
     selector: 'apg-membership-candidate-data-form',
     templateUrl: './membership-candidate-data-form.component.html',
     styleUrl: './membership-candidate-data-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         PersonSearchComponent,
         ReactiveFormsModule,

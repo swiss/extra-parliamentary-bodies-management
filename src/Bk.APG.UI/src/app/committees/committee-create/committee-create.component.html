@@ -1,7 +1,7 @@
 <div class="committee-data-header">
     <h2>
         {{ 'committee.details.data.create' | translate }}
-        {{ isExtraParliamentaryCommission ? ('committee.details.extraParliamentaryCommissionAbbreviation' | translate) : '' }}
+        {{ isExtraParliamentaryCommission() ? ('committee.details.extraParliamentaryCommissionAbbreviation' | translate) : '' }}
     </h2>
     <div class="buttons">
         <apg-help-tooltip text="committee.helpTooltip.saveButton" />

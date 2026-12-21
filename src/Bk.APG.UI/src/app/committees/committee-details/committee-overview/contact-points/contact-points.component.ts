@@ -8,7 +8,7 @@ import {ConfigsService} from '../../../../../app/configs.service';
     selector: 'apg-contact-points',
     templateUrl: './contact-points.component.html',
     styleUrl: './contact-points.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, ObAlertModule],
 })
 export class ContactPointsComponent {

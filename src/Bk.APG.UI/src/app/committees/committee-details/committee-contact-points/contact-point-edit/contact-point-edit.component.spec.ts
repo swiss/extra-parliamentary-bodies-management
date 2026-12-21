@@ -208,9 +208,12 @@ describe('ContactPointEditComponent', () => {
 
     describe('reset', () => {
         it('should reset form', () => {
+            const resetSilentlySpy = vi.spyOn(component.formComponent(), 'resetSilently');
+            component.unmodifiedContactPoint = {id: '1', companyName: 'Test AG'} as ContactPointUpdate;
+
             component.reset();
 
-            expect(component.form().reset).toHaveBeenCalled();
+            expect(resetSilentlySpy).toHaveBeenCalledWith(component.unmodifiedContactPoint);
         });
 
         it('should mark form as not dirty after reset', () => {

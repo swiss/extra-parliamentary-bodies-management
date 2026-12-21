@@ -15,7 +15,7 @@ import {AppointmentDecisionDataFormComponent} from '../shared/appointment-decisi
     selector: 'apg-appointment-decision-create',
     templateUrl: './appointment-decision-create.component.html',
     styleUrl: './appointment-decision-create.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, HelpTooltipComponent, AppointmentDecisionDataFormComponent, TranslatePipe],
 })
 export class AppointmentDecisionCreateComponent implements AfterViewInit {

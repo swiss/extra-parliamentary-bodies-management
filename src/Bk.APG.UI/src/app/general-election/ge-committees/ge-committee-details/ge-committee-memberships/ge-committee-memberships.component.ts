@@ -29,7 +29,7 @@ import {GeneralElectionCommitteeDetailsService} from '../ge-committee-details.se
     selector: 'apg-ge-committee-memberships',
     templateUrl: './ge-committee-memberships.component.html',
     styleUrl: './ge-committee-memberships.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTable,
         MatSort,

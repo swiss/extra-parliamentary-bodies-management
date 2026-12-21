@@ -1,10 +1,19 @@
+import {CdkTextareaAutosize} from '@angular/cdk/text-field';
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormGroup, Validators} from '@angular/forms';
-import {MatSelectChange} from '@angular/material/select';
-import {ObEUploadEventType, ObNotificationService} from '@oblique/oblique';
+import {MatIconButton} from '@angular/material/button';
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
+import {MatIcon} from '@angular/material/icon';
+import {MatError, MatFormField, MatInput, MatLabel, MatSuffix} from '@angular/material/input';
+import {MatOption, MatSelect, MatSelectChange} from '@angular/material/select';
+import {MatTooltip} from '@angular/material/tooltip';
+import {AppointmentDecisionUpdate} from '@api/AppointmentDecisionUpdate';
+import {TranslatePipe} from '@ngx-translate/core';
+import {ObDropZoneComponent, ObErrorMessagesDirective, ObEUploadEventType, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
 import {MasterDataService} from '@shared/master-data.service';
+import {MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
 import {of} from 'rxjs';
 import {configureLogicOnlyComponent} from '../../../../../../../tests/component-test-helpers';
 import {ConfigsService} from '../../../../../configs.service';
@@ -159,6 +168,28 @@ describe('AppointmentDecisionDataFormComponent', () => {
         component.files = [file1, file2];
         component.removeUploadedDocument(1);
         expect(component.files).toHaveLength(1);
+    });
+
+    it('should mark the documents as changed when a document is uploaded', () => {
+        expect(component.documentsForm.dirty).toBe(false);
+
+        component.uploadEvent({files: [{name: 'filename1.pdf'} as File], type: ObEUploadEventType.CHOSEN});
+
+        expect(component.documentsForm.dirty).toBe(true);
+    });
+
+    it('should mark the documents as changed when a loaded document is removed', () => {
+        component.rebuildDocumentsForm({
+            documents: [
+                {displayName: 'decision-de.pdf', id: 'doc1', languageId: 'id1'},
+                {displayName: 'decision-fr.pdf', id: 'doc2', languageId: 'id2'},
+            ],
+        } as unknown as AppointmentDecisionUpdate);
+        expect(component.documentsForm.dirty).toBe(false);
+
+        component.removeUploadedDocument(1);
+
+        expect(component.documentsForm.dirty).toBe(true);
     });
 
     describe('updateMode', () => {
@@ -332,5 +363,73 @@ describe('AppointmentDecisionDataFormComponent', () => {
             expect(firstDocumentGroup.contains('isOriginal')).toBe(true);
             expect(firstDocumentGroup.get('isOriginal')?.hasValidator(Validators.required)).toBe(true);
         });
+    });
+});
+
+// The edit page's reset rebuilds the documents from outside the form's own events; the rendered list must follow.
+describe('AppointmentDecisionDataFormComponent rendering', () => {
+    let component: AppointmentDecisionDataFormComponent;
+    let fixture: ComponentFixture<AppointmentDecisionDataFormComponent>;
+
+    const documentRows = () => fixture.nativeElement.querySelectorAll('.upload-document-detail') as NodeListOf<HTMLElement>;
+
+    beforeEach(async () => {
+        TestBed.configureTestingModule({
+            imports: [
+                AppointmentDecisionDataFormComponent,
+                MockPipe(TranslatePipe),
+                MockComponents(MatFormField, MatSelect, MatOption, MatDatepicker, MatDatepickerToggle, MatIcon, MatIconButton, ObDropZoneComponent),
+                MockDirectives(
+                    MatLabel,
+                    MatInput,
+                    MatError,
+                    MatSuffix,
+                    MatDatepickerInput,
+                    MatTooltip,
+                    CdkTextareaAutosize,
+                    ObUnsavedChangesDirective,
+                    ObErrorMessagesDirective
+                ),
+            ],
+            providers: [
+                {provide: MasterDataService, useValue: {appointmentDecisionTypes: signal([]), appointmentDecisionLinkTypes: signal([]), languages: signal([])}},
+                {provide: ErrorService, useValue: {getControlError: vi.fn()}},
+                {
+                    provide: ConfigsService,
+                    useValue: {frontendConfig: {entityIds: {appointmentDecisionType: {}, appointmentDecisionLinkType: {}, language: {}}}},
+                },
+                {provide: ObNotificationService, useValue: {error: vi.fn()}},
+                {provide: AppointmentDecisionService, useValue: {downloadFile: vi.fn()}},
+            ],
+        });
+        fixture = TestBed.createComponent(AppointmentDecisionDataFormComponent);
+        component = fixture.componentInstance;
+        await fixture.whenStable();
+    });
+
+    it('should render the documents when a parent rebuilds the documents form', async () => {
+        expect(documentRows()).toHaveLength(0);
+
+        component.rebuildDocumentsForm({
+            documents: [
+                {displayName: 'decision-de.pdf', id: 'doc1', languageId: 'id1', isOriginal: true},
+                {displayName: 'decision-fr.pdf', id: 'doc2', languageId: 'id2', isOriginal: false},
+            ],
+        } as unknown as AppointmentDecisionUpdate);
+        await fixture.whenStable();
+
+        expect(documentRows()).toHaveLength(2);
+        expect(fixture.nativeElement.querySelector('h4')).not.toBeNull();
+    });
+
+    it('should remove the rendered documents when a parent rebuilds the form without documents', async () => {
+        component.rebuildDocumentsForm({documents: [{displayName: 'decision.pdf', id: 'doc1', languageId: 'id1'}]} as unknown as AppointmentDecisionUpdate);
+        await fixture.whenStable();
+        expect(documentRows()).toHaveLength(1);
+
+        component.rebuildDocumentsForm({documents: []} as unknown as AppointmentDecisionUpdate);
+        await fixture.whenStable();
+
+        expect(documentRows()).toHaveLength(0);
     });
 });

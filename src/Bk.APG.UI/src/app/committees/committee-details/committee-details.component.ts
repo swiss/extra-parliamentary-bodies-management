@@ -20,7 +20,7 @@ import {CommitteeOverviewComponent} from './committee-overview/committee-overvie
     templateUrl: './committee-details.component.html',
     styleUrl: './committee-details.component.scss',
     providers: [CommitteeDetailsService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatTabGroup,
         MatTab,

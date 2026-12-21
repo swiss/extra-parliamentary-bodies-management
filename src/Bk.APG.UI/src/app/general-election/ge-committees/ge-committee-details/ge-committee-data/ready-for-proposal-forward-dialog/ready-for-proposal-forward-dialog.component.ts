@@ -34,7 +34,7 @@ import {GeneralElectionCommitteeDataService} from '../ge-committee-data.service'
         MatInput,
     ],
     templateUrl: './ready-for-proposal-forward-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './ready-for-proposal-forward-dialog.component.scss',
 })
 export class ReadyForProposalForwardDialogComponent implements OnInit {

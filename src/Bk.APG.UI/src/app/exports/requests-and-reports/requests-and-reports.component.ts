@@ -51,7 +51,7 @@ import {RequestsAndReportsService} from './requests-and-reports.service';
         CommonModule,
     ],
     templateUrl: './requests-and-reports.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './requests-and-reports.component.scss',
 })
 export class RequestsAndReportsComponent {

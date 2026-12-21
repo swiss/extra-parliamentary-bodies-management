@@ -7,7 +7,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-person-overview-address',
     templateUrl: './person-overview-address.component.html',
     styleUrl: './person-overview-address.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgClass, TranslatePipe],
 })
 export class PersonOverviewAddressComponent {

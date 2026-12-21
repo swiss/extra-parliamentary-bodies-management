@@ -27,7 +27,7 @@ import {Role} from '../../auth/Role';
     selector: 'apg-committees-filter',
     templateUrl: './committees-filter.component.html',
     styleUrl: './committees-filter.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         MatFormField,

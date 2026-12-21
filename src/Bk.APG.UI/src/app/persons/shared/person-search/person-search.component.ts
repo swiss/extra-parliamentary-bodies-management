@@ -15,7 +15,7 @@ import {PersonsService} from '../../../persons/persons.service';
     selector: 'apg-person-search',
     templateUrl: './person-search.component.html',
     styleUrl: './person-search.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         MatFormField,

@@ -45,7 +45,7 @@ export type EntityAuditLogColumns = 'auditUser' | 'auditDate' | 'entityType' | '
         TranslatePipe,
     ],
     templateUrl: './entity-audit-log.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './entity-audit-log.component.scss',
 })
 export class EntityAuditLogComponent {

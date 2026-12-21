@@ -17,7 +17,7 @@ import {PersonInterestsService} from './person-interests.service';
     selector: 'apg-person-interests',
     templateUrl: './person-interests.component.html',
     styleUrl: './person-interests.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

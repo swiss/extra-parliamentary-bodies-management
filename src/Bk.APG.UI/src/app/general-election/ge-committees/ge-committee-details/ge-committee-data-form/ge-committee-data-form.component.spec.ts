@@ -1,15 +1,24 @@
-import {signal} from '@angular/core';
+import {CdkTextareaAutosize} from '@angular/cdk/text-field';
+import {ChangeDetectionStrategy, Component, signal, viewChild} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {FormGroup, Validators} from '@angular/forms';
+import {AbstractControl, FormGroup, Validators} from '@angular/forms';
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from '@angular/material/datepicker';
+import {MatSuffix} from '@angular/material/input';
+import {MatOption, MatSelect} from '@angular/material/select';
 import {CommitteeType} from '@api/CommitteeType';
 import {GeneralElectionCommitteeUpdate} from '@api/GeneralElectionCommitteeUpdate';
 import {Level} from '@api/Level';
 import {Office} from '@api/Office';
+import {TranslatePipe} from '@ngx-translate/core';
+import {ObErrorMessagesDirective, ObUnsavedChangesDirective} from '@oblique/oblique';
 import {ErrorService} from '@shared/error-service.service';
+import {HelpTooltipComponent} from '@shared/help-tooltip/help-tooltip.component';
 import {MasterDataService} from '@shared/master-data.service';
+import {MembersTooltipContentComponent} from '@shared/members-tooltip-content/members-tooltip-content.component';
+import {MockComponents, MockDirectives, MockPipe} from 'ng-mocks';
 import {BehaviorSubject} from 'rxjs';
 import {MockInstance} from 'vitest';
-import {configureLogicOnlyComponent} from '../../../../../../tests/component-test-helpers';
+import {configureLogicOnlyComponent, formFieldOf} from '../../../../../../tests/component-test-helpers';
 import {AuthService} from '../../../../auth/auth.service';
 import {ConfigsService} from '../../../../configs.service';
 import {GeneralElectionCommitteeDataFormComponent} from './ge-committee-data-form.component';
@@ -584,5 +593,124 @@ describe('GeneralElectionCommitteeDataFormComponent', () => {
 
             expect(component.vacanciesInCurrentTermOfOffice()).toBe(0);
         });
+    });
+});
+
+// The form is loaded and changed from outside its own template events (model, effects, admin role); the real fields must show it.
+describe('GeneralElectionCommitteeDataFormComponent rendering', () => {
+    const isAdminRendering$ = new BehaviorSubject(false);
+    let component: GeneralElectionCommitteeDataFormComponent;
+    let fixture: ComponentFixture<GeneralElectionCommitteeDataFormComponent>;
+
+    const loadedCommittee = {
+        id: '1',
+        canEditAll: true,
+        canEditDepartment: true,
+        canEditLegalbase: true,
+        descriptionGerman: 'Kommission',
+        descriptionFrench: 'Commission',
+        descriptionItalian: 'Commissione',
+        descriptionRomansh: 'Cumissiun',
+        levelId: 'levelId',
+        departmentId: 'departmentId',
+        officeId: 'officeId',
+        committeeTypeId: 'committeeTypeId',
+        termOfOfficeId: 'termOfOfficeId',
+        additionalAuthorityMembers: false,
+    } as unknown as GeneralElectionCommitteeUpdate;
+
+    const fieldOf = (control: AbstractControl) => formFieldOf(fixture, control);
+
+    beforeEach(async () => {
+        isAdminRendering$.next(false);
+        TestBed.configureTestingModule({
+            imports: [
+                GeneralElectionCommitteeDataFormComponent,
+                MockPipe(TranslatePipe),
+                MockComponents(MatSelect, MatOption, MatDatepicker, MatDatepickerToggle, HelpTooltipComponent, MembersTooltipContentComponent),
+                MockDirectives(MatDatepickerInput, MatSuffix, CdkTextareaAutosize, ObUnsavedChangesDirective, ObErrorMessagesDirective),
+            ],
+            providers: [
+                {
+                    provide: MasterDataService,
+                    useValue: {
+                        levels: signal([]),
+                        offices: signal([]),
+                        departments: signal([]),
+                        committeeTypes: signal([]),
+                        legalForms: signal([]),
+                        terms: signal([]),
+                    },
+                },
+                {provide: ErrorService, useValue: {getControlError: (errors: object | null) => Object.keys(errors ?? {}).join(',')}},
+                {provide: AuthService, useValue: {isAdmin$: isAdminRendering$}},
+                {
+                    provide: ConfigsService,
+                    useValue: {
+                        frontendConfig: {
+                            entityIds: {
+                                committeeType: {
+                                    authorityId: 'authorityId',
+                                    administrationId: 'administrationId',
+                                    managementId: 'managementId',
+                                    federalAgenciesId: 'f',
+                                    federalAgenciesCrossBorderId: 'fc',
+                                },
+                                committeeLevel: {federalCouncilId: 'federalCouncilId'},
+                                termOfOffice: {period4YearsInGeneralElectionId: 'p'},
+                            },
+                        },
+                    },
+                },
+            ],
+        });
+        fixture = TestBed.createComponent(GeneralElectionCommitteeDataFormComponent);
+        component = fixture.componentInstance;
+        await fixture.whenStable();
+    });
+
+    it('should render a loaded committee read-only when the user may not edit it', async () => {
+        component.committeeModification.set({...loadedCommittee, canEditAll: false, canEditDepartment: false, canEditLegalbase: false});
+        await fixture.whenStable();
+
+        expect(fieldOf(component.committeeForm.controls.descriptionGerman).classList).toContain('mat-form-field-disabled');
+        expect(fieldOf(component.committeeForm.controls.descriptionGerman).querySelector('textarea')!.value).toBe('Kommission');
+    });
+
+    it('should enable the begin date when the admin role arrives after the committee', async () => {
+        component.committeeModification.set(loadedCommittee);
+        await fixture.whenStable();
+        expect(fieldOf(component.committeeForm.controls.beginDate).classList).toContain('mat-form-field-disabled');
+
+        isAdminRendering$.next(true);
+        await fixture.whenStable();
+
+        expect(fieldOf(component.committeeForm.controls.beginDate).classList).not.toContain('mat-form-field-disabled');
+    });
+
+    it("should update a parent's Save button when the user edits the loaded committee", async () => {
+        @Component({
+            selector: 'apg-test-host',
+            template: `<apg-ge-committee-data-form [(committeeModification)]="committee" />
+                <button [disabled]="!formComponent().committeeForm.dirty || !formComponent().committeeForm.valid">Save</button>`,
+            changeDetection: ChangeDetectionStrategy.OnPush,
+            imports: [GeneralElectionCommitteeDataFormComponent],
+        })
+        class HostComponent {
+            readonly committee = signal<GeneralElectionCommitteeUpdate | undefined>(undefined);
+            readonly formComponent = viewChild.required(GeneralElectionCommitteeDataFormComponent);
+        }
+        const host = TestBed.createComponent(HostComponent);
+        const saveButton = () => host.nativeElement.querySelector('button') as HTMLButtonElement;
+        host.componentInstance.committee.set(loadedCommittee);
+        await host.whenStable();
+        expect(saveButton().disabled).toBe(true);
+
+        const description = host.nativeElement.querySelector('textarea') as HTMLTextAreaElement;
+        description.value = 'Neue Kommission';
+        description.dispatchEvent(new Event('input'));
+        await host.whenStable();
+
+        expect(saveButton().disabled).toBe(false);
     });
 });

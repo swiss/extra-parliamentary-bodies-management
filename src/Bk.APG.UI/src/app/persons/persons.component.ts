@@ -32,7 +32,7 @@ export type PersonsColumns = 'surname' | 'givenName' | 'hasActiveMembership' | '
     templateUrl: './persons.component.html',
     styleUrl: './persons.component.scss',
     providers: [PersonsService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         PersonsFilterComponent,
         MatTable,

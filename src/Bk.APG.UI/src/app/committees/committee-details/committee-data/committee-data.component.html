@@ -12,7 +12,7 @@
         @if (!!committeeUpdate()) {
             {{ 'committee.details.data.edit' | translate }} - {{ committeeUpdate()!.committeeNumber }}
             {{ committeeUpdate()!.isActive ? ('committee.details.active' | translate) : ('committee.details.inactive' | translate) }}
-            {{ isExtraParliamentaryCommission ? ('committee.details.extraParliamentaryCommissionAbbreviation' | translate) : '' }}
+            {{ isExtraParliamentaryCommission() ? ('committee.details.extraParliamentaryCommissionAbbreviation' | translate) : '' }}
         }
     </h2>
     <div class="buttons">

@@ -9,7 +9,7 @@ import {TranslatePipe, TranslateService} from '@ngx-translate/core';
     selector: 'apg-committee-justifications-overview',
     templateUrl: './committee-justifications-overview.component.html',
     styleUrl: './committee-justifications-overview.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatCard, MatCardContent, NgClass, DecimalPipe, TranslatePipe],
 })
 export class CommitteeJustificationsOverviewComponent {

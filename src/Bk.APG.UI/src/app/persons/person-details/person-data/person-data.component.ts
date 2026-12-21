@@ -19,7 +19,7 @@ import {PersonDetailsService} from '../person-details.service';
     selector: 'apg-person-data',
     templateUrl: './person-data.component.html',
     styleUrl: './person-data.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, PersonDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class PersonDataComponent implements OnInit {

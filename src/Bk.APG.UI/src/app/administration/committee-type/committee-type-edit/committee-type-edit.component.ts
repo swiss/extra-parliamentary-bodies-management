@@ -12,7 +12,7 @@ import {CommitteeTypeService} from '../committee-type.service';
     templateUrl: './committee-type-edit.component.html',
     styleUrl: './committee-type-edit.component.scss',
     providers: [],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, CommitteeTypeFormComponent, TranslatePipe],
 })
 export class CommitteeTypeEditComponent {

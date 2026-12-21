@@ -14,7 +14,7 @@ import {AppointmentDecisionDataFormComponent} from '../shared/appointment-decisi
     selector: 'apg-appointment-decision-edit',
     imports: [MatButton, ObButtonDirective, AppointmentDecisionDataFormComponent, TranslatePipe],
     templateUrl: './appointment-decision-edit.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './appointment-decision-edit.component.scss',
 })
 export class AppointmentDecisionEditComponent {

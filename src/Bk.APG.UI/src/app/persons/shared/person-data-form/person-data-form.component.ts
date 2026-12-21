@@ -39,7 +39,7 @@ type AddressControlId = 'officeAddress' | 'privateAddress';
     selector: 'apg-person-data-form',
     templateUrl: './person-data-form.component.html',
     styleUrl: './person-data-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,

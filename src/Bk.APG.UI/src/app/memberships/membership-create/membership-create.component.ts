@@ -17,7 +17,7 @@ import {MembershipDataFormComponent} from '../shared/membership-data-form/member
     selector: 'apg-membership-create',
     templateUrl: './membership-create.component.html',
     styleUrl: './membership-create.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, MembershipDataFormComponent, TranslatePipe],
 })
 export class MembershipCreateComponent {

@@ -21,7 +21,7 @@ import {AuthService} from '../../../auth/auth.service';
     selector: 'apg-ge-committees-filter',
     templateUrl: './ge-committees-filter.component.html',
     styleUrl: './ge-committees-filter.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         MatFormField,

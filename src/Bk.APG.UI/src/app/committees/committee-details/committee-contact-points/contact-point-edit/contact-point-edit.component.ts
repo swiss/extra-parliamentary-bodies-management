@@ -16,7 +16,7 @@ import {ContactPointsService} from '../contact-points.service';
     templateUrl: './contact-point-edit.component.html',
     styleUrl: './contact-point-edit.component.scss',
     providers: [CommitteeDetailsService],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, ContactPointFormComponent, TranslatePipe],
 })
 export class ContactPointEditComponent implements OnInit {
@@ -80,7 +80,7 @@ export class ContactPointEditComponent implements OnInit {
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
         this.contactPointsService.updateContactPoint(this.contactPointToUpdate()!).subscribe({
             next: async () => {
-                this.form().reset(this.contactPointToUpdate(), {emitEvent: false});
+                this.formComponent().resetSilently(this.contactPointToUpdate()!);
                 this.isFormDirty.set(false);
                 this.unmodifiedContactPoint = this.contactPointToUpdate()!;
                 this.contactPointsService.reload$.next();
@@ -94,7 +94,7 @@ export class ContactPointEditComponent implements OnInit {
     }
 
     reset() {
-        this.form().reset(this.unmodifiedContactPoint, {emitEvent: false});
+        this.formComponent().resetSilently(this.unmodifiedContactPoint);
         this.isFormDirty.set(false);
     }
 

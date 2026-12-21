@@ -12,7 +12,7 @@ import {FormLettersSenderDataFormComponent} from '../shared/form-letters-sender-
     selector: 'apg-form-letters-sender-edit',
     templateUrl: './form-letters-sender-edit.component.html',
     styleUrl: './form-letters-sender-edit.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, FormLettersSenderDataFormComponent, TranslatePipe],
 })
 export class FormLettersSenderEditComponent {

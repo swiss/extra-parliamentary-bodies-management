@@ -7,7 +7,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-unsaved-changes-icon',
     templateUrl: './unsaved-changes-icon.component.html',
     styleUrl: './unsaved-changes-icon.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatIcon, MatTooltip, TranslatePipe],
 })
 export class UnsavedChangesIconComponent {

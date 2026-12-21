@@ -11,7 +11,7 @@ import {PersonDataFormComponent} from '../shared/person-data-form/person-data-fo
     selector: 'apg-person-create',
     templateUrl: './person-create.component.html',
     styleUrl: './person-create.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, PersonDataFormComponent, TranslatePipe],
 })
 export class PersonCreateComponent {

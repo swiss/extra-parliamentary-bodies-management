@@ -21,7 +21,7 @@ interface DashboardForm {
     selector: 'apg-open-data-stack',
     templateUrl: './open-data-stack.component.html',
     styleUrls: ['./open-data-stack.component.scss'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule, TranslatePipe, MatFormField, MatLabel, MatSelect, MatOption, MatIconButton, MatIcon, MatTooltip],
 })
 export class OpenDataStackComponent implements AfterViewInit {

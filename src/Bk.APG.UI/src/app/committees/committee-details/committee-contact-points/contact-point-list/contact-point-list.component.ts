@@ -55,7 +55,7 @@ export type ContactPointsColumns =
     selector: 'apg-contact-point-list',
     templateUrl: './contact-point-list.component.html',
     styleUrl: './contact-point-list.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatButton,
         ObButtonDirective,

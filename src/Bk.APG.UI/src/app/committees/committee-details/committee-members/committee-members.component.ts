@@ -41,7 +41,7 @@ interface PagingParams {
     selector: 'apg-committee-members',
     templateUrl: './committee-members.component.html',
     styleUrl: './committee-members.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatButton,
         ObButtonDirective,

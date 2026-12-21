@@ -30,7 +30,7 @@ import {PersonDetailsService} from '../person-details.service';
     selector: 'apg-person-memberships',
     templateUrl: './person-memberships.component.html',
     styleUrl: './person-memberships.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatButton,
         ObButtonDirective,

@@ -12,14 +12,14 @@ import {CommitteeDataFormComponent} from '../shared/committee-data-form/committe
     selector: 'apg-committee-create',
     templateUrl: './committee-create.component.html',
     styleUrl: './committee-create.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, CommitteeDataFormComponent, TranslatePipe, HelpTooltipComponent],
 })
 export class CommitteeCreateComponent {
     committeeToCreate = signal({} as CommitteeCreate);
     formComponent = viewChild.required(CommitteeDataFormComponent);
     form = computed(() => this.formComponent().committeeForm);
-    isExtraParliamentaryCommission = false;
+    readonly isExtraParliamentaryCommission = signal(false);
 
     constructor(
         private readonly router: Router,
@@ -55,6 +55,6 @@ export class CommitteeCreateComponent {
     }
 
     handleExtraParliamentaryCommission(value: boolean) {
-        this.isExtraParliamentaryCommission = value;
+        this.isExtraParliamentaryCommission.set(value);
     }
 }

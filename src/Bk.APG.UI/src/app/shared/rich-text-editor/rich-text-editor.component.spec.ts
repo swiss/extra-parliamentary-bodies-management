@@ -19,7 +19,7 @@ import {RichTextEditorComponent} from './rich-text-editor.component';
         </form>
     `,
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule, RichTextEditorComponent],
 })
 class TestHostComponent {

@@ -65,7 +65,7 @@ import {WorklistService} from '../worklist.service';
         ObAlertComponent,
     ],
     templateUrl: './worklist-task-create.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './worklist-task-create.component.scss',
 })
 export class WorklistTaskCreateComponent implements OnInit {

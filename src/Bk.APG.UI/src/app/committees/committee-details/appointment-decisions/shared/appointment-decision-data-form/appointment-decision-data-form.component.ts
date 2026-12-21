@@ -1,5 +1,5 @@
 import {CdkTextareaAutosize} from '@angular/cdk/text-field';
-import {Component, Input, computed, effect, model, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, computed, effect, model} from '@angular/core';
 import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule, UntypedFormArray} from '@angular/forms';
 import {MatIconButton} from '@angular/material/button';
@@ -32,7 +32,7 @@ import {AppointmentDecisionService} from '../../appointment-decision.service';
     selector: 'apg-appointment-decision-data-form',
     templateUrl: './appointment-decision-data-form.component.html',
     styleUrl: './appointment-decision-data-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         ObUnsavedChangesDirective,
@@ -91,9 +91,11 @@ export class AppointmentDecisionDataFormComponent {
         protected readonly configsService: ConfigsService,
         private readonly fb: FormBuilder,
         private readonly notificationService: ObNotificationService,
-        private readonly appointmentDecisionService: AppointmentDecisionService
+        private readonly appointmentDecisionService: AppointmentDecisionService,
+        private readonly changeDetectorRef: ChangeDetectorRef
     ) {
         this.documentsForm = new UntypedFormArray([]);
+
         merge(this.appointmentDecisionForm.valueChanges, this.documentsForm.valueChanges)
             .pipe(debounceTime(300), takeUntilDestroyed())
             .subscribe(() => {
@@ -146,6 +148,8 @@ export class AppointmentDecisionDataFormComponent {
             this.addExistingToDocumentForm(element.displayName, element.id, element.languageId, element.isOriginal, element.documentStorageId);
             this.files?.push({} as File);
         });
+        // Also called by the parent: re-render the rebuilt documents (and the parent's buttons, which read them).
+        this.changeDetectorRef.markForCheck();
     }
 
     public setDecisionLinkType() {
@@ -187,6 +191,7 @@ export class AppointmentDecisionDataFormComponent {
                 this.files?.push(element as File);
                 this.addNewToDocumentForm(element as File);
             });
+            this.documentsForm.markAsDirty();
         }
     }
 
@@ -212,6 +217,7 @@ export class AppointmentDecisionDataFormComponent {
     public removeUploadedDocument(i: number) {
         this.documentsForm.removeAt(i);
         this.files!.splice(i, 1);
+        this.documentsForm.markAsDirty();
     }
 
     public addNewToDocumentForm(element: File) {

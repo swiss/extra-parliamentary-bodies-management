@@ -6,7 +6,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     selector: 'apg-person-overview-basic-data',
     templateUrl: './person-overview-basic-data.component.html',
     styleUrl: './person-overview-basic-data.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe],
 })
 export class PersonOverviewBasicDataComponent {

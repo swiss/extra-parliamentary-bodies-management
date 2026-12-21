@@ -20,14 +20,14 @@ import {CommitteeDetailsService} from '../committee-details.service';
     selector: 'apg-committee-data',
     templateUrl: './committee-data.component.html',
     styleUrl: './committee-data.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatButton, ObButtonDirective, CommitteeDataFormComponent, TranslatePipe, ObAlertModule],
 })
 export class CommitteeDataComponent implements OnInit {
     committeeUpdate = signal<CommitteeUpdate | undefined>(undefined);
     formComponent = viewChild.required(CommitteeDataFormComponent);
     form = computed(() => this.formComponent().committeeForm);
-    isExtraParliamentaryCommission = false;
+    readonly isExtraParliamentaryCommission = signal(false);
 
     private unmodifiedCommittee!: CommitteeUpdate;
 
@@ -102,7 +102,7 @@ export class CommitteeDataComponent implements OnInit {
     }
 
     handleExtraParliamentaryCommission(value: boolean) {
-        this.isExtraParliamentaryCommission = value;
+        this.isExtraParliamentaryCommission.set(value);
     }
 
     private performSave() {

@@ -1,24 +1,24 @@
-<table class="stats" [obPopover]="popover" [toggleHandle]="ObEToggleType.HOVER" placement="bottom">
+<table class="stats" [obPopover]="popover" apgRefreshOnPopoverToggle [toggleHandle]="ObEToggleType.HOVER" placement="bottom">
     <tr>
         <td>{{ membersQuotas().membersCount }} {{ 'committee.details.members' | translate }}</td>
         <td></td>
-        <td [ngClass]="membersQuotas().femaleQuota! < membersQuotas().femaleThreshold! ? 'red' : 'green'">
+        <td [class]="membersQuotas().femaleQuota! < membersQuotas().femaleThreshold! ? 'red' : 'green'">
             {{ membersQuotas().femaleQuota | number: '1.0-2' }} % {{ 'common.femaleShort' | translate }}
         </td>
-        <td [ngClass]="membersQuotas().maleQuota! < membersQuotas().maleThreshold! ? 'red' : 'green'">
+        <td [class]="membersQuotas().maleQuota! < membersQuotas().maleThreshold! ? 'red' : 'green'">
             {{ membersQuotas().maleQuota | number: '1.0-2' }} % {{ 'common.maleShort' | translate }}
         </td>
         <td></td>
-        <td [ngClass]="membersQuotas().germanQuota! < membersQuotas().germanThreshold! ? 'red' : 'green'">
+        <td [class]="membersQuotas().germanQuota! < membersQuotas().germanThreshold! ? 'red' : 'green'">
             {{ membersQuotas().germanQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }} DE
         </td>
-        <td [ngClass]="membersQuotas().frenchQuota! < membersQuotas().frenchThreshold! ? 'red' : 'green'">
+        <td [class]="membersQuotas().frenchQuota! < membersQuotas().frenchThreshold! ? 'red' : 'green'">
             {{ membersQuotas().frenchQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }} FR
         </td>
-        <td [ngClass]="membersQuotas().italianQuota! < membersQuotas().italianThreshold! ? 'red' : 'green'">
+        <td [class]="membersQuotas().italianQuota! < membersQuotas().italianThreshold! ? 'red' : 'green'">
             {{ membersQuotas().italianQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }} IT
         </td>
-        <td [ngClass]="membersQuotas().romanshQuota! < membersQuotas().romanshThreshold! ? 'red' : 'green'">
+        <td [class]="membersQuotas().romanshQuota! < membersQuotas().romanshThreshold! ? 'red' : 'green'">
             {{ membersQuotas().romanshQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }} RM
         </td>
     </tr>
@@ -48,23 +48,21 @@
         </tr>
         <tr>
             <td class="heading-text">{{ 'committee.currentQuota' | translate }}</td>
-            <td [ngClass]="membersQuotas().femaleQuota! < membersQuotas().femaleThreshold! ? 'red' : 'green'">
+            <td [class]="membersQuotas().femaleQuota! < membersQuotas().femaleThreshold! ? 'red' : 'green'">
                 {{ membersQuotas().femaleQuota | number: '1.0-2' }} %
             </td>
-            <td [ngClass]="membersQuotas().maleQuota! < membersQuotas().maleThreshold! ? 'red' : 'green'">
-                {{ membersQuotas().maleQuota | number: '1.0-2' }} %
-            </td>
+            <td [class]="membersQuotas().maleQuota! < membersQuotas().maleThreshold! ? 'red' : 'green'">{{ membersQuotas().maleQuota | number: '1.0-2' }} %</td>
             <td></td>
-            <td [ngClass]="membersQuotas().germanQuota! < membersQuotas().germanThreshold! ? 'red' : 'green'">
+            <td [class]="membersQuotas().germanQuota! < membersQuotas().germanThreshold! ? 'red' : 'green'">
                 {{ membersQuotas().germanQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }}
             </td>
-            <td [ngClass]="membersQuotas().frenchQuota! < membersQuotas().frenchThreshold! ? 'red' : 'green'">
+            <td [class]="membersQuotas().frenchQuota! < membersQuotas().frenchThreshold! ? 'red' : 'green'">
                 {{ membersQuotas().frenchQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }}
             </td>
-            <td [ngClass]="membersQuotas().italianQuota! < membersQuotas().italianThreshold! ? 'red' : 'green'">
+            <td [class]="membersQuotas().italianQuota! < membersQuotas().italianThreshold! ? 'red' : 'green'">
                 {{ membersQuotas().italianQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }}
             </td>
-            <td [ngClass]="membersQuotas().romanshQuota! < membersQuotas().romanshThreshold! ? 'red' : 'green'">
+            <td [class]="membersQuotas().romanshQuota! < membersQuotas().romanshThreshold! ? 'red' : 'green'">
                 {{ membersQuotas().romanshQuota | number: '1.0-2' }} {{ membersQuotas().percentageLabel }}
             </td>
         </tr>

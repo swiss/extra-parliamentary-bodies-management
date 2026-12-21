@@ -15,7 +15,7 @@ import {CommitteesService} from '../../../committees/committees.service';
     selector: 'apg-committee-search',
     templateUrl: './committee-search.component.html',
     styleUrl: './committee-search.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         ReactiveFormsModule,
         MatFormField,

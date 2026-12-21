@@ -55,7 +55,7 @@ export type ExportType = 'single' | 'multi';
         CommonModule,
     ],
     templateUrl: './recipients.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './recipients.component.scss',
 })
 export class RecipientsComponent {

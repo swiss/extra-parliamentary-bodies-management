@@ -20,7 +20,7 @@ import {ReadyForProposalForwardDialogComponent} from './ready-for-proposal-forwa
     selector: 'apg-ge-committee-data',
     imports: [MatButton, ObButtonDirective, TranslatePipe, GeneralElectionCommitteeDataFormComponent, MatChip, ObAlertModule],
     templateUrl: './ge-committee-data.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './ge-committee-data.component.scss',
 })
 export class GeneralElectionCommitteeDataComponent implements OnInit {

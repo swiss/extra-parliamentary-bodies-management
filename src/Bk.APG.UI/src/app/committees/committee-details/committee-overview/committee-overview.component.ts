@@ -17,7 +17,7 @@ import {ContactPointsComponent} from './contact-points/contact-points.component'
     selector: 'apg-committee-overview',
     templateUrl: './committee-overview.component.html',
     styleUrl: './committee-overview.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         NgClass,
         MatCard,

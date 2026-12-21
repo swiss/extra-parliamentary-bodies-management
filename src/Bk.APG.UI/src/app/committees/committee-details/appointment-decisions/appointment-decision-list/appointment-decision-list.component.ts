@@ -38,7 +38,7 @@ export type AppointmentDecisionColumns =
     selector: 'apg-appointment-decision-list',
     templateUrl: './appointment-decision-list.component.html',
     styleUrl: './appointment-decision-list.component.scss',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         MatButton,
         ObButtonDirective,
