@@ -222,6 +222,7 @@
   "common.overviewHint": "Die Übersicht zeigt alle zuletzt gespeicherten Inhalte.",
   "common.reset": "Verwerfen",
   "common.delete": "Löschen",
+  "common.clear": "Eingabe löschen",
   "committee.error.minimalMembers.rangeLowerThanEqualError": "Das Minimum darf nicht grösser als das Maximum sein",
   "committee.error.maximalMembers.rangeGreaterThanEqualError": "Das Maximum darf nicht kleiner als das Minimum sein",
   "committee.error.minimalMembers.min": "Das Minimum muss grösser als 0 sein",

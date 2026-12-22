@@ -2,7 +2,7 @@ import {Component, computed, effect, signal, ChangeDetectionStrategy} from '@ang
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {CommitteeJustificationForm} from '@api/CommitteeJustificationForm';
 import {CommitteeJustificationUpdate} from '@api/CommitteeJustificationUpdate';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -37,7 +37,6 @@ export class CommitteeJustificationsComponent {
         protected readonly generalElectionService: GeneralElectionService,
         private readonly committeeDetailsService: CommitteeDetailsService,
         private readonly route: ActivatedRoute,
-        private readonly router: Router,
         private readonly committeesService: CommitteesService,
         private readonly notificationService: ObNotificationService,
         private readonly httpApiInterceptorEvents: ObHttpApiInterceptorEvents,
@@ -88,12 +87,11 @@ export class CommitteeJustificationsComponent {
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
 
         this.committeesService.updateCommitteeJustification(update).subscribe({
-            next: async () => {
+            next: () => {
                 this.committeeJustificationForm.reset(update);
                 this.unmodifiedCommitteeJustification = update;
                 this.committeesService.reload$.next();
                 this.entityAuditLogService.reload$.next();
-                await this.router.navigate([]);
                 return this.notificationService.success('committee.details.justification.success');
             },
             error: () => this.notificationService.error('committee.details.justification.error'),

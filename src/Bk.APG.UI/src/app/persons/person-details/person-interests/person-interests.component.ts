@@ -2,7 +2,7 @@ import {Component, computed, DestroyRef, OnInit, signal, viewChild, ChangeDetect
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormGroup, PristineChangeEvent, ReactiveFormsModule, UntypedFormArray} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {InterestUpdate} from '@api/InterestUpdate';
 import {TranslatePipe} from '@ngx-translate/core';
 import {ObAlertModule, ObButtonDirective, ObHttpApiInterceptorEvents, ObNotificationService, ObUnsavedChangesDirective} from '@oblique/oblique';
@@ -44,7 +44,6 @@ export class PersonInterestsComponent implements OnInit {
         private readonly personsService: PersonsService,
         private readonly notificationService: ObNotificationService,
         private readonly route: ActivatedRoute,
-        private readonly router: Router,
         protected readonly personDetailsService: PersonDetailsService,
         private readonly dr: DestroyRef,
         private readonly httpApiInterceptorEvents: ObHttpApiInterceptorEvents,
@@ -71,13 +70,12 @@ export class PersonInterestsComponent implements OnInit {
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
         const interests = this.form.controls.interests.getRawValue() as InterestUpdate[];
         this.personInterestsService.saveInterestForPerson(this.personId(), interests).subscribe({
-            next: async () => {
+            next: () => {
                 this.interestsEditFormComponent().interests.set(interests);
                 this.personsService.reload$.next();
                 this.entityAuditLogService.reload$.next();
                 this.form.markAsPristine();
                 this.form.markAsUntouched();
-                await this.router.navigate([]);
                 return this.notificationService.success('interests.save.success');
             },
             error: () => this.notificationService.error('interests.save.error'),

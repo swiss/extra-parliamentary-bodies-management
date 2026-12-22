@@ -79,29 +79,32 @@ internal class ElectoralListServiceTests
     }
 
     [Test]
-    public async Task GenerateDocument_WithPersonHavingInterests_ShouldFormatInterestsCorrectly()
+    public async Task GenerateDocument_WithPersonHavingInterests_ShouldFormatInterestTextAndLegalForm()
     {
-        var committeeDetail = CreateGeneralElectionCommittee();
-        var person = committeeDetail.MembershipCandidates.First().Person!;
-        person.NoInterest = false;
         var interest = new InterestBuilder()
+            .WithLegalForm(new LegalFormBuilder().Build())
+            .WithInterestLegalForm(new InterestLegalFormBuilder().Build())
+            .WithInterestCommittee(new InterestCommitteeBuilder().Build())
+            .WithInterestFunction(new InterestFunctionBuilder().Build())
+            .Build();
+
+        var interests = await GenerateInterestsText(interest);
+
+        Assert.That(interests, Is.EqualTo($"[ {interest.InterestText} | {interest.LegalForm!.GetText()} | {interest.InterestCommittee!.GetText()} | {interest.InterestFunction!.GetText()} ]"));
+    }
+
+    [Test]
+    public async Task GenerateDocument_WithOnlyMigratedInterestValues_ShouldNotFallBackToMigratedValues()
+    {
+        var interest = new InterestBuilder()
+            .WithInterestText(null)
             .WithInterestLegalForm(new InterestLegalFormBuilder().Build())
             .WithInterestCommittee(new InterestCommitteeBuilder().Build())
             .Build();
-        person.Interests = [interest];
-        using var documentStream = new MemoryStream();
 
-        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns([committeeDetail]);
-        _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
+        var interests = await GenerateInterestsText(interest);
 
-        ElectoralListDto? capturedData = null!;
-        await _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Do<object>(o => capturedData = o as ElectoralListDto), Arg.Any<string>());
-
-        await _electoralListService.GenerateDocument(_filterDto, "ElectoralList_FederalCouncil");
-
-        var member = capturedData.Departments.First().Committees.First().Functions.First().Members.First();
-        var interests = member.Interests;
-        Assert.That(interests, Is.EqualTo($"[ {interest.Text} | {interest.InterestLegalForm!.GetText()} | {interest.InterestCommittee!.GetText()} | - ]"));
+        Assert.That(interests, Is.EqualTo($"[ - | - | {interest.InterestCommittee!.GetText()} | - ]"));
     }
 
     [Test]
@@ -279,6 +282,25 @@ internal class ElectoralListServiceTests
     private static int CountOccurrences(string text, string value)
     {
         return text.Split(value).Length - 1;
+    }
+
+    private async Task<string> GenerateInterestsText(Interest interest)
+    {
+        var committeeDetail = CreateGeneralElectionCommittee();
+        var person = committeeDetail.MembershipCandidates.First().Person!;
+        person.NoInterest = false;
+        person.Interests = [interest];
+        using var documentStream = new MemoryStream();
+
+        _generalElectionCommitteeRepository.GetByFilterForReport(_zeroGuid, _zeroGuid, _zeroGuid, _filterDto, true).Returns([committeeDetail]);
+        _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Any<object>(), Arg.Any<string>()).Returns(documentStream);
+
+        ElectoralListDto? capturedData = null!;
+        await _documentService.CreateWordFromTemplate(Arg.Any<string>(), Arg.Do<object>(o => capturedData = o as ElectoralListDto), Arg.Any<string>());
+
+        await _electoralListService.GenerateDocument(_filterDto, "ElectoralList_FederalCouncil");
+
+        return capturedData.Departments.First().Committees.First().Functions.First().Members.First().Interests;
     }
 
     private static GeneralElectionCommittee CreateGeneralElectionCommittee(

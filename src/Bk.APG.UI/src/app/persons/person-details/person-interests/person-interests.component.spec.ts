@@ -194,7 +194,7 @@ describe('PersonInterestsComponent', () => {
         expect(reloadEntityAuditLogSubject).toHaveBeenCalled();
         await fixture.whenStable();
 
-        expect(navigateSpy).toHaveBeenCalledWith([]);
+        expect(navigateSpy).not.toHaveBeenCalled();
         expect(notificationServiceMock.success).toHaveBeenCalledWith('interests.save.success');
         expect(editFormComponentMock.interests()).toEqual(currentInterests);
     });

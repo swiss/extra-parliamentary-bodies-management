@@ -3,7 +3,7 @@ import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {CommitteeUpdate} from '@api/CommitteeUpdate';
 import {TranslateService, TranslatePipe} from '@ngx-translate/core';
 import {ObNotificationService, ObButtonDirective, ObHttpApiInterceptorEvents, ObAlertModule} from '@oblique/oblique';
@@ -37,7 +37,6 @@ export class CommitteeDataComponent implements OnInit {
         protected readonly committeeDetailsService: CommitteeDetailsService,
         protected readonly generalElectionService: GeneralElectionService,
         private readonly route: ActivatedRoute,
-        private readonly router: Router,
         private readonly committeesService: CommitteesService,
         private readonly notificationService: ObNotificationService,
         private readonly dr: DestroyRef,
@@ -108,12 +107,11 @@ export class CommitteeDataComponent implements OnInit {
     private performSave() {
         this.httpApiInterceptorEvents.deactivateNotificationOnNextAPICalls();
         this.committeesService.updateCommittee(this.committeeUpdate()!).subscribe({
-            next: async () => {
+            next: () => {
                 this.unmodifiedCommittee = this.committeeUpdate()!;
                 this.formComponent().markEndDateAsSaved();
                 this.committeesService.reload$.next();
                 this.entityAuditLogService.reload$.next();
-                await this.router.navigate([]);
                 return this.notificationService.success('committee.details.data.success');
             },
             error: () => this.notificationService.error('committee.details.data.error'),

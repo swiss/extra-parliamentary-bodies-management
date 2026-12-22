@@ -174,7 +174,7 @@ public class GeneralElectionCommitteeRepository : IGeneralElectionCommitteeRepos
             .Include(item => item.MembershipCandidates)
             .ThenInclude(item => item.Person)
             .ThenInclude(item => item!.Interests)
-            .ThenInclude(item => item!.InterestLegalForm)
+            .ThenInclude(item => item!.LegalForm)
             .Include(item => item.MembershipCandidates)
             .ThenInclude(item => item.Person)
             .ThenInclude(item => item!.Interests)

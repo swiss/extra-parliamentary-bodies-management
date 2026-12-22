@@ -152,7 +152,7 @@ describe('PersonDataComponent', () => {
             expect(personsServiceMock.updatePerson).toHaveBeenCalled();
             expect(reloadNextSpy).toHaveBeenCalled();
             expect(reloadEntityAuditLogNextSpy).toHaveBeenCalled();
-            expect(routerMock.navigate).toHaveBeenCalledWith([]);
+            expect(routerMock.navigate).not.toHaveBeenCalled();
 
             await fixture.whenStable();
 

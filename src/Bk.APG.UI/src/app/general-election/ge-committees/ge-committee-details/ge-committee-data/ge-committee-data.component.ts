@@ -4,7 +4,7 @@ import {PristineChangeEvent} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatChip} from '@angular/material/chips';
 import {MatDialog} from '@angular/material/dialog';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {GeneralElectionCommitteeUpdate} from '@api/GeneralElectionCommitteeUpdate';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ObAlertModule, ObButtonDirective, ObNotificationService} from '@oblique/oblique';
@@ -43,7 +43,6 @@ export class GeneralElectionCommitteeDataComponent implements OnInit {
         private readonly generalElectionCommitteeDataService: GeneralElectionCommitteeDataService,
         protected readonly generalElectionCommitteeDetailsService: GeneralElectionCommitteeDetailsService,
         private readonly dr: DestroyRef,
-        private readonly router: Router,
         private readonly route: ActivatedRoute,
         private readonly notificationService: ObNotificationService,
         private readonly translateService: TranslateService,
@@ -129,11 +128,10 @@ export class GeneralElectionCommitteeDataComponent implements OnInit {
         }
 
         this.generalElectionCommitteeDataService.updateGeneralElectionCommittee(this.committeeUpdate()!).subscribe({
-            next: async () => {
+            next: () => {
                 this.unmodifiedCommittee = this.committeeUpdate()!;
                 this.generalElectionCommitteeDetailsService.reload$.next();
                 this.entityAuditLogService.reload$.next();
-                await this.router.navigate([]);
                 return this.notificationService.success('generalElection.committee.details.data.success');
             },
             error: () => this.notificationService.error('generalElection.committee.details.data.error'),

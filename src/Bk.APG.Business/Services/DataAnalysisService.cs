@@ -617,7 +617,7 @@ public class DataAnalysisService : IDataAnalysisService
                     PersonSurname = cm.membership.Person.Surname,
                     PersonGivenName = cm.membership.Person.GivenName,
                     PersonBirthYear = cm.membership.Person.BirthYear,
-                    InterestText = interest is not null ? interest.Text : string.Empty,
+                    InterestText = interest?.InterestText ?? string.Empty,
                     LegalForm = interest?.LegalForm != null ? interest.LegalForm.GetText() : string.Empty,
                     InterestLegalForm = interest?.InterestLegalForm != null ? interest.InterestLegalForm.GetText() : string.Empty,
                     InterestOrganisation = interest?.InterestCommittee != null ? interest.InterestCommittee.GetText() : string.Empty,

@@ -467,9 +467,9 @@ internal class DataAnalysisServiceTests
         var interestFunction3 = new InterestFunctionBuilder().Build();
         var interestCommittee3 = new InterestCommitteeBuilder().Build();
 
-        var interest1 = new InterestBuilder().WithText("Interesse an Geld").WithInterestCommittee(interestCommittee1).WithInterestFunction(interestFunction1).WithInterestLegalForm(interestLegalForm1).WithLegalForm(legalForm1).WithBeginDate(null).WithEndDate(null).Build();
-        var interest2 = new InterestBuilder().WithText("Interesse an Zaster (veraltet)").WithInterestCommittee(interestCommittee3).WithInterestFunction(interestFunction3).WithInterestLegalForm(interestLegalForm3).WithLegalForm(legalForm3).WithBeginDate(dataAnalysisDate.AddDays(-150)).WithEndDate(dataAnalysisDate.AddDays(-50)).Build();
-        var interest3 = new InterestBuilder().WithText("Interesse an Macht").WithInterestCommittee(interestCommittee2).WithInterestFunction(interestFunction2).WithInterestLegalForm(interestLegalForm2).WithLegalForm(legalForm2).WithBeginDate(dataAnalysisDate.AddDays(-50)).WithEndDate(dataAnalysisDate.AddDays(50)).Build();
+        var interest1 = new InterestBuilder().WithInterestText("Interesse an Geld").WithInterestCommittee(interestCommittee1).WithInterestFunction(interestFunction1).WithInterestLegalForm(interestLegalForm1).WithLegalForm(legalForm1).WithBeginDate(null).WithEndDate(null).Build();
+        var interest2 = new InterestBuilder().WithInterestText("Interesse an Zaster (veraltet)").WithInterestCommittee(interestCommittee3).WithInterestFunction(interestFunction3).WithInterestLegalForm(interestLegalForm3).WithLegalForm(legalForm3).WithBeginDate(dataAnalysisDate.AddDays(-150)).WithEndDate(dataAnalysisDate.AddDays(-50)).Build();
+        var interest3 = new InterestBuilder().WithInterestText("Interesse an Macht").WithInterestCommittee(interestCommittee2).WithInterestFunction(interestFunction2).WithInterestLegalForm(interestLegalForm2).WithLegalForm(legalForm2).WithBeginDate(dataAnalysisDate.AddDays(-50)).WithEndDate(dataAnalysisDate.AddDays(50)).Build();
 
         var interests = new List<Interest>
         {
@@ -510,14 +510,14 @@ internal class DataAnalysisServiceTests
         Assert.That(capturedSpreadsheet, Is.Not.Null);
 
         var dataRow = capturedSpreadsheet.BodyCells[0];
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(dataRow[0].Text, Is.EqualTo(committee.GetDescription()));
             Assert.That(dataRow[1].Text, Is.EqualTo(membership.Person!.Surname));
             Assert.That(dataRow[1].Hyperlink, Is.EqualTo($"FooBar/persons/{membership.PersonId}"));
             Assert.That(dataRow[2].Text, Is.EqualTo(membership.Person!.GivenName));
             Assert.That(dataRow[3].Text, Is.EqualTo(membership.Person!.BirthYear.ToString(CultureInfo.InvariantCulture)));
-            Assert.That(dataRow[4].Text, Is.EqualTo(membership.Person!.Interests.FirstOrDefault()?.Text));
+            Assert.That(dataRow[4].Text, Is.EqualTo(membership.Person!.Interests.FirstOrDefault()?.InterestText));
             Assert.That(dataRow[5].Text, Is.EqualTo(membership.Person!.Interests.FirstOrDefault()?.LegalForm!.GetText()));
             Assert.That(dataRow[6].Text, Is.EqualTo(membership.Person!.Interests.FirstOrDefault()?.InterestLegalForm!.GetText()));
             Assert.That(dataRow[7].Text, Is.EqualTo(membership.Person!.Interests.FirstOrDefault()?.InterestCommittee!.GetText()));
@@ -531,17 +531,17 @@ internal class DataAnalysisServiceTests
             Assert.That(dataRow[15].Text, Is.EqualTo(committee.TermOfOffice!.GetDescription()));
             Assert.That(dataRow[16].Text, Is.EqualTo(committee.BeginDate.ToString("O", CultureInfo.InvariantCulture)));
             Assert.That(dataRow[17].Text, Is.EqualTo(committee.EndDate?.ToString("O", CultureInfo.InvariantCulture)));
-        });
+        }
 
         dataRow = capturedSpreadsheet.BodyCells[1];
-        Assert.Multiple(() =>
+        using (Assert.EnterMultipleScope())
         {
             Assert.That(dataRow[0].Text, Is.EqualTo(committee.GetDescription()));
             Assert.That(dataRow[1].Text, Is.EqualTo(membership.Person!.Surname));
             Assert.That(dataRow[1].Hyperlink, Is.EqualTo($"FooBar/persons/{membership.PersonId}"));
             Assert.That(dataRow[2].Text, Is.EqualTo(membership.Person!.GivenName));
             Assert.That(dataRow[3].Text, Is.EqualTo(membership.Person!.BirthYear.ToString(CultureInfo.InvariantCulture)));
-            Assert.That(dataRow[4].Text, Is.EqualTo(membership.Person!.Interests.LastOrDefault()?.Text));
+            Assert.That(dataRow[4].Text, Is.EqualTo(membership.Person!.Interests.LastOrDefault()?.InterestText));
             Assert.That(dataRow[5].Text, Is.EqualTo(membership.Person!.Interests.LastOrDefault()?.LegalForm!.GetText()));
             Assert.That(dataRow[6].Text, Is.EqualTo(membership.Person!.Interests.LastOrDefault()?.InterestLegalForm!.GetText()));
             Assert.That(dataRow[7].Text, Is.EqualTo(membership.Person!.Interests.LastOrDefault()?.InterestCommittee!.GetText()));
@@ -555,7 +555,7 @@ internal class DataAnalysisServiceTests
             Assert.That(dataRow[15].Text, Is.EqualTo(committee.TermOfOffice!.GetDescription()));
             Assert.That(dataRow[16].Text, Is.EqualTo(committee.BeginDate.ToString("O", CultureInfo.InvariantCulture)));
             Assert.That(dataRow[17].Text, Is.EqualTo(committee.EndDate?.ToString("O", CultureInfo.InvariantCulture)));
-        });
+        }
     }
 
     [Test]
